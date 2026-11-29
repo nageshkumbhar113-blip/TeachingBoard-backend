@@ -68,23 +68,115 @@ async function meetLead(env, gid, tok) {
   const lead = await S.getLead(env, gid);
   return lead && lead.tdemo && lead.tdemo.mtok && sameHex(lead.tdemo.mtok, String(tok)) ? lead : null;
 }
+// ── 📞 1-to-1 demo (owner 2026-11-29): Admin's settings (kv one_cfg) over CONFIG.one; one row per booked time ──
+const ONE_DEF = JSON.parse(JSON.stringify(WA.CONFIG.one));
+let oneCfgAt = 0, oneTable = false;
+async function loadOne(env, force) {
+  if (!force && Date.now() - oneCfgAt < 60e3) return;
+  oneCfgAt = Date.now();
+  let c = null; try { c = JSON.parse((await S.kvGet(env, 'one_cfg')) || 'null'); } catch { c = null; }
+  WA.CONFIG.one = Object.assign(JSON.parse(JSON.stringify(ONE_DEF)), cleanOneCfg(c || {}));
+}
+function cleanOneCfg(c) {
+  const o = {}, n = (x, a, b) => Math.max(a, Math.min(b, Math.round(Number(x))));
+  if (typeof c.on === 'boolean') o.on = c.on;
+  if (Number.isFinite(Number(c.mins)) && c.mins !== '') o.mins = n(c.mins, 5, 120);
+  if (Number.isFinite(Number(c.gap)) && c.gap !== '') o.gap = n(c.gap, 0, 120);
+  if (Number.isFinite(Number(c.seats)) && c.seats !== '') o.seats = n(c.seats, 1, 10);
+  if (Number.isFinite(Number(c.ahead)) && c.ahead !== '') o.ahead = n(c.ahead, 1, 30);
+  if (Number.isFinite(Number(c.minLead)) && c.minLead !== '') o.minLead = n(c.minLead, 0, 1440);
+  if (Array.isArray(c.days)) o.days = [...new Set(c.days.map(Number).filter(d => d >= 0 && d <= 6))].sort();
+  if (Array.isArray(c.windows)) o.windows = c.windows.map(w => (Array.isArray(w) ? w.map(Number) : []))
+    .filter(w => w.length === 4 && w.every(Number.isFinite) && w[0] >= 0 && w[2] <= 23 && w[1] >= 0 && w[1] < 60 && w[3] >= 0 && w[3] < 60 && w[0] * 60 + w[1] < w[2] * 60 + w[3]).slice(0, 6);
+  return o;
+}
+async function oneDb(env) {
+  if (oneTable) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS one_slots (at INTEGER NOT NULL, seat INTEGER NOT NULL, gid TEXT NOT NULL, created_at INTEGER, PRIMARY KEY (at, seat))').run();
+  oneTable = true;
+}
+async function oneTaken(env, now) {
+  await oneDb(env);
+  const { results } = await env.DB.prepare('SELECT at, COUNT(*) AS n FROM one_slots WHERE at >= ? GROUP BY at').bind(now.getTime() - 864e5).all();
+  return new Map((results || []).map(r => [Number(r.at), Number(r.n)]));
+}
+// the first free seat at this time, or null (the table's key stops two teachers taking the same seat)
+async function oneReserve(env, at, gid) {
+  await oneDb(env);
+  for (let seat = 0; seat < WA.CONFIG.one.seats; seat++) {
+    try { await env.DB.prepare('INSERT INTO one_slots (at, seat, gid, created_at) VALUES (?, ?, ?, ?)').bind(at, seat, gid, Date.now()).run(); return seat; } catch { /* taken */ }
+  }
+  return null;
+}
+const oneFree = (env, f, gid) => (f ? env.DB.prepare('DELETE FROM one_slots WHERE at = ? AND seat = ? AND gid = ?').bind(f.at, f.seat, gid).run() : null);
+
 async function meetPageInfo(env, url) {
   const lead = await meetLead(env, url.searchParams.get('g'), url.searchParams.get('t'));
   if (!lead) return { success: false, message: 'ही link जुनी किंवा चुकीची आहे — WhatsApp वर "teacher" लिहा, नवीन link येईल.' };
-  return { success: true, data: WA.meetInfo(lead, new Date()) };
+  await loadOne(env);
+  const now = new Date();
+  return { success: true, data: { ...WA.meetInfo(lead, now), slots: WA.oneSlots(now, await oneTaken(env, now)) } };
 }
 async function meetPageBook(env, req) {
   const b = await req.json().catch(async () => { try { return JSON.parse(await req.text()); } catch { return {}; } });
   const lead = await meetLead(env, b.g, b.t);
   if (!lead) return { success: false, message: 'ही link जुनी किंवा चुकीची आहे — WhatsApp वर "teacher" लिहा.' };
-  const f = b.form || {};
-  const need = ['name', 'school', 'village', 'district', 'cls', 'students'];
-  if (need.some(k => !String(f[k] || '').trim())) return { success: false, message: 'सगळ्या जागा भरा.' };
-  const form = Object.fromEntries(need.map(k => [k, String(f[k]).replace(/\s+/g, ' ').trim().slice(0, 80)]));
-  await withLead(env, lead.gid, null, (l, now) => WA.inbound(l, 'tform:' + JSON.stringify(form), now), { sync: false });
-  await runJobs(env, 5).catch(() => {});   // Render makes the accounts now (not at the next 5-minute tick)
+  await loadOne(env);
+  const now = new Date(), info = WA.meetInfo(lead, now), mode = b.mode === 'one' ? 'one' : 'group';
+  // 📋 the details: asked only when we do not have them yet (owner: never ask twice)
+  let form = null;
+  if (!info.known) {
+    const f = b.form || {};
+    const need = ['name', 'school', 'village', 'district', 'cls', 'students'];
+    if (need.some(k => !String(f[k] || '').trim())) return { success: false, message: 'सगळ्या जागा भरा.' };
+    form = Object.fromEntries(need.map(k => [k, String(f[k]).replace(/\s+/g, ' ').trim().slice(0, 80)]));
+  }
+  // 📞 a time: one of the offered ones, reserved first
+  let at = 0, seat = null;
+  if (mode === 'one') {
+    at = Number(b.at) || 0;
+    const ok = WA.oneSlots(now, await oneTaken(env, now)).some(d => d.slots.some(x => x.at === at));
+    if (!ok || (seat = await oneReserve(env, at, lead.gid)) === null) return { success: false, taken: true, message: 'ही वेळ आत्ताच दुसऱ्या शिक्षकांनी घेतली — दुसरी वेळ निवडा.' };
+  }
+  const old = info.one ? { at: info.one.at, seat: (lead.tdemo.one && lead.tdemo.one.seat) || 0 } : null;
+  try {
+    if (form) await withLead(env, lead.gid, null, (l, n) => WA.inbound(l, 'tform:' + JSON.stringify(mode === 'one' ? { ...form, mode, at, seat } : form), n), { sync: false });
+    else if (mode === 'one') await withLead(env, lead.gid, null, (l, n) => WA.event(l, 'one_book', { at, seat }, n), { sync: false });
+    else await withLead(env, lead.gid, null, (l, n) => WA.event(l, 'meet_book', {}, n), { sync: false });
+  } catch (e) {
+    if (mode === 'one') await oneFree(env, { at, seat }, lead.gid);
+    throw e;
+  }
+  if (mode === 'one' && old && old.at !== at) await oneFree(env, old, lead.gid);   // moved: the old time is free again
+  if (form) await runJobs(env, 5).catch(() => {});   // Render makes the accounts now (not at the next 5-minute tick)
   const after = await S.getLead(env, lead.gid);
-  return { success: true, data: WA.meetInfo(after || lead, new Date()) };
+  return { success: true, data: { ...WA.meetInfo(after || lead, new Date()), slots: WA.oneSlots(new Date(), await oneTaken(env, new Date())) } };
+}
+// the teacher cancels the 1-to-1 time on the page
+async function meetPageCancel(env, req) {
+  const b = await req.json().catch(async () => { try { return JSON.parse(await req.text()); } catch { return {}; } });
+  const lead = await meetLead(env, b.g, b.t);
+  if (!lead) return { success: false, message: 'ही link जुनी किंवा चुकीची आहे.' };
+  await loadOne(env);
+  let free = null;
+  await withLead(env, lead.gid, null, (l, n) => { const r = WA.oneAct(l, 'cancel', n, true); free = r.free; return r.out; }, { sync: false });
+  await oneFree(env, free, lead.gid);
+  const after = await S.getLead(env, lead.gid), now = new Date();
+  return { success: true, data: { ...WA.meetInfo(after || lead, now), slots: WA.oneSlots(now, await oneTaken(env, now)) } };
+}
+// 📞 the booked 1-to-1 demos from today on (Admin › Call desk, Team app)
+async function oneList(env) {
+  await oneDb(env);
+  const now = new Date(), from = WA.atIST(now, 0, 0, 0).getTime();
+  const { results } = await env.DB.prepare('SELECT o.at, o.seat, o.gid, l.name, l.mobile, l.data FROM one_slots o LEFT JOIN leads l ON l.gid = o.gid WHERE o.at >= ? ORDER BY o.at, o.seat LIMIT 300').bind(from).all();
+  return (results || []).map(r => {
+    let d = {}; try { d = JSON.parse(r.data || '{}'); } catch { d = {}; }
+    const t = d.tdemo || {}, o = t.one || {};
+    const status = o.at && Date.parse(o.at) === Number(r.at) ? o.status : 'old';
+    return { at: Number(r.at), when: WA.oneWhen(Number(r.at), now), seat: r.seat, gid: r.gid, name: r.name || '', mobile: r.mobile || '', status,
+      school: t.school || '', village: t.village || '', district: t.district || '', course: t.course ? WA.cleanName(t.course) : '', students: t.students || '',
+      code: t.tCode || '', login: !!t.tLogin, open: WA.isOpen(d, now) };
+  });
 }
 const keyOk = (env, req) => !!env.SHARED_SECRET && sameHex(req.headers.get('X-Bot-Key') || '', env.SHARED_SECRET);
 
@@ -548,6 +640,38 @@ async function crm(env, req, url, who) {
   }
   if (parts[1] === 'list' && req.method === 'GET' && url.searchParams.get('list') === 'q') return json({ success: true, data: await questions(env) });
   if (parts[1] === 'list' && req.method === 'GET' && url.searchParams.get('list') === 'teacher') return json({ success: true, data: await teacherList(env) });
+  if (parts[1] === 'list' && req.method === 'GET' && url.searchParams.get('list') === 'one') return json({ success: true, data: await oneList(env) });
+  // 📞 1-to-1 demo times (Admin): GET the settings in use, POST new ones
+  // 📣 one message to the teachers (Admin): dry = only who / what would go; else sends (free window, once a day)
+  if (parts[1] === 'teacher-nudge' && req.method === 'POST') {
+    if (who.role !== 'admin') return json({ success: false, message: 'हे फक्त Admin करू शकतो' }, 403);
+    const body = await req.json().catch(() => ({})), dry = body.dry !== false;
+    await loadOne(env);
+    const { results } = await env.DB.prepare("SELECT gid FROM leads WHERE data LIKE '%\"tdemo\":{%' ORDER BY created_at").all();
+    const rows = [];
+    for (const r of results || []) {
+      if (dry) {
+        const lead = await S.getLead(env, r.gid); if (!lead) continue;
+        const x = WA.teacherNudge(lead, new Date());   // a copy: nothing saved
+        rows.push({ gid: r.gid, name: lead.name, mobile: lead.mobile, kind: x.kind, text: (x.out.find(o => o.to === 'wa') || {}).text || '', btn: ((x.out.find(o => o.to === 'wa') || {}).buttons || [])[0] || null });
+      } else {
+        let kind = '';
+        try { await wl(r.gid, (lead, now) => { const x = WA.teacherNudge(lead, now); kind = x.kind; return x.out; }); } catch (e) { kind = 'error: ' + e.message; }
+        rows.push({ gid: r.gid, kind });
+        if (['follow', 'login', 'invite', 'form'].includes(kind)) await act(env, who, r.gid, 'nudge', kind);
+      }
+    }
+    const count = {}; for (const x of rows) count[x.kind || 'skip'] = (count[x.kind || 'skip'] || 0) + 1;
+    return json({ success: true, data: { dry, count, rows } });
+  }
+  if (parts[1] === 'one-cfg' && req.method === 'GET') { await loadOne(env, true); return json({ success: true, data: WA.CONFIG.one }); }
+  if (parts[1] === 'one-cfg' && req.method === 'POST') {
+    if (who.role !== 'admin') return json({ success: false, message: 'हे फक्त Admin करू शकतो' }, 403);
+    const c = cleanOneCfg(await req.json().catch(() => ({})));
+    await S.kvSet(env, 'one_cfg', JSON.stringify(c));
+    await loadOne(env, true);
+    return json({ success: true, data: WA.CONFIG.one });
+  }
   if (parts[1] === 'list' && req.method === 'GET' && url.searchParams.get('list') === 'new') return json({ success: true, data: await newOnes(env) });
   if (parts[1] === 'list' && req.method === 'GET' && url.searchParams.get('list') === 'today') return json({ success: true, data: await todayList(env) });
   if (parts[1] === 'list' && req.method === 'GET' && url.searchParams.get('list') === 'appfree') return json({ success: true, data: await appFree(env) });
@@ -668,6 +792,18 @@ async function crm(env, req, url, who) {
     if (parts[3] === 'team') return json({ success: true, data: await wl(gid, (lead, now) => WA.event(lead, 'manual_wa', { text: body.text ? String(body.text).slice(0, 1000) : '' }, now)) });
     if (parts[3] === 'bot-template' && who.role !== 'admin') return adminOnly();
     if (parts[3] === 'bot-template') return json({ success: true, data: await wl(gid, (lead, now) => WA.event(lead, 'manual_wa', { via: 'bot' }, now)) });
+    // 📞 1-to-1 demo: ✅ झाला / 📵 उचलला नाही / ❌ रद्द
+    if (parts[3] === 'one') {
+      const action = ['done', 'noans', 'cancel'].includes(body.action) ? body.action : null;
+      if (!action) return json({ success: false, message: 'action?' }, 400);
+      await loadOne(env);
+      let free = null, had = false;
+      await wl(gid, (lead, now) => { had = !!(lead.tdemo && lead.tdemo.one && lead.tdemo.one.status === 'booked'); const r = WA.oneAct(lead, action, now, false); free = r.free; return r.out; });
+      if (!had) return json({ success: false, message: '1-to-1 demo बुक नाही' }, 409);
+      await oneFree(env, free, gid);
+      await act(env, who, gid, 'one_' + action, '');
+      return json({ success: true });
+    }
     if (parts[3] === 'reply') {
       // the team answers inside the bot chat — only while the window is open (free)
       const text = String(body.text || '').trim().slice(0, 1000);
@@ -854,6 +990,7 @@ export default {
       // 📅 the teachers' Live Demo booking page (nkseduorbit.in/live-demo?g=<gid>&t=<the teacher's own token>)
       if (url.pathname === '/meet/info' && req.method === 'GET') return json(await meetPageInfo(env, url));
       if (url.pathname === '/meet/book' && req.method === 'POST') return json(await meetPageBook(env, req));
+      if (url.pathname === '/meet/cancel' && req.method === 'POST') return json(await meetPageCancel(env, req));
       // 🎬 the teachers' demo (nkseduorbit.in/demo, a static page): name + number at its login → a CRM lead to call
       if (url.pathname === '/demo/lead' && req.method === 'POST') return json(await demoLead(env, req));
       // 🤖 checking the AI's answers before AI_ON (AI_TEST_KEY: a secret only for this)
@@ -961,6 +1098,7 @@ export default {
   },
   async scheduled(event, env, ctx) {
     configure(env);
+    await loadOne(env).catch(() => {});
     ctx.waitUntil(runTick(env));
     // keep Render (free plan, sleeps after 15 min) awake 6 am – 11 pm IST, so a parent's page and the bot never wait
     // for it — only while ads run (owner 2026-11-19; Render reports it, see utils/adsAwake.js there). KEEP_AWAKE:

@@ -123,6 +123,48 @@ try {
   const adm = await crm('desk/admin');
   ok(adm.data.meet && adm.data.meet.list.some(x => x.name === 'सुनीता जाधव' && x.students === '21-50'), 'Admin desk: the booked list', JSON.stringify(adm.data.meet));
   ok(again.success && again.data.booked && again.data.hasAccount, 'the page opened again: "booked" view', JSON.stringify(again));
+
+  // ── 📞 1-to-1 demo (owner 2026-11-29): the same page, a time; one seat per time; the team's ✅ / 📵 ──
+  ok(again.data.known && again.data.oneOn && (again.data.slots || []).length >= 1 && again.data.slots[0].slots.length >= 1, 'page: details known (no form), 1-to-1 times offered', JSON.stringify(again.data.slots && again.data.slots[0]));
+  const at1 = again.data.slots[0].slots[0].at;
+  n = sent.length;
+  const ob = await (await fetch(W + '/meet/book', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ g, t, mode: 'one', at: at1 }) })).json();
+  ok(ob.success && ob.data.one && ob.data.one.at === at1 && !(ob.data.slots || []).some(d => d.slots.some(x => x.at === at1)), '/meet/book 1-to-1: booked, that time no longer offered', JSON.stringify(ob.data && ob.data.one));
+  await waitSent(n + 1);
+  ok(sent.slice(n).some(b => /1-to-1 Demo/.test(textOf(b)) && /m=one$/.test(ctaUrl(b))), 'WhatsApp: "बुक झालं · 1-to-1 Demo" + 🔁 वेळ बदला', allSince(n));
+  const bad1 = await (await fetch(W + '/meet/book', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ g, t, mode: 'one', at: at1 + 60e3 }) })).json();
+  ok(!bad1.success, 'a time that is not offered is refused');
+  // a second teacher cannot take the same time
+  const T2 = '919822666002';
+  await signed(msg(T2, 'नमस्कार')); await sleep(2500);
+  await signed(msg(T2, 'मी शिक्षक आहे')); await sleep(2500);
+  const inv2 = sent.slice().reverse().find(b => b.to === T2 && /live-demo/.test(ctaUrl(b)));
+  const u2 = new URL(ctaUrl(inv2)), g2 = u2.searchParams.get('g'), t2 = u2.searchParams.get('t');
+  const i2 = await (await fetch(W + '/meet/info?g=' + g2 + '&t=' + t2)).json();
+  ok(!i2.data.known && !(i2.data.slots || []).some(d => d.slots.some(x => x.at === at1)), 'teacher 2: details asked, the taken time not offered');
+  const same = await (await fetch(W + '/meet/book', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ g: g2, t: t2, mode: 'one', at: at1, form }) })).json();
+  ok(!same.success && same.taken, 'teacher 2 cannot book the same time', JSON.stringify(same));
+  const at2 = i2.data.slots[0].slots[0].at;
+  const ok2 = await (await fetch(W + '/meet/book', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ g: g2, t: t2, mode: 'one', at: at2, form: { ...form, name: 'राजू पाटील' } }) })).json();
+  ok(ok2.success && ok2.data.one && ok2.data.one.at === at2 && !ok2.data.booked, 'teacher 2 (new): form + another time → 1-to-1 booked, not the Sunday', JSON.stringify(ok2.data));
+  await sleep(800);
+  ok(actions.some(a => a.action === 'teacher_account' && a.gid === g2), 'teacher 2: accounts asked');
+  let ol = await crm('list?list=one');
+  ok((ol.data || []).filter(r => r.status === 'booked').length === 2 && ol.data[0].name, 'CRM list=one: both bookings', JSON.stringify(ol.data));
+  n = sent.length;
+  const na = await crm('lead/' + g + '/one', { action: 'noans' });
+  await waitSent(n + 1);
+  ok(na.success && sent.slice(n).some(b => /संपर्क झाला नाही/.test(textOf(b)) && /m=one$/.test(ctaUrl(b))), 'team 📵 → teacher asked for a new time', allSince(n));
+  const fr = await (await fetch(W + '/meet/info?g=' + g + '&t=' + t)).json();
+  ok(!fr.data.one && fr.data.slots.some(d => d.slots.some(x => x.at === at1)), 'after 📵 the time is free again');
+  n = sent.length;
+  const dn = await crm('lead/' + g2 + '/one', { action: 'done' });
+  await waitSent(n + 1);
+  ok(dn.success && /कसा वाटला/.test(allSince(n)), 'team ✅ झाला → the three questions', allSince(n));
+  const cg = await crm('one-cfg', { mins: 20, gap: 10, days: [1, 2, 3, 4, 5, 6, 0], windows: [[9, 0, 10, 0]], seats: 2, ahead: 8, minLead: 0, on: true });
+  ok(cg.success && cg.data.seats === 2 && cg.data.windows.length === 1 && cg.data.days.length === 7, 'Admin: new times saved', JSON.stringify(cg.data));
+  const after = await (await fetch(W + '/meet/info?g=' + g + '&t=' + t)).json();
+  ok(after.data.slots.every(d => d.slots.every(x => /सकाळी 9:(00|30)/.test(x.label))), 'page: only the new 9–10 times', JSON.stringify(after.data.slots[0]));
 } catch (e) { console.log('CRASH', e && e.stack); fails++;
 
 } finally {

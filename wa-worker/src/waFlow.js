@@ -45,6 +45,11 @@
     meet: { link: 'https://meet.google.com/hsz-addq-znj', dow: 0, h: 10, m: 0, mins: 45 },
     meetFlow: '',   // the booking form's WhatsApp Flow id (env MEET_FLOW_ID); '' = our own page below
     meetPage: 'https://nkseduorbit.in/live-demo',   // our booking page (owner 2026-11-27); '' = chat questions as before
+    // 📞 1-to-1 demo (owner 2026-11-29): the teacher picks a time on the same page; the team makes a WhatsApp video
+    // call then. One call = mins, then gap before the next; days = 0 Sunday … 6 Saturday; windows = [h1, m1, h2, m2]
+    // (IST); seats = calls at the same time; ahead = the next N calendar days (today too; owner: 8); minLead = minutes from now to the first time.
+    // Admin › CRM changes these (kv one_cfg, index.js).
+    one: { on: true, mins: 20, gap: 10, days: [1, 2, 3, 4, 5, 6], windows: [[11, 0, 13, 0], [17, 0, 20, 0]], seats: 1, ahead: 8, minLead: 60 },
     botNumber: '91XXXXXXXXXX',    // the WhatsApp Cloud API (bot) number — set when it exists
     teamNumber: '91YYYYYYYYYY',   // the team's own WhatsApp (calls + hand-sent messages, free)
     prizes: [[5, 'Compass box'], [8, 'Stationery kit'], [15, 'School bag']],
@@ -630,6 +635,8 @@
     const out = [];
     data = data || {};
     if (type === 'tdemo') return teacherEvent(lead, data, now);   // 👩‍🏫 Teacher Guide
+    if (type === 'meet_book') { meetReply(lead, 'tm:yes', now, out); return out; }   // 📅 the page, details known (not a WhatsApp message)
+    if (type === 'one_book') { oneBook(lead, Number(data.at), Number(data.seat) || 0, now, out); return out; }   // 📞 the page
     if (type === 'test_done') {
       // data.n = the server's own count of this child's tests (the event may arrive after a sync that already counted it)
       const first = !lead.firstTestAt || data.n === 1;
@@ -814,12 +821,75 @@
   const meetFormBtn = lead => !CONFIG.meetFlow ? { url: `${CONFIG.meetPage}?g=${encodeURIComponent(lead.gid || '')}&t=${meetTok(lead)}`, label: '📅 बुक करा' } : ({ id: 'tflow', label: '📅 बुक करा', flow: { id: CONFIG.meetFlow, cta: '📅 बुक करा', token: lead.gid || 'x', screen: 'BOOK',
     data: { name: String(lead.name && lead.name !== 'तुमचा पाल्य' ? lead.name : ''), school: String((lead.tdemo && lead.tdemo.school) || '') } } });
   const MEET_POINTS = '✅ 1 मिनिटात पेपर कसा बनवायचा\n✅ मुलांचे गुण आणि कमकुवत धडे तुमच्या फोनवर\n✅ तुमच्या प्रश्नांची उत्तरं live';
+  // ── 📞 1-to-1 demo: a time the teacher picks (owner 2026-11-29) ──
+  const oneOn = () => !!(CONFIG.one && CONFIG.one.on && CONFIG.meetPage && !CONFIG.meetFlow);
+  const ONE_LINE = () => (oneOn() ? `\nकिंवा 📞 *तुमच्या वेळेला 1-to-1 demo* (${CONFIG.one.mins} मिनिटं, WhatsApp video call) — त्याच बटणात वेळ निवडा.` : '');
+  const oneTime = at => { const x = ist(new Date(at)), h = x.getUTCHours(), m = x.getUTCMinutes();
+    return `${h < 12 ? 'सकाळी' : h < 16 ? 'दुपारी' : 'संध्याकाळी'} ${h % 12 || 12}:${String(m).padStart(2, '0')}`; };
+  const oneDay = (at, now) => { const k = dayKey(new Date(at)); return k === dayKey(now) ? 'आज' : k === dayKey(new Date(now.getTime() + 24 * H)) ? 'उद्या' : DAYS[dow(new Date(at))]; };
+  const oneWhen = (at, now) => `${oneDay(at, now)}, ${meetDay(new Date(at))} · ${oneTime(at)}`;
+  // the free times from now: taken = Map(at ms → bookings); a time is offered while bookings < seats
+  function oneSlots(now, taken = new Map()) {
+    const C = CONFIG.one, days = [];
+    if (!oneOn()) return days;
+    for (let k = 0; k < Math.min(C.ahead, 31); k++) {
+      const day = atIST(now, 12, 0, k);
+      if (!C.days.includes(dow(day))) continue;
+      const slots = [];
+      for (const [h1, m1, h2, m2] of C.windows) {
+        const end = atIST(now, h2, m2, k).getTime();
+        for (let t = atIST(now, h1, m1, k).getTime(); t + C.mins * 60e3 <= end; t += (C.mins + C.gap) * 60e3) {
+          if (t < now.getTime() + C.minLead * 60e3 || (taken.get(t) || 0) >= C.seats) continue;
+          slots.push({ at: t, label: oneTime(t) });
+        }
+      }
+      if (slots.length) days.push({ key: dayKey(day), label: `${oneDay(day.getTime(), now)} · ${meetDay(day)}`, slots });
+    }
+    return days;
+  }
+  const oneBtn = (lead, label) => ({ url: `${CONFIG.meetPage}?g=${encodeURIComponent(lead.gid || '')}&t=${meetTok(lead)}&m=one`, label });
+  const oneBooked = d => !!(d && d.one && d.one.status === 'booked');
+  function oneBook(lead, at, seat, now, out) {
+    const d = lead.tdemo || (lead.tdemo = {}), moved = oneBooked(d);
+    d.one = { at: new Date(at).toISOString(), seat: seat || 0, booked: now.toISOString(), status: 'booked', n: ((d.one && d.one.n) || 0) + 1 };
+    const nm = lead.name && lead.name !== 'तुमचा पाल्य' ? ', *' + lead.name + '* सर/मॅडम' : '';
+    out.push(wa(lead, now, `✅ ${moved ? 'वेळ बदलली' : 'बुक झालं'}${nm}!\n📞 *1-to-1 Demo* — ${oneWhen(at, now)}\n${CONFIG.one.mins} मिनिटं · WhatsApp video call\n\nत्या वेळी *${TEAM_NO}* वरून WhatsApp video call येईल. 📶 Net चालू ठेवा${d.tCode ? ' आणि app उघडून ठेवा (Code + PIN)' : ''}.\n⏰ आदल्या संध्याकाळी आणि 10 मिनिटं आधी आठवण पाठवतो 🙂`, [oneBtn(lead, '🔁 वेळ बदला')]));
+    out.push(log('ONE', `📞 1-to-1 demo ${moved ? 'नवी वेळ' : 'बुक'}: ${oneWhen(at, now)}.`));
+    tpush(out, now, lead, '📞 1-to-1 demo बुक', `${lead.name || 'शिक्षक'} · ${oneWhen(at, now)}`);
+  }
+  // the team (or the teacher on the page): done / noans / cancel → { out, free: { at, seat } | null }
+  function oneAct(lead, action, now, byTeacher) {
+    const out = [], d = lead.tdemo || (lead.tdemo = {}), o = d.one;
+    if (!o || o.status !== 'booked') { out.push(log('ONE', '1-to-1 demo बुक नाही.')); return { out, free: null }; }
+    const free = { at: Date.parse(o.at), seat: o.seat || 0 }, when = oneWhen(free.at, now);
+    if (action === 'done') {
+      o.status = 'done'; o.doneAt = now.toISOString();
+      d.meetFb = {};   // the same three questions as after the Sunday demo
+      tsay(lead, now, out, '🙏 वेळ दिल्याबद्दल धन्यवाद! आजचा 1-to-1 demo कसा वाटला?', [{ id: 'tf:good', label: '👍 छान' }, { id: 'tf:more', label: '🤔 अजून समजायचं' }]);
+      out.push(log('ONE', `✅ 1-to-1 demo झाला (${when}).`));
+      return { out, free: null };   // the time stays used
+    }
+    if (action === 'noans') {
+      o.status = 'noans'; o.endAt = now.toISOString();
+      tsay(lead, now, out, `नमस्कार${lead.name && lead.name !== 'तुमचा पाल्य' ? ' ' + lead.name : ''} सर/मॅडम 🙏\n${when} ला आम्ही WhatsApp video call केला, पण संपर्क झाला नाही.\nतुमच्या सोयीची नवी वेळ निवडा 👇`, [oneBtn(lead, '🗓️ नवी वेळ निवडा')]);
+      out.push(log('ONE', `📵 1-to-1 demo — call उचलला नाही (${when}) → नवी वेळ विचारली.`));
+      return { out, free };
+    }
+    if (action === 'cancel') {
+      o.status = 'cancel'; o.endAt = now.toISOString();
+      if (byTeacher) tpush(out, now, lead, '❌ 1-to-1 demo रद्द', `${lead.name || 'शिक्षक'} · ${when}`);
+      else tsay(lead, now, out, `🙏 ${when} चा 1-to-1 demo रद्द झाला. नवी वेळ हवी असेल तर 👇`, [oneBtn(lead, '🗓️ वेळ निवडा')]);
+      out.push(log('ONE', `❌ 1-to-1 demo रद्द (${when})${byTeacher ? ' — शिक्षकाने' : ''}.`));
+      return { out, free };
+    }
+    return { out, free: null };
+  }
   function meetAsk(lead, now, out, daily) {
     const d = lead.tdemo, s = meetStart(now);
     const days = Math.max(0, Math.round((atIST(s, 0, 0, 0).getTime() - atIST(now, 0, 0, 0).getTime()) / 864e5));
     const left = days === 0 ? '⏳ *आज* सकाळी 10 वाजता!' : days === 1 ? '⏳ *उद्या* सकाळी 10 वाजता!' : `⏳ अजून *${days} दिवस* बाकी`;
     d.meetAsk = { for: dayKey(s), at: now.toISOString(), n: ((d.meetAsk && d.meetAsk.n) || 0) + 1 };
-    if (formOn()) tsay(lead, now, out, `📅 *शिक्षकांसाठी Live Demo*\nरविवार, ${meetDay(s)} · सकाळी 10 वाजता · Google Meet (30 मिनिटं)\n${daily ? left + '\n' : ''}\n${MEET_POINTS}\n\nतुमची जागा बुक करण्यासाठी खालचं बटण दाबा 👇`, [meetFormBtn(lead)]);
+    if (formOn()) tsay(lead, now, out, `📅 *शिक्षकांसाठी Live Demo*\nरविवार, ${meetDay(s)} · सकाळी 10 वाजता · Google Meet (30 मिनिटं)\n${daily ? left + '\n' : ''}${ONE_LINE()}\n\n${MEET_POINTS}\n\nतुमची जागा बुक करण्यासाठी खालचं बटण दाबा 👇`, [meetFormBtn(lead)]);
     else tsay(lead, now, out, `📅 *शिक्षकांसाठी Live Demo* — रविवार, ${meetDay(s)} · सकाळी 10 वाजता · Google Meet (30 मिनिटं)\n${daily ? left + '\n' : ''}\n${MEET_POINTS}\n\nजागा बुक करायची?`, [{ id: 'tm:yes', label: '📅 बुक करा' }]);
     out.push(log('MEET', `रविवार demo (${dayKey(s)}) साठी निमंत्रण.`));
   }
@@ -836,10 +906,10 @@
     const rx = COURSE_RX[d.clsPick];
     const course = rx ? (lead.courses || []).find(c => rx.test(c)) : '';
     if (course) d.course = course;
-    const s = meetStart(now);
-    d.meet = { for: dayKey(s), at: now.toISOString(), via: 'form' };
-    out.push(log('MEET', `📋 Form: ${lead.name || ''} · ${d.school}${village ? ', ' + village : ''}${district ? ' (' + district + ')' : ''} · ${d.clsPick}${d.course ? ' → ' + cleanName(d.course) : ''} · ${d.students || '?'} विद्यार्थी → रविवार ${dayKey(s)} बुक.`));
-    out.push(wa(lead, now, bookedText(lead, s), [JOIN_BTN()]));
+    const s = meetStart(now), one = f.mode === 'one' && Number(f.at) > 0;
+    out.push(log('MEET', `📋 Form: ${lead.name || ''} · ${d.school}${village ? ', ' + village : ''}${district ? ' (' + district + ')' : ''} · ${d.clsPick}${d.course ? ' → ' + cleanName(d.course) : ''} · ${d.students || '?'} विद्यार्थी → ${one ? '📞 1-to-1 demo' : 'रविवार ' + dayKey(s) + ' बुक'}.`));
+    if (one) oneBook(lead, Number(f.at), Number(f.seat) || 0, now, out);
+    else { d.meet = { for: dayKey(s), at: now.toISOString(), via: 'form' }; out.push(wa(lead, now, bookedText(lead, s), [JOIN_BTN()])); }
     if (!d.tCode && d.stage !== 'making') {
       d.stage = 'making'; d.askedAt = now.toISOString();
       const where = [school, village, district].filter(Boolean).join(', ');
@@ -935,7 +1005,7 @@
       const s = meetStart(now);
       lead.tdemo.meetAsk = { for: dayKey(s), at: now.toISOString(), n: 1 };
       out.push(log('TDEMO', `👩‍🏫 शिक्षक (${how}) → बुकिंग form पाठवला.`));
-      out.push(wa(lead, now, `नमस्कार 🙏 शिक्षकांचं स्वागत!\n\n📅 *रविवारच्या Live Demo साठी जागा बुक करा* आणि तुमचं *शिक्षक account* लगेच मिळवा.\nरविवार, ${meetDay(s)} · सकाळी 10 वाजता · Google Meet (30 मिनिटं)\n\n${MEET_POINTS}\n\nखालचं बटण दाबा आणि छोटा form भरा 👇`, [meetFormBtn(lead)]));
+      out.push(wa(lead, now, `नमस्कार 🙏 शिक्षकांचं स्वागत!\n\n📅 *रविवारच्या Live Demo साठी जागा बुक करा* आणि तुमचं *शिक्षक account* लगेच मिळवा.\nरविवार, ${meetDay(s)} · सकाळी 10 वाजता · Google Meet (30 मिनिटं)${ONE_LINE()}\n\n${MEET_POINTS}\n\nखालचं बटण दाबा आणि छोटा form भरा 👇`, [meetFormBtn(lead)]));
       return;
     }
     out.push(log('TDEMO', `👩‍🏫 शिक्षक (${how}) → वर्ग विचारला.`));
@@ -1064,6 +1134,21 @@
     const d = lead.tdemo;
     if (!d || lead.closed) return;
     const msg = (key, at, fn) => items.push({ key: 't:' + key, at, run: fn });
+    // 📞 the 1-to-1 demo: the evening before (when booked before it) and 10 minutes before; the team gets a push too
+    if (oneBooked(d)) {
+      const o = d.one, at = Date.parse(o.at), still = () => d.one && d.one.at === o.at && d.one.status === 'booked';
+      const eve = atIST(new Date(at), 18, 0, -1);
+      if (eve.getTime() > Date.parse(o.booked)) msg('one-eve:' + o.at, eve, (out, now) => {
+        if (!still()) return;
+        if (isOpen(lead, now)) tsay(lead, now, out, `⏰ उद्या *${oneTime(at)}* ला तुमचा *1-to-1 demo* — ${TEAM_NO} वरून WhatsApp video call येईल.\nवेळ जमत नसेल तर बदला 👇`, [oneBtn(lead, '🔁 वेळ बदला')]);
+        else tcall(lead, now, out, `उद्या ${oneTime(at)} ला 1-to-1 demo — आठवण द्या`);
+      });
+      msg('one-10:' + o.at, new Date(at - 10 * 60e3), (out, now) => {
+        if (!still()) return;
+        tsay(lead, now, out, `🔔 10 मिनिटांत तुमचा 1-to-1 demo — *${TEAM_NO}* वरून WhatsApp video call येतोय. 📶 Net चालू ठेवा 🙂`);
+        tpush(out, now, lead, '📞 10 मिनिटांत 1-to-1 demo', `${lead.name || 'शिक्षक'} · ${oneTime(at)}${lead.mobile ? ' · ' + lead.mobile : ''}`);
+      });
+    }
     // stuck on a step: one reminder after 3 h (inside the window, not at night), then the team
     if (d.stage === 'steps' && !d.doneAt && d.stepAt && d.step < TSTEPS.length) {
       const s = TSTEPS[d.step], at = new Date(d.stepAt), k = d.step + ':' + d.stepAt;
@@ -1329,13 +1414,60 @@ NKs EduOrbit मधून आम्ही तुम्हाला call के�
     out.push(log('MEET', '📵 call उचलला नाही → Live Demo / call चा message पाठवला.'));
     return out;
   }
+  // 📣 one message to every teacher (owner 2026-11-29, Admin's button; free window only, once a day, never closed/STOP):
+  //   follow  — booked the last Sunday demo (and did not finish its questions): thanks + 📞 1-to-1 time (+ login if not done)
+  //   login   — account made, never logged in: Code + PIN + Play + 1-to-1 time
+  //   invite  — logged in, never booked: Sunday or 1-to-1, their pick
+  //   form    — "teacher" sent but no details yet: the form + a demo time → account at once
+  function lastMeetKey(now) {   // the Sunday demo that has already started (today's, or the one before)
+    const M = CONFIG.meet; let s = atIST(now, M.h, M.m, -((dow(now) - M.dow + 7) % 7));
+    if (s > now) s = atIST(s, M.h, M.m, -7);
+    return dayKey(s);
+  }
+  function teacherNudge(lead, now) {
+    const out = [], d = lead.tdemo;
+    if (!d || lead.closed || lead.stopped || d.orderAt) return { kind: '', out };
+    if (!isOpen(lead, now)) return { kind: 'closed', out };
+    if (d.nudge && d.nudge.day === dayKey(now)) return { kind: 'sent', out };
+    if (oneBooked(d)) return { kind: 'one', out };
+    const nm = lead.name && lead.name !== 'तुमचा पाल्य' ? lead.name + ' ' : '', last = lastMeetKey(now);
+    const login = d.tCode && !d.tLogin ? `\n\n📲 *App मध्ये login बाकी आहे* (1 मिनिट):\nApp 👉 ${CONFIG.play}\n👩‍🏫 *Teacher* → Code *${d.tCode}* · PIN ${pinOf(d.tPin)} → Login` : '';
+    const one = `📞 *तुमच्या वेळेला 1-to-1 demo* — ${CONFIG.one.mins} मिनिटं, WhatsApp video call. खालच्या बटणात दिवस आणि वेळ निवडा 👇`;
+    let kind, text, btn;
+    if (d.meet && !d.meet.no && d.meet.for === last) {
+      if (d.meetFb && d.meetFb.at) return { kind: 'answered', out };
+      kind = 'follow';
+      text = `नमस्कार ${nm}सर/मॅडम 🙏\nरविवारच्या Live Demo साठी नाव नोंदवल्याबद्दल धन्यवाद.\nDemo ला येता आलं नसेल, किंवा अजून काही समजून घ्यायचं असेल तर — ${one}${login}`;
+      btn = oneBtn(lead, '🗓️ वेळ निवडा');
+    } else if (d.tCode && !d.tLogin) {
+      kind = 'login';
+      text = `नमस्कार ${nm}सर/मॅडम 🙏\nतुमचं NKs EduOrbit *शिक्षक account तयार आहे*.${login}\n\nApp कसं वापरायचं ते दाखवतो — ${one}`;
+      btn = oneBtn(lead, '🗓️ वेळ निवडा');
+    } else if (d.tCode) {
+      kind = 'invite';
+      text = `नमस्कार ${nm}सर/मॅडम 🙏\nतुमच्या वर्गासाठी NKs EduOrbit कसं वापरायचं ते दाखवतो — रविवारी सकाळी 10 चा *Group Live Demo*, किंवा ${one}`;
+      btn = meetFormBtn(lead);
+    } else {
+      kind = 'form';
+      if (['cls', 'name'].includes(d.stage) && formOn()) d.stage = 'form';
+      text = `नमस्कार 🙏\nतुम्ही NKs EduOrbit ला "teacher" पाठवलं होतं — तुमचं *शिक्षक account* फक्त एका पायरीवर आहे.\nखालचं बटण दाबा: नाव, शाळा, गाव भरा आणि demo ची वेळ निवडा — रविवारचा *Group Live Demo* किंवा 📞 *1-to-1* (${CONFIG.one.mins} मिनिटं, WhatsApp video call). Account आणि app लगेच WhatsApp वर 👇`;
+      btn = meetFormBtn(lead);
+    }
+    d.nudge = { day: dayKey(now), kind, at: now.toISOString() };
+    out.push(wa(lead, now, text, [btn]));
+    out.push(log('NUDGE', `📣 शिक्षक message (${kind}).`));
+    return { kind, out };
+  }
   // the booking page (index.js /meet/info): prefill + the coming Sunday + booked already?
   function meetInfo(lead, now = new Date()) {
     const d = lead.tdemo || {}, s = meetStart(now), key = dayKey(s);
     const booked = !!(d.meet && !d.meet.no && d.meet.for >= key);
     const at = booked ? meetOf(d.meet.for) : s;
     return { name: lead.name && lead.name !== 'तुमचा पाल्य' ? lead.name : '', school: d.school || '', village: d.village || '', district: d.district || '',
-      when: 'रविवार, ' + meetDay(at) + ' · सकाळी 10:00', booked, link: booked ? CONFIG.meet.link : '', hasAccount: !!d.tCode };
+      when: 'रविवार, ' + meetDay(at) + ' · सकाळी 10:00', booked, link: booked ? CONFIG.meet.link : '', hasAccount: !!d.tCode,
+      // the form already filled (or the account made another way): the page asks only the time (owner: never ask twice)
+      known: !!(d.form || d.tCode), oneOn: oneOn(), oneMins: CONFIG.one.mins, team: TEAM_NO,
+      one: oneBooked(d) ? { at: Date.parse(d.one.at), when: oneWhen(Date.parse(d.one.at), now) } : null };
   }
-  return { meetInfo, teacherNoAnswer, CONFIG, L, createLead, inbound, welcome, teacherWelcome, teacherTeamStep, TSTEPS, event, tick, nextDue, isOpen, whenText, dayKey, atIST, priceText, offerNow, ruleText, cleanName, paidClaim, TS };
+  return { meetInfo, oneSlots, oneAct, oneWhen, teacherNudge, teacherNoAnswer, CONFIG, L, createLead, inbound, welcome, teacherWelcome, teacherTeamStep, TSTEPS, event, tick, nextDue, isOpen, whenText, dayKey, atIST, priceText, offerNow, ruleText, cleanName, paidClaim, TS };
 });
