@@ -73,26 +73,54 @@ async function usageMap(batch) {
   return m;
 }
 
+// 📐 Two questions on one figure (Admin's scholarship generator, tags 'grp:<id>' + 'grp1'/'grp2') are
+// one unit: picked together, kept side by side (1 then 2). Every other question is a unit of its own.
+function _units(list) {
+  const out = [], byGrp = new Map();
+  for (const q of list) {
+    if (!q.grp) { out.push([q]); continue; }
+    if (!byGrp.has(q.grp)) { const u = []; byGrp.set(q.grp, u); out.push(u); }
+    byGrp.get(q.grp).push(q);
+  }
+  return out.map(u => u.length > 1 ? u.sort((a, b) => (a.part || 0) - (b.part || 0)) : u);
+}
+const _mix = list => _shuffle(_units(list)).flat();
+const _size = units => units.reduce((n, u) => n + u.length, 0);
+// `want` questions at random (no usage counts), a figure's pair never split
+function _takeRandom(pool, want) {
+  const picked = []; let n = 0;
+  for (const u of _shuffle(_units(pool))) { if (n + u.length > want) continue; picked.push(u); n += u.length; if (n >= want) break; }
+  return picked.flat();
+}
+
 // `want` questions of a pool: least used first; among the equally used, the NMMS-like mix
 // easy 40 % / medium 40 % / hard 20 % as far as the bank allows, else at random.
 function pickFresh(pool, want, usage) {
-  const uses = q => usage?.get(_qkey(q)) || 0;
-  const sorted = _shuffle(pool).sort((a, b) => uses(a) - uses(b));
-  if (sorted.length <= want) return sorted;
-  const edge = uses(sorted[want - 1]);
-  const forced = sorted.filter(q => uses(q) < edge);          // fresher than the edge: all of them
-  const tier = sorted.filter(q => uses(q) === edge);
+  const one = q => usage?.get(_qkey(q)) || 0;
+  const uses = u => Math.max(...u.map(one));
+  const sorted = _shuffle(_units(pool)).sort((a, b) => uses(a) - uses(b));
+  if (_size(sorted) <= want) return sorted.flat();
+  let cum = 0, edge = 0;
+  for (const u of sorted) { cum += u.length; if (cum >= want) { edge = uses(u); break; } }
+  const forced = sorted.filter(u => uses(u) < edge);          // fresher than the edge: all of them
+  const tier = sorted.filter(u => uses(u) === edge);
   const quota = { easy: Math.round(want * 0.4), hard: Math.round(want * 0.2) };
   quota.medium = want - quota.easy - quota.hard;
-  forced.forEach(q => { quota[q.difficulty || 'medium']--; });
+  forced.forEach(u => u.forEach(q => { quota[q.difficulty || 'medium']--; }));
   const picked = [...forced], rest = [];
-  for (const q of tier) {
-    if (picked.length >= want) break;
-    const d = q.difficulty || 'medium';
-    if (quota[d] > 0) { quota[d]--; picked.push(q); } else rest.push(q);
+  let n = _size(forced);
+  for (const u of tier) {
+    if (n >= want) break;
+    if (n + u.length > want) { rest.push(u); continue; }
+    const d = u[0].difficulty || 'medium';
+    if (quota[d] > 0) { quota[d] -= u.length; picked.push(u); n += u.length; } else rest.push(u);
   }
-  for (const q of rest) { if (picked.length >= want) break; picked.push(q); }
-  return _shuffle(picked);
+  for (const u of rest) { if (n >= want) break; if (n + u.length <= want) { picked.push(u); n += u.length; } }
+  // only pairs left and one place free: any single question that was not taken
+  if (n < want) for (const u of sorted) { if (n >= want) break; if (u.length === 1 && !picked.includes(u)) { picked.push(u); n++; } }
+  // still one short (no single left): give back one single question for a whole pair
+  if (n === want - 1) { const pair = sorted.find(u => u.length === 2 && !picked.includes(u)), i = picked.findIndex(u => u.length === 1); if (pair && i >= 0) { picked.splice(i, 1, pair); n++; } }
+  return _shuffle(picked).flat();
 }
 
 function _typeOf(q) {
@@ -120,6 +148,8 @@ async function questionPool(batch, subject, types, source) {
       option_images: q.option_images || {}, chapter: chapter || q.chapter || '',
       difficulty: ['easy', 'medium', 'hard'].includes(q.difficulty) ? q.difficulty : 'medium',
     });
+    const g = (q.tags || []).find(t => typeof t === 'string' && t.startsWith('grp:'));
+    if (g) { pool[pool.length - 1].grp = g.slice(4); pool[pool.length - 1].part = (q.tags || []).includes('grp2') ? 2 : 1; }
   };
   if (source === 'bank' || source === 'both') {
     const bank = await Question.find({ batch, subject }).lean();
@@ -149,13 +179,13 @@ async function buildPaper(schedule, paper, { usage = null } = {}) {
     if (chapters.size) pool = pool.filter(q => chapters.has(_norm(q.chapter)));
     pool = pool.filter(q => !used.has(_qkey(q)));
     const want = Math.max(1, Number(part.count) || 1), marks = Number(part.marks) || 1;
-    const take = (usage ? pickFresh(pool, want, usage) : _shuffle(pool).slice(0, want)).map(q => ({ ...q, subject: part.subject, marks }));
+    const take = (usage ? pickFresh(pool, want, usage) : _takeRandom(pool, want)).map(q => ({ ...q, subject: part.subject, marks }));
     take.forEach(q => used.add(_qkey(q)));
     if (take.length < want) shortages.push({ subject: part.subject, want, got: take.length });
     if (take.length) sections.push({ subject: part.subject, count: take.length, marks });
     picked.push(...take);
   }
-  return { questions: paper.order === 'mix' ? _shuffle(picked) : picked, sections, shortages };
+  return { questions: paper.order === 'mix' ? _mix(picked) : picked, sections, shortages };
 }
 
 // When the rank list opens: the schedule's result_time that day (IST), never
@@ -195,7 +225,7 @@ async function generateEvent(schedule, startsAt, { trial = false } = {}) {
   if (!chosen) {
     return WeeklyEvent.create({ ...base, subject: subjects[0], status: 'skipped', skip_reason: 'या class च्या कोणत्याही विषयात निवडलेल्या प्रकारचे प्रश्न नाहीत' });
   }
-  const questions = _shuffle(pool).slice(0, schedule.question_count);
+  const questions = _takeRandom(pool, schedule.question_count);
   return WeeklyEvent.create({ ...base, subject: chosen, questions, key_b64: crypto.randomBytes(32).toString('base64') });
 }
 
