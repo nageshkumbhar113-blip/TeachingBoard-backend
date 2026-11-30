@@ -461,13 +461,14 @@ async function _autoAccount(lead, opts = {}) {
   const fresh = await GuestLead.findOne({ gid: lead.gid }, 'converted_code auto_pin').lean();
   if (fresh?.converted_code) { lead.converted_code = fresh.converted_code; lead.auto_pin = fresh.auto_pin || lead.auto_pin; return { code: fresh.converted_code, pin: fresh.auto_pin || '' }; }
   const name = _clean(opts.name || lead.name, 40) || 'Student';
-  const same = await User.find({ role: 'student', mobile: lead.parent_mobile }).select('name student_code assigned_batches approved_by').sort({ created_at: -1 }).lean();
+  const same = await User.find({ role: 'student', mobile: { $in: require('../utils/familyGuard').mobVariants(lead.parent_mobile) }, demo_of_teacher: { $in: [null, ''] } }).select('name student_code assigned_batches approved_by').sort({ created_at: -1 }).lean();
   const want = _nm(opts.name || lead.name);
   const unnamed = s => !_nm(s.name) || _nm(s.name) === 'student';
   const inClass = s => (s.assigned_batches || []).includes(lead.batch);
   const dupe = (want && same.find(s => _nm(s.name) === want))                       // the same child by name
     || (!want && same.find(inClass))                                                 // no name yet: this class's account
-    || same.find(s => inClass(s) && unnamed(s));                                     // made before the name came
+    || same.find(s => inClass(s) && unnamed(s))                                      // made before the name came
+    || same.find(inClass);                                                           // 📱 one number + one class = one account (owner 2026-11-30)
   if (dupe) {
     // its PIN: the one sent to this family before (from the visit that made it)
     const other = await GuestLead.findOne({ converted_code: dupe.student_code, auto_pin: { $nin: [null, ''] } }, 'auto_pin').lean();

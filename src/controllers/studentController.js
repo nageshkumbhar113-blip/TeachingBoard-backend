@@ -96,7 +96,12 @@ exports.createStudent = asyncHandler(async (req, res) => {
   if (op && !/^[A-Za-z0-9_-]{8,64}$/.test(opKey)) throw new AppError('offline_plan.key is required', 400);
   const planned = op ? await SI.planOne({ ...op, courses: normalizeBatches(req.body.assigned_batches) }) : null;
 
-  const student = await User.create({
+  // 📱 one number + one class = one account (owner 2026-11-30)
+  const FG = require('../utils/familyGuard');
+  const student = await FG.withMobileLock(req.body.mobile, async () => {
+    const same = await FG.sameClassAccounts(req.body.mobile, normalizeBatches(req.body.assigned_batches));
+    if (same.length) throw new AppError(FG.dupeMessage(same[0]), 409);
+    return User.create({
     user_id: `student-${randomUUID()}`,
     name,
     role: 'student',
@@ -109,6 +114,7 @@ exports.createStudent = asyncHandler(async (req, res) => {
     approved_at: status === 'active' ? new Date() : null,
     approved_by: String(req.user?.id || '').trim(),
     request_source: String(req.body.request_source || 'admin').trim() === 'self' ? 'self' : 'admin',
+  });
   });
 
   const paid = planned ? await SI.saveOne(student, planned, opKey, String(req.user?.id || '').trim()) : null;
@@ -164,6 +170,12 @@ exports.updateStudent = asyncHandler(async (req, res) => {
 
   if (req.body.free_tier !== undefined) {
     student.free_tier = !!req.body.free_tier;
+  }
+
+  if ((req.body.mobile !== undefined || req.body.assigned_batches !== undefined) && !student.demo_of_teacher) {
+    const FG = require('../utils/familyGuard');
+    const same = await FG.sameClassAccounts(student.mobile, student.assigned_batches, { excludeUserId: student.user_id });
+    if (same.length) throw new AppError(FG.dupeMessage(same[0]), 409);
   }
 
   if (req.body.pin !== undefined) {
@@ -304,6 +316,23 @@ exports.cleanupRun = asyncHandler(async (req, res) => {
   for (const u of ok) await A.archiveStudent(u, { by: String(req.user?.id || 'admin'), reason });
   res.json({ success: true, deleted: ok.length, skipped: want.size - ok.length });
 });
+// 📱 one number + one class with more than one account: the list, and "keep this one" (owner 2026-11-30)
+exports.duplicateList = asyncHandler(async (req, res) => {
+  const groups = await require('../utils/studentArchive').duplicateGroups();
+  res.json({ success: true, count: groups.length, data: groups });
+});
+exports.duplicateResolve = asyncHandler(async (req, res) => {
+  const A = require('../utils/studentArchive');
+  const items = Array.isArray(req.body?.items) ? req.body.items : [];
+  if (!items.length) throw new AppError('काहीच निवडलेलं नाही', 400);
+  const out = { done: [], skipped: [] };
+  for (const it of items.slice(0, 2000)) {
+    const keep = String(it.keep || '').trim(), remove = (Array.isArray(it.remove) ? it.remove : []).map(c => String(c || '').trim()).filter(Boolean);
+    try { const r = await A.resolveDuplicate(keep, remove, String(req.user?.id || 'admin')); out.done.push(...r.done); out.skipped.push(...r.skipped); }
+    catch (e) { out.skipped.push(`${keep}: ${e.message}`); }
+  }
+  res.json({ success: true, deleted: out.done.length, done: out.done, skipped: out.skipped });
+});
 exports.deletedList = asyncHandler(async (req, res) => {
   const rows = await require('../models/DeletedStudent').find({}, { doc: 0 }).sort({ deleted_at: -1 }).limit(5000).lean();
   res.json({ success: true, count: rows.length, data: rows.map(r => ({ id: String(r._id), student_code: r.student_code, name: r.name, mobile: r.mobile, assigned_batches: r.assigned_batches, school_name: r.school_name,
@@ -382,7 +411,12 @@ exports.selfRegister = asyncHandler(async (req, res) => {
     attempts++;
   } while (attempts < 10 && await User.findOne({ student_code, role: 'student' }));
 
-  const student = await User.create({
+  const FG = require('../utils/familyGuard');
+  const student = await FG.withMobileLock(mobile, async () => {
+    // 📱 one number + one class = one account, whatever name is typed (owner 2026-11-30)
+    const same = await FG.sameClassAccounts(mobile, assignedBatches);
+    if (same.length) throw new AppError(FG.dupeMessage(same[0]), 409);
+    return User.create({
     user_id:        `student-${randomUUID()}`,
     name,
     role:           'student',
@@ -400,6 +434,7 @@ exports.selfRegister = asyncHandler(async (req, res) => {
     referred_by_teacher: teacherDoc ? (teacherDoc.teacher_code || '') : '',
     referred_by_student: friendCode,
     pin_hash:       User.hashPin(pin),
+  });
   });
 
   if (teacherDoc) {

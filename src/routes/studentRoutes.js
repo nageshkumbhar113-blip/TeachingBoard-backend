@@ -11,6 +11,8 @@ const {
   cleanupRun,
   deletedList,
   restoreDeleted,
+  duplicateList,
+  duplicateResolve,
   selfRegister,
   updateOwnDeviceToken,
 } = require('../controllers/studentController');
@@ -40,6 +42,8 @@ router.post('/:id/plan', requireAdmin, require('../controllers/studentImportCont
 router.get('/cleanup', requireAdmin, cleanupList);
 router.post('/cleanup', requireAdmin, cleanupRun);
 router.get('/deleted', requireAdmin, deletedList);
+router.get('/duplicates', requireAdmin, duplicateList);
+router.post('/duplicates', requireAdmin, duplicateResolve);
 router.post('/deleted/:id/restore', requireAdmin, restoreDeleted);
 router.patch('/:id', requireAdmin, updateStudent);
 router.delete('/:id', requireAdmin, deleteStudent);

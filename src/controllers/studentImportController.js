@@ -155,7 +155,11 @@ async function planImport(body, now = new Date()) {
     seenInFile.add(fileKey);
 
     // Existing student = same mobile and the same first 3 letters (siblings share a phone)
-    const match = existing.find(s => s.mobile === mobile && namePrefix(s.name) === namePrefix(name)) || null;
+    const inCls = s => { const has = (s.assigned_batches || []).map(x => String(x).toLowerCase()); return !has.length || courses.some(c => has.includes(c.name.toLowerCase())); };
+    const match = existing.find(s => s.mobile === mobile && namePrefix(s.name) === namePrefix(name))
+      // 📱 one number + one class = one account (owner 2026-11-30): a different spelling of the name is the same child
+      || existing.find(s => s.mobile === mobile && !s.demo_of_teacher && inCls(s)) || null;
+    if (match && namePrefix(match.name) !== namePrefix(name)) warnings.push(`या नंबरवर या class चं account आधीच आहे (${match.name} — ${match.student_code}) — नवीन न बनवता तेच वापरलं`);
 
     // Money
     const pricePeriod = plan === 'monthly' ? 'monthly' : 'yearly';

@@ -206,8 +206,19 @@ async function fulfil(orderId) {
         let student;
         if (r.action === 'create') {
           // the code chosen at order time may have been taken since
-          const again = await User.findOne({ role: 'student', mobile: r.mobile, student_code: r.student_code }).lean();
-          if (again) student = await User.findById(again._id);
+          const again = await User.findOne({ role: 'student', mobile: r.mobile, student_code: r.student_code }).lean()
+            // 📱 made since the order: this number's account in this class is used, never a second one (owner 2026-11-30)
+            || (await require('../utils/familyGuard').sameClassAccounts(r.mobile, [o.batch]))[0] || null;
+          if (again) {
+            student = await User.findById(again._id);
+            // the paid class goes onto that account (same as an 'update' row; harmless when this order made it)
+            student.assigned_batches = [...new Set([...(student.assigned_batches || []), o.batch])];
+            if (!student.expiry_date || dayStart(o.expiry) > student.expiry_date) student.expiry_date = dayStart(o.expiry);
+            if (student.status === 'pending') { student.status = 'active'; student.approved_at = now; }
+            if (!student.referred_by_teacher) student.referred_by_teacher = o.teacher_code;
+            student.free_tier = false;
+            await student.save();
+          }
           else {
             if (await User.exists({ student_code: r.student_code })) r.student_code = await uniqueStudentCode(r.name, r.mobile, async c => !!(await User.exists({ student_code: c })));
             student = await User.create({
