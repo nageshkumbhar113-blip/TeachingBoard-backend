@@ -281,8 +281,39 @@ exports.deleteStudent = asyncHandler(async (req, res) => {
       ? `💳 ${student.name} ने पैसे भरले आहेत — delete होत नाही. आधीच Block आहे.`
       : `💳 ${student.name} ने पैसे भरले आहेत — delete केलं नाही, Block केलं. Status बदलून परत चालू करता येईल.` });
   }
-  await student.deleteOne();
+  // 🗑️ kept in DeletedStudent so it can be ♻️ restored (owner 2026-11-30)
+  await require('../utils/studentArchive').archiveStudent(student, { by: String(req.user?.id || 'admin'), reason: String(req.body?.reason || 'Admin ने हाताने delete') });
   res.json({ success: true, message: 'Student deleted' });
+});
+
+// ── 🧹 साफ करा / 🗑️ Deleted / ♻️ Restore (owner 2026-11-30) ──
+const _stuRow = u => ({ student_code: u.student_code || '', name: u.name || '', mobile: u.mobile || '', assigned_batches: normalizeBatches(u.assigned_batches), school_name: u.school_name || '', created_at: u.created_at || null, last_login_at: u.last_login_at || null });
+exports.cleanupList = asyncHandler(async (req, res) => {
+  const days = Math.min(Math.max(parseInt(req.query.days) || 30, 1), 3650);
+  const list = await require('../utils/studentArchive').cleanupCandidates(days);
+  res.json({ success: true, days, count: list.length, data: list.map(_stuRow) });
+});
+exports.cleanupRun = asyncHandler(async (req, res) => {
+  const A = require('../utils/studentArchive');
+  const days = Math.min(Math.max(parseInt(req.body?.days) || 30, 1), 3650);
+  const want = new Set((Array.isArray(req.body?.codes) ? req.body.codes : []).map(c => String(c || '').trim().toUpperCase()).filter(Boolean));
+  if (!want.size) throw new AppError('कोणीही निवडलेलं नाही', 400);
+  // checked again now: only those who still fit the rule go (a login / test / payment since the list → stays)
+  const ok = (await A.cleanupCandidates(days)).filter(u => want.has(String(u.student_code || '').toUpperCase()));
+  const reason = String(req.body?.reason || '').trim() || `🧹 साफ: free बंद, app नाही, ${days}+ दिवस, 0 tests`;
+  for (const u of ok) await A.archiveStudent(u, { by: String(req.user?.id || 'admin'), reason });
+  res.json({ success: true, deleted: ok.length, skipped: want.size - ok.length });
+});
+exports.deletedList = asyncHandler(async (req, res) => {
+  const rows = await require('../models/DeletedStudent').find({}, { doc: 0 }).sort({ deleted_at: -1 }).limit(5000).lean();
+  res.json({ success: true, count: rows.length, data: rows.map(r => ({ id: String(r._id), student_code: r.student_code, name: r.name, mobile: r.mobile, assigned_batches: r.assigned_batches, school_name: r.school_name,
+    joined_at: r.joined_at, last_login_at: r.last_login_at, tests: r.tests, was_bound: r.was_bound, free_tier: r.free_tier, deleted_at: r.deleted_at, reason: r.reason })) });
+});
+exports.restoreDeleted = asyncHandler(async (req, res) => {
+  try {
+    const doc = await require('../utils/studentArchive').restoreStudent(req.params.id);
+    res.json({ success: true, message: `♻️ ${doc.name || doc.student_code} परत आला (code ${doc.student_code}, जुना PIN)` });
+  } catch (e) { throw new AppError(e.message, e.status || 400); }
 });
 
 exports.selfRegister = asyncHandler(async (req, res) => {
