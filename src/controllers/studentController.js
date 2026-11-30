@@ -4,7 +4,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
 const { normalizeExpiryDate } = require('../utils/accountStatus');
 const Batch = require('../models/Batch');
-const { hasFullAccess } = require('../utils/contentAccess');
+const { hasFullAccess, freeUntil } = require('../utils/contentAccess');
 const { invalidateUserCache } = require('../middleware/auth');
 
 function normalizeBatches(value) {
@@ -56,6 +56,8 @@ function serializeStudent(student) {
     shared_device: !!student.shared_device,
     free_tier: !!student.free_tier,
     access_level: hasFullAccess(student) ? 'full' : 'free',
+    // free plan: the day its free days end (Admin shows 🔒 बंद / ⏳ बाकी); '' = no such limit
+    free_until: freeUntil(student)?.toISOString() || '',
   };
 }
 
