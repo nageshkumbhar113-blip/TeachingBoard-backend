@@ -339,6 +339,18 @@ async function _runStudyPlanTeacherDigestIfNeeded() {
   await _sendStudyPlanTeacherDigest().catch(err => console.warn('study plan teacher digest failed:', err.message));
 }
 
+// 📊 the teachers' weekly class report: counted once on Sunday evening, then only read (owner 2026-11-30).
+// The week before is counted again too, so tests given late on a Sunday are in it.
+async function _runTeacherWeeklyReportIfNeeded() {
+  if (!(await NS.due('tweekly'))) return;
+  const KEY = 'teacher_week_report';
+  const week = _isoWeekKey();
+  const state = await SchedulerState.findOne({ key: KEY }).lean();
+  if (state?.last_run_date === week) return;
+  await SchedulerState.updateOne({ key: KEY }, { $set: { last_run_date: week } }, { upsert: true });
+  await require('../utils/teacherWeekly').buildAll({ back: 1 }).catch(err => console.warn('teacher weekly report failed:', err.message));
+}
+
 async function _runDailyJobsIfNeeded() {
   if (!(await NS.due('morning'))) return;   // was: the first tick of the (UTC) day, whenever that was
   const today = NS.ist().date;
@@ -373,6 +385,7 @@ function start() {
     _runDailyJobsIfNeeded().catch(err => console.warn('daily jobs check failed:', err.message));
     _runStudyPlanEveningJobsIfNeeded().catch(err => console.warn('study plan evening check failed:', err.message));
     _runStudyPlanTeacherDigestIfNeeded().catch(err => console.warn('study plan teacher digest check failed:', err.message));
+    _runTeacherWeeklyReportIfNeeded().catch(err => console.warn('teacher weekly report check failed:', err.message));
     _runGuestRemindersIfNeeded().catch(err => console.warn('guest reminders check failed:', err.message));
     _runStudyNudgesIfNeeded().catch(err => console.warn('study nudges check failed:', err.message));
     _runTeacherChatPushIfNeeded().catch(err => console.warn('teacher push check failed:', err.message));

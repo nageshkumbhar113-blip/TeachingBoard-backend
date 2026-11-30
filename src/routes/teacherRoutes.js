@@ -36,6 +36,12 @@ const registerLimiter = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 10, m
 const adminRouter = express.Router();
 adminRouter.get('/',                     requireAdmin, getTeachers);
 adminRouter.get('/unassigned-students',  requireAdmin, getUnassignedStudents);
+// 📊 make the weekly class reports now (back = weeks before this one too; teacher_code = only one teacher)
+adminRouter.post('/weekly-report/build', requireAdmin, require('../utils/asyncHandler')(async (req, res) => {
+  const back = Math.min(11, Math.max(0, parseInt(req.body?.back) || 0));
+  const out = await require('../utils/teacherWeekly').buildAll({ back, teacherCode: String(req.body?.teacher_code || '').trim() });
+  res.json({ success: true, data: out });
+}));
 adminRouter.post('/register',            registerLimiter, registerTeacher);
 adminRouter.get('/paper-quota',          requireAdmin, listQuotas);
 adminRouter.get('/paper-quota/config',   requireAdmin, getQuotaConfig);
@@ -59,5 +65,14 @@ teacherRouter.get('/analytics/ranking',           requireTeacher, getRanking);
 teacherRouter.post('/send-notification',          requireTeacher, sendNotification);
 teacherRouter.get('/notification-history',        requireTeacher, getNotificationHistory);
 teacherRouter.get('/vocab-scores',                requireTeacher, getTeacherVocabScores);
+// 📊 weekly class report (made on Sunday evening, only read here). First time: the last 4 weeks are made once.
+teacherRouter.get('/weekly-report', requireTeacher, require('../utils/asyncHandler')(async (req, res) => {
+  const TW = require('../utils/teacherWeekly');
+  const me = req.userDoc || await require('../models/User').findOne({ user_id: req.user.id }).lean();
+  if (!me?.teacher_code) return res.status(404).json({ success: false, message: 'Teacher not found' });
+  let reports = await TW.reportsFor(me.teacher_code, Number(req.query.weeks) || 12);
+  if (!reports.length && (me.assigned_students || []).length) { await TW.buildAll({ back: 3, teacherCode: me.teacher_code }); reports = await TW.reportsFor(me.teacher_code, Number(req.query.weeks) || 12); }
+  res.json({ success: true, data: reports });
+}));
 
 module.exports = { adminRouter, teacherRouter };

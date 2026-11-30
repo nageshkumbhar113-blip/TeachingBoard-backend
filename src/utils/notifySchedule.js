@@ -21,6 +21,7 @@ const JOBS = {
   guest:        { time: '17:00', name: '🎁 Free test दिलेल्या पालकांना आठवण' },
   nudge:        { time: '20:45', name: '📚 "आज अभ्यास करा" (Study Plan नसलेले paid विद्यार्थी)' },
   digest:       { time: '08:45', dow: 1, name: '👩‍🏫 शिक्षकांना आठवड्याचा अहवाल (सोमवार)' },
+  tweekly:      { time: '19:00', dow: 0, name: '📊 शिक्षकांचा वर्ग-अहवाल बनवणे (रविवार; आठवड्यातून एकदा हिशोब)' },
 };
 const AUDIENCES = ['all', 'batch', 'paid', 'parents', 'teachers'];
 const WINDOW_MIN = 180;          // a job missed by more than 3 h is not sent late (no morning message at night)
