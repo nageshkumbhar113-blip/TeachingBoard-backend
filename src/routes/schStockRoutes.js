@@ -31,9 +31,9 @@ router.get('/', requireAdmin, asyncHandler(async (req, res) => {
    The phone keeps the साठा and adds it to the engine's banks; it downloads it only when
    the exam's stock version (in /api/student/sync-state as sch_stock) changed.
    version = the LIVE batches (id + count + last change): a new batch, ⏸️ थांबवा, ▶️ वापरात, 🗑️ काढा
-   or one removed entry all change it. Memoised (one query a minute for every phone);
+   or one removed entry all change it. Kept in memory until an Admin stock change (6 h at most) — phones never make it read the DB;
    any Admin change clears the memo at once. Kill switch: SCH_STOCK_PUBLIC_DISABLED=1. */
-const PUB_MS = 60_000;
+const PUB_MS = 6 * 3600_000;
 let _ver = { at: 0, v: null };            // { at, v: { exam: fp } }
 const _body = new Map();                  // exam → { fp, body }
 const _clear = () => { _ver = { at: 0, v: null }; _body.clear(); };
