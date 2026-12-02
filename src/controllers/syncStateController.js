@@ -28,6 +28,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const Quiz = require('../models/Quiz');
 const Question = require('../models/Question');
 const { getIndex: getQbankIndex } = require('./qbankController');
+const { stockVersions } = require('../routes/schStockRoutes');
 const { hasFullAccess, isQuizLocked, isChapterFree, freeWindowOver } = require('../utils/contentAccess');
 
 const _memo = new Map(); // key -> { at, quizzes, questions }
@@ -106,9 +107,13 @@ exports.getSyncState = asyncHandler(async (req, res) => {
   // the chapter-wise question bank (new apps): its index fingerprint (memoised in qbankController)
   const qbank = batches.length ? ((await getQbankIndex(userDoc).catch(() => null))?.fp || '') : '0:';
 
+  // the scholarship engine's साठा version per exam (Digital Teacher on the phone); null when switched off
+  const sch_stock = await stockVersions().catch(() => null);
+
   res.json({
     success: true,
     enabled: true,
+    sch_stock,
     quizzes: fp.quizzes,
     questions: fp.questions,
     qbank,

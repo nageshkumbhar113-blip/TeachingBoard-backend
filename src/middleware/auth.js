@@ -51,6 +51,7 @@ const _GUEST_ALLOWED = [
   ['GET',  /^\/api\/quizzes(\/[^/]+)?$/],
   ['GET',  /^\/api\/questions$/],
   ['GET',  /^\/api\/student\/sync-state$/],
+  ['GET',  /^\/api\/sch-stock\/public$/],   // the engine's साठा for the Digital Teacher (read only)
   ['GET',  /^\/api\/batches\/student\/(hierarchy|free-chapters)$/],
   ['GET',  /^\/api\/sls\/(chapters|chapters\/[^/]+\/concepts|full-sync|search|[^/]+\/view|student\/exercise-questions|student\/search-exercise-questions)$/],
   ['GET',  /^\/api\/passage-blocks\/student$/],
