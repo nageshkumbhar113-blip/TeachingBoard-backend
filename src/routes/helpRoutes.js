@@ -22,8 +22,10 @@ router.post('/wa-start', resetLimit, c.waStart);
 router.get('/wa-status/:nonce', c.waStatus);
 router.post('/move-device', resetLimit, c.moveDevice);
 router.post('/pin-request', perIp, perMobile, c.pinRequest);
+router.post('/diag', small, c.diag);   // 🩺 nkseduorbit.in/check
 
 router.get('/admin', requireAdmin, c.adminOverview);
+router.get('/admin/diag', requireAdmin, c.adminDiag);
 router.put('/admin/faq', requireAdmin, c.adminFaqSave);
 router.post('/admin/pin-requests/:id/resolve', requireAdmin, c.adminResolve);
 router.post('/admin/pin-requests/:id/reject', requireAdmin, c.adminReject);

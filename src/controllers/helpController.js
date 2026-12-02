@@ -250,3 +250,35 @@ exports.adminReject = asyncHandler(async (req, res) => {
   await PinRequest.updateOne({ _id: req.params.id }, { $set: { status: 'rejected', done_at: new Date() } });
   res.json({ success: true });
 });
+
+// 🩺 nkseduorbit.in/check?c=CODE — the phone-check page leaves one report (no login: the student's app is the
+// thing that does not work). Only phone facts are taken, nothing about the account goes back.
+// POST /api/help/diag { code, ua, chrome, android, model, verdict, issues[], checks{} } -> { ok, id }
+exports.diag = asyncHandler(async (req, res) => {
+  const DiagReport = require('../models/DiagReport');
+  const b = req.body || {};
+  const checks = {};
+  for (const [k, v] of Object.entries(b.checks && typeof b.checks === 'object' ? b.checks : {}).slice(0, 30)) {
+    checks[_clean(k, 30)] = typeof v === 'number' || typeof v === 'boolean' ? v : _clean(v, 120);
+  }
+  const doc = await DiagReport.create({
+    code: _clean(b.code, 20).toUpperCase(),
+    ua: _clean(req.get('user-agent') || b.ua, 300),
+    chrome: Math.max(0, Math.min(999, parseInt(b.chrome, 10) || 0)),
+    android: _clean(b.android, 10),
+    model: _clean(b.model, 60),
+    verdict: ['ok', 'warn', 'bad'].includes(b.verdict) ? b.verdict : '',
+    issues: (Array.isArray(b.issues) ? b.issues : []).slice(0, 12).map(s => _clean(s, 40)),
+    checks,
+    ip: req.ip || '',
+  });
+  res.json({ ok: true, id: String(doc._id).slice(-6) });
+});
+
+// GET /api/help/admin/diag?code= -> last 50 phone-check reports
+exports.adminDiag = asyncHandler(async (req, res) => {
+  const DiagReport = require('../models/DiagReport');
+  const code = _clean(req.query.code, 20).toUpperCase();
+  const list = await DiagReport.find(code ? { code } : {}).sort({ _id: -1 }).limit(50).select('-ip').lean();
+  res.json({ success: true, list });
+});
