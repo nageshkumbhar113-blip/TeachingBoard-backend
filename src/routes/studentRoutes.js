@@ -56,7 +56,9 @@ selfRouter.get('/sync-state', requireStudent, getSyncState);
 // 🎁 the free days are over (4थी / 7वी): the Digital Teacher's first-payment offer
 selfRouter.post('/free-end-offer', requireStudent, require('../controllers/studentController').freeEndOffer);
 // 📦 the Digital Teacher's one call a day: the day's tests + what the phone needs back (owner 2026-12-04)
-selfRouter.post('/day', requireStudent, require('../controllers/dayPacketController').dayPacket);
+// at most 20 packets a child a day (the phone sends 1–8); more → refused (2026-12-04)
+const dayPacketLimiter = createRateLimiter({ windowMs: 24 * 3600e3, max: 20, message: 'Too many day packets today', keyFn: req => (req.user?.student_code ? 'day:' + String(req.user.student_code).toUpperCase() : null) });
+selfRouter.post('/day', requireStudent, dayPacketLimiter, require('../controllers/dayPacketController').dayPacket);
 // the question bank one chapter at a time (controllers/qbankController.js)
 selfRouter.get('/qbank/index', requireStudent, getQbankIndex);
 selfRouter.get('/qbank/chapter', requireStudent, getQbankChapter);
