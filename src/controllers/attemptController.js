@@ -209,6 +209,9 @@ exports.createEngineAttempt = asyncHandler(async (req, res) => {
   const n = k => { const v = Number(b[k]); if (!Number.isInteger(v) || v < 0 || v > 200) throw new AppError(k + ' चुकीचा', 400); return v; };
   const total = n('total_questions'), correct = n('correct_answers'), wrong = n('wrong_answers'), skipped = n('skipped_answers');
   if (!total || correct + wrong + skipped !== total) throw new AppError('counts do not add up', 400);
+  // marks (शिष्यवृत्ती: 2 a question); never more than 10 a question
+  const maxMarks = Number.isFinite(+b.max_marks) && +b.max_marks > 0 && +b.max_marks <= total * 10 ? +b.max_marks : total;
+  const marks = Number.isFinite(+b.marks_obtained) && +b.marks_obtained >= 0 && +b.marks_obtained <= maxMarks ? +b.marks_obtained : correct;
   if (attemptId) {
     const ex = await Attempt.findOne({ attempt_id: attemptId }).select('attempt_id quiz_id score max_marks marks_obtained submitted_at').lean();
     if (ex) return res.status(200).json({ success: true, data: ex });
@@ -220,11 +223,11 @@ exports.createEngineAttempt = asyncHandler(async (req, res) => {
     subject: s(b.subject) || '-', chapter: s(b.chapter) || '-', batch,
     student_name: studentName, student_code: studentCode, wrong_q_ids: [],
     score: correct, total_questions: total, correct_answers: correct, wrong_answers: wrong, skipped_answers: skipped,
-    marks_obtained: correct, max_marks: total, submitted_at: new Date(),
+    marks_obtained: marks, max_marks: maxMarks, submitted_at: new Date(),
   });
-  require('./guestController').noteAccountAttempt(studentCode, title, (correct / total) * 100, correct, total).catch(() => {});
-  _notifyTeachers(studentCode, studentName, title, correct, total).catch(err => console.warn('FCM teacher notify failed:', err.message));
-  res.status(201).json({ success: true, data: { attempt_id: attempt.attempt_id, quiz_id: quizId, score: correct, total_questions: total, correct_answers: correct, marks_obtained: correct, max_marks: total, submitted_at: attempt.submitted_at } });
+  require('./guestController').noteAccountAttempt(studentCode, title, (marks / maxMarks) * 100, marks, maxMarks).catch(() => {});
+  _notifyTeachers(studentCode, studentName, title, marks, maxMarks).catch(err => console.warn('FCM teacher notify failed:', err.message));
+  res.status(201).json({ success: true, data: { attempt_id: attempt.attempt_id, quiz_id: quizId, score: correct, total_questions: total, correct_answers: correct, marks_obtained: marks, max_marks: maxMarks, submitted_at: attempt.submitted_at } });
 });
 
 async function _notifyTeachers(studentCode, studentName, quizTitle, score, total) {
