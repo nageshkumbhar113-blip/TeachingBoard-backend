@@ -34,5 +34,8 @@ const questionReportSchema = new mongoose.Schema(
   { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' }, versionKey: false }
 );
 questionReportSchema.index({ key: 1, student_code: 1 }, { unique: true });
+// the day packet's reply: a child's fixed reports; the questions taken out since the last packet (2026-12-04)
+questionReportSchema.index({ student_code: 1, status: 1 });
+questionReportSchema.index({ status: 1, created_at: -1 });
 
 module.exports = mongoose.models.QuestionReport || mongoose.model('QuestionReport', questionReportSchema);

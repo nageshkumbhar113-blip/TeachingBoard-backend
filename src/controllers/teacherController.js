@@ -384,6 +384,13 @@ exports.getMyStudents = asyncHandler(async (req, res) => {
   ];
   const stats = await Attempt.aggregate(statsPipeline);
   const statsMap = new Map(stats.map(s => [s._id, s]));
+  // 📦 + the Digital Teacher's tests from the day packets (last 3 months) — 2026-12-04
+  for (const [code, m] of await require('../utils/monthRecords').stats(studentCodes)) {
+    const st = statsMap.get(code) || { _id: code, total_attempts: 0, total_score: 0, total_questions: 0, last_attempt: null };
+    st.total_attempts += m.tests; st.total_score += m.marks; st.total_questions += m.max;
+    if (!st.last_attempt || m.last > st.last_attempt) st.last_attempt = m.last;
+    statsMap.set(code, st);
+  }
 
   const data = students.map(s => {
     const st = statsMap.get(s.student_code) || {};
@@ -423,13 +430,16 @@ exports.getStudentAttempts = asyncHandler(async (req, res) => {
   const limit = Math.min(Math.max(parseInt(req.query.limit) || 50, 1), 200);
   const skip  = Math.max(parseInt(req.query.skip) || 0, 0);
 
+  // 📦 the Digital Teacher's tests (day packets, last 3 months) are listed with the others, newest first (2026-12-04)
+  const eng = await require('../utils/monthRecords').rows([studentCode], new Date(Date.now() - 93 * 864e5), new Date(Date.now() + 864e5));
   const attempts = await Attempt.find({ student_code: studentCode })
     .sort({ submitted_at: -1 })
-    .skip(skip)
-    .limit(limit)
+    .skip(eng.length ? 0 : skip)
+    .limit(eng.length ? skip + limit : limit)
     .lean();
+  const data = eng.length ? [...attempts, ...eng].sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at)).slice(skip, skip + limit) : attempts;
 
-  res.json({ success: true, count: attempts.length, skip, limit, data: attempts });
+  res.json({ success: true, count: data.length, skip, limit, data });
 });
 
 // ── Teacher: Analytics ───────────────────────────────────────────────────────

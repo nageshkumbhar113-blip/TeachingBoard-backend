@@ -7,6 +7,7 @@ const WeeklyEntry = require('../models/WeeklyEntry');
 const WeeklyEvent = require('../models/WeeklyEvent');
 const Question = require('../models/Question');
 const TeacherWeekReport = require('../models/TeacherWeekReport');
+const monthRecords = require('./monthRecords');
 const { mistakeKind } = require('./mistakeKind');
 
 const IST = 5.5 * 3600e3, DAY = 864e5, KEEP_WEEKS = 12;
@@ -35,6 +36,13 @@ async function buildForTeacher(teacher, start) {
       const s = S.get(a.student_code); if (!s || !(a.total_questions > 0)) continue;
       s.tests++; s.days.add(istDay(a.submitted_at)); s.right += a.correct_answers || 0; s.total += a.total_questions;
       if (a.chapter) add(s.lessons, `${a.subject || ''}|${a.chapter}`, a.correct_answers || 0, a.total_questions);
+    }
+    // 📦 the Digital Teacher's tests from the day packets (2026-12-04): lesson right / total and the kinds gone wrong
+    for (const r of await monthRecords.rows([...S.keys()], start, end)) {
+      const s = S.get(r.student_code); if (!s || !(r.total_questions > 0)) continue;
+      s.tests++; s.days.add(r.day); s.right += r.correct_answers; s.total += r.total_questions;
+      if (r.chapter) add(s.lessons, `${r.subject}|${r.chapter}`, r.correct_answers, r.total_questions);
+      for (const [kind, wrong, of] of r.weak || []) if (r.chapter && kind && of) add(s.types, `${r.subject}|${r.chapter}|${kind}`, Math.max(0, of - wrong), of);
     }
     // रोजचे पेपर / महा-Test: every answer
     const ents = await WeeklyEntry.find({ student_code: { $in: [...S.keys()] }, submitted_at: { $gte: start, $lt: end } }, 'event_id student_code answers submitted_at').lean();
