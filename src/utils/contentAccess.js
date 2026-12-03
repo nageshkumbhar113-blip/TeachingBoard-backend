@@ -137,6 +137,13 @@ function hasFullAccess(userDoc) {
 // from FREE_LOCK_START. Paid, admin/teacher-made (not free_tier) and exempt codes are never
 // touched. Kill switch: FREE_WINDOW=off.
 const DAY = 864e5;
+// 4थी / 7वी शिष्यवृत्ती (every medium: मराठी, English, सेमी) — the classes the question engine serves — get 2 free
+// days (owner 2026-12-03); every other class (8th NMMS …) keeps FREE_DAYS (5). Env FREE_DAYS_ENGINE changes the 2.
+function isEngineClass(batch) {
+  const b = String(batch || '');
+  if (!/शिष्यवृत्ती|scholarship/i.test(b)) return false;
+  return /(^|[^0-9])(4|7)\s*(थी|वी|th)|चौथी|सातवी/i.test(b);
+}
 function freeUntil(userDoc) {
   if (!userDoc || userDoc.role !== 'student' || userDoc.free_tier !== true) return null;
   if (String(process.env.FREE_WINDOW || '').toLowerCase() === 'off') return null;
@@ -144,7 +151,9 @@ function freeUntil(userDoc) {
   if (exempt.includes(String(userDoc.student_code || '').toUpperCase())) return null;
   const created = userDoc.created_at ? new Date(userDoc.created_at).getTime() : NaN;
   if (!Number.isFinite(created)) return null;
-  const days = Number(process.env.FREE_DAYS) > 0 ? Number(process.env.FREE_DAYS) : 5;
+  const days = isEngineClass((userDoc.assigned_batches || [])[0])
+    ? (Number(process.env.FREE_DAYS_ENGINE) > 0 ? Number(process.env.FREE_DAYS_ENGINE) : 2)
+    : (Number(process.env.FREE_DAYS) > 0 ? Number(process.env.FREE_DAYS) : 5);
   const start = new Date(process.env.FREE_LOCK_START || '2026-11-15T22:00:00+05:30').getTime();
   const grace = Number(process.env.FREE_GRACE_DAYS) >= 0 && process.env.FREE_GRACE_DAYS !== undefined && process.env.FREE_GRACE_DAYS !== '' ? Number(process.env.FREE_GRACE_DAYS) : 2;
   return new Date(Math.max(created + days * DAY, start + grace * DAY));
@@ -210,6 +219,7 @@ module.exports = {
   makeChapterId,
   hasFullAccess,
   freeUntil,
+  isEngineClass,
   freeWindowOver,
   isChapterFree,
   isChapterIdFree,
