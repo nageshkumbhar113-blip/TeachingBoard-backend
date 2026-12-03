@@ -14,6 +14,9 @@ router.delete('/admin/schedules/:id', requireAdmin, c.adminDeleteSchedule);
 router.post('/admin/schedules/:id/trial', requireAdmin, c.adminTrial);
 router.get('/admin/schedules/:id/preview', requireAdmin, c.adminPreview);
 router.get('/admin/pool', requireAdmin, c.adminPool);
+router.get('/admin/engine-pool', requireAdmin, c.adminEnginePool);         // 🤖 the engine's महा-Test questions
+router.post('/admin/engine-pool', requireAdmin, c.adminEnginePoolAdd);
+router.delete('/admin/engine-pool', requireAdmin, c.adminEnginePoolClear);
 router.get('/admin/events', requireAdmin, c.adminEvents);
 router.get('/admin/events/:id', requireAdmin, c.adminEventResults);
 router.delete('/admin/events/:id', requireAdmin, c.adminDeleteEvent);

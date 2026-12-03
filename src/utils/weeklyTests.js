@@ -151,6 +151,10 @@ async function questionPool(batch, subject, types, source) {
     const g = (q.tags || []).find(t => typeof t === 'string' && t.startsWith('grp:'));
     if (g) { pool[pool.length - 1].grp = g.slice(4); pool[pool.length - 1].part = (q.tags || []).includes('grp2') ? 2 : 1; }
   };
+  if (source === 'engine') {   // the question engine's महा-Test questions (models/EngineQuestion.js)
+    const eq = await require('../models/EngineQuestion').find({ batch, subject }).lean();
+    eq.forEach(q => add(q, q.chapter));
+  }
   if (source === 'bank' || source === 'both') {
     const bank = await Question.find({ batch, subject }).lean();
     bank.forEach(q => add(q, q.chapter));

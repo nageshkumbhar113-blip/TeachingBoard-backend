@@ -601,7 +601,7 @@ exports.adminPool = asyncHandler(async (req, res) => {
   const b = await Batch.findOne({ name: batch }, 'subjects.name').lean();
   if (!b) throw new AppError('Class निवडा', 400);
   const types = String(req.query.types || 'mcq').split(',');
-  const source = ['bank', 'tests', 'both'].includes(req.query.source) ? req.query.source : 'both';
+  const source = ['bank', 'tests', 'both', 'engine'].includes(req.query.source) ? req.query.source : 'both';
   const data = [];
   for (const s of b.subjects || []) {
     const pool = await W.questionPool(batch, s.name, types, source);
@@ -610,6 +610,43 @@ exports.adminPool = asyncHandler(async (req, res) => {
     data.push({ subject: s.name, questions: pool.length, chapters: [...ch].map(([chapter, questions]) => ({ chapter, questions })) });
   }
   res.json({ success: true, data });
+});
+
+// ── 🤖 the question engine's महा-Test questions (models/EngineQuestion.js) ──
+// GET /api/weekly/admin/engine-pool?batch= → { subject: count }
+exports.adminEnginePool = asyncHandler(async (req, res) => {
+  const EQ = require('../models/EngineQuestion');
+  const batch = String(req.query.batch || '').trim();
+  if (!batch) throw new AppError('Class निवडा', 400);
+  const rows = await EQ.aggregate([{ $match: { batch } }, { $group: { _id: '$subject', n: { $sum: 1 } } }]);
+  res.json({ success: true, data: Object.fromEntries(rows.map(r => [r._id, r.n])) });
+});
+// POST /api/weekly/admin/engine-pool { batch, subject, questions: [...] } (≤ 300 a call) → added (same q_id skipped)
+exports.adminEnginePoolAdd = asyncHandler(async (req, res) => {
+  const EQ = require('../models/EngineQuestion');
+  const b = req.body || {}, batch = String(b.batch || '').trim(), subject = String(b.subject || '').trim();
+  if (!batch || !subject) throw new AppError('Class आणि विषय हवा', 400);
+  if (!(await Batch.exists({ name: batch }))) throw new AppError('Class सापडला नाही', 404);
+  const list = Array.isArray(b.questions) ? b.questions.slice(0, 300) : [];
+  const s = (v, n) => String(v ?? '').slice(0, n);
+  const docs = list.filter(q => q && q.question && q.answer).map(q => ({
+    batch, subject, chapter: s(q.chapter, 160), q_id: s(q.q_id || require('crypto').randomUUID(), 120), type: 'mcq',
+    question: s(q.question, 4000), options: q.options && typeof q.options === 'object' ? q.options : {}, option_images: q.option_images && typeof q.option_images === 'object' ? q.option_images : {},
+    answer: s(q.answer, 200), explanation: s(q.explanation, 6000), image: q.image ? s(q.image, 600) : null,
+    difficulty: ['easy', 'medium', 'hard'].includes(q.difficulty) ? q.difficulty : 'medium', tags: Array.isArray(q.tags) ? q.tags.map(t => s(t, 60)).slice(0, 12) : [],
+  }));
+  let added = 0;
+  try { added = (await EQ.insertMany(docs, { ordered: false })).length; }
+  catch (e) { if (e?.code !== 11000 && !e?.writeErrors) throw e; added = e.insertedDocs?.length ?? (docs.length - (e.writeErrors?.length || 0)); }
+  res.json({ success: true, data: { added, skipped: docs.length - added } });
+});
+// DELETE /api/weekly/admin/engine-pool?batch=&subject= → removed
+exports.adminEnginePoolClear = asyncHandler(async (req, res) => {
+  const EQ = require('../models/EngineQuestion');
+  const batch = String(req.query.batch || '').trim(), subject = String(req.query.subject || '').trim();
+  if (!batch) throw new AppError('Class निवडा', 400);
+  const r = await EQ.deleteMany(subject ? { batch, subject } : { batch });
+  res.json({ success: true, data: { removed: r.deletedCount || 0 } });
 });
 
 exports.adminEvents = asyncHandler(async (req, res) => {

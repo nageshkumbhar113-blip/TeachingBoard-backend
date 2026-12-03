@@ -18,7 +18,7 @@ const weeklyScheduleSchema = new mongoose.Schema(
     duration_minutes: { type: Number, min: 5, max: 180, default: 30 },
     question_count:   { type: Number, min: 5, max: 100, default: 30 },
     question_types:   { type: [String], default: ['mcq'] },                  // mcq | tf | fib
-    question_source:  { type: String, enum: ['bank', 'tests', 'both'], default: 'both' },
+    question_source:  { type: String, enum: ['bank', 'tests', 'both', 'engine'], default: 'both' },   // engine: models/EngineQuestion.js (4थी / 7वी)
     subjects:         { type: [String], default: [] },                       // empty = every subject of the class
     next_subject_index: { type: Number, default: 0 },
     open_to:          { type: String, enum: ['all', 'paid'], default: 'all' }, // 'all' = free visitors too
