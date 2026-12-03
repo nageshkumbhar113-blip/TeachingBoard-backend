@@ -277,7 +277,7 @@ exports.updateUpiSettings = asyncHandler(async (req, res) => {
 exports.processReminders = asyncHandler(async (req, res) => {
   const secret   = String(req.headers['x-cron-secret'] || '').trim();
   const expected = String(process.env.CRON_SECRET || '').trim();
-  if (!expected || secret !== expected) {
+  if (!expected || !require('../utils/safeEqual')(secret, expected)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 

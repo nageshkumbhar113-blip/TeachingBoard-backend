@@ -405,7 +405,7 @@ exports.reverseCommission = asyncHandler(async (req, res) => {
 exports.cronCloseMonth = asyncHandler(async (req, res) => {
   const secret = String(req.headers['x-cron-secret'] || '').trim();
   const expected = String(process.env.CRON_SECRET || '').trim();
-  if (!expected || secret !== expected) return res.status(401).json({ success: false, message: 'Unauthorized' });
+  if (!expected || !require('../utils/safeEqual')(secret, expected)) return res.status(401).json({ success: false, message: 'Unauthorized' });
   const created = await closeMonth(previousMonthKey());
   res.json({ success: true, created: created.length });
 });

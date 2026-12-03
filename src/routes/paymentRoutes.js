@@ -13,12 +13,17 @@ const {
   getRevenueSummary,
   processExpiryReminders,
   previewPrice,
+  adminStudentPayments,
+  adminRefund,
 } = require('../controllers/paymentController');
 
 const router = express.Router();
 
 router.get('/admin/pending', requireAdmin, getPendingPayments);
 router.get('/admin/revenue', requireAdmin, getRevenueSummary);
+// ↩️ refunds (Admin › Students › ⋮ › ↩️ Refund) — owner 2026-12-04
+router.get('/admin/student/:code', requireAdmin, adminStudentPayments);
+router.post('/admin/refund', requireAdmin, adminRefund);
 
 // Cron trigger — public, guarded by x-cron-secret header (same pattern as
 // feeRoutes.js's /process-reminders).

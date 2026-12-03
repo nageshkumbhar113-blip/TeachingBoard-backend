@@ -145,6 +145,50 @@ async function activateStudentForBatch(student, batchName, newExpiry) {
 
 exports.activateStudentForBatch = activateStudentForBatch;
 
+// ── one order at a time (owner 2026-12-04): Pay pressed again within 30 minutes → the same order (Razorpay takes
+// one payment per order, so the family cannot pay twice by mistake); paid in the last 10 minutes → no new order
+async function sameOrderAgain(student, batchName, period, amount) {
+  const since = new Date(Date.now() - 30 * 60e3);
+  const paid = await StudentSubscription.findOne({ student_user_id: student.user_id, batch: batchName, period, payment_verified: true, start_date: { $gte: new Date(Date.now() - 10 * 60e3) } }, '_id').lean();
+  if (paid) return { paid: true };
+  const open = await StudentSubscription.findOne({ student_user_id: student.user_id, batch: batchName, period, amount, payment_verified: false, status: 'created', created_at: { $gte: since }, razorpay_order_id: { $ne: '' } }, 'razorpay_order_id').sort({ created_at: -1 }).lean();
+  return open ? { order_id: open.razorpay_order_id } : null;
+}
+exports.sameOrderAgain = sameOrderAgain;
+
+// ── ✅ a payment is counted ONCE (owner 2026-12-04) ───────────────────────────
+// The app's verify, the public verify and Razorpay's webhook may arrive at the same moment. The row is claimed with
+// one atomic update (payment_verified false → true); only the call that wins extends the account and records the
+// सूट entry — the others answer "already". amountPaise (webhook): must equal the order's amount, else nothing opens.
+async function claimAndActivate(orderId, paymentId, { studentUserId = '', amountPaise = null } = {}) {
+  const q = { razorpay_order_id: orderId, ...(studentUserId ? { student_user_id: studentUserId } : {}) };
+  const sub0 = await StudentSubscription.findOne(q);
+  if (!sub0) return { notFound: true };
+  if (sub0.payment_verified) return { already: true, sub: sub0 };
+  if (amountPaise != null && Math.round(Number(amountPaise)) !== Math.round(Number(sub0.amount) * 100)) {
+    await StudentSubscription.updateOne({ _id: sub0._id, payment_verified: { $ne: true } }, { $set: { status: 'failed', amount_mismatch: Math.round(Number(amountPaise)) / 100, razorpay_payment_id: paymentId } });
+    console.warn('[payment] amount mismatch', orderId, amountPaise, sub0.amount);
+    return { mismatch: true };
+  }
+  const sub = await StudentSubscription.findOneAndUpdate(
+    { _id: sub0._id, payment_verified: { $ne: true } },
+    { $set: { payment_verified: true, razorpay_payment_id: paymentId, status: 'active', start_date: new Date() } },
+    { new: true });
+  if (!sub) return { already: true, sub: sub0 };
+  const student = await User.findOne({ user_id: sub.student_user_id, role: 'student' });
+  if (!student) return { noStudent: true, sub };
+  // Extend from the later of now / current expiry so renewals stack
+  const base = (student.expiry_date && student.expiry_date > new Date()) ? student.expiry_date : new Date();
+  sub.prev_expiry = student.expiry_date || null;
+  sub.prev_free_tier = student.free_tier === true;
+  sub.expiry_date = StudentSubscription.computeExpiry(sub.period, base);
+  await sub.save();
+  await activateStudentForBatch(student, sub.batch, sub.expiry_date);
+  await recordCommissionForPayment(sub, student);
+  return { done: true, sub, student };
+}
+exports.claimAndActivate = claimAndActivate;
+
 // ── Public config (frontend needs the key id to open Checkout) ────────────────
 
 exports.getConfig = asyncHandler(async (_req, res) => {
@@ -196,6 +240,10 @@ exports.createOrder = asyncHandler(async (req, res) => {
 
   // Server computes the amount — never trust the client.
   const discount = await resolveStudentDiscount(student, batch, price);
+  const again = await sameOrderAgain(student, batch.name, period, discount.amount);
+  if (again) return res.status(again.paid ? 409 : 201).json(again.paid ? { success: false, message: 'या class चे पैसे आत्ताच भरले आहेत ✅ — app परत उघडा' } : {
+    success: true, order_id: again.order_id, amount: discount.amount * 100, currency: 'INR', key_id: razorpay.getKeyId(), batch: batch.name, period,
+    original_price: price, discount_percent: discount.percent, prefill: { name: student.name, contact: student.mobile || '' }, reused: true });
 
   const order = await razorpay.createOrder({
     amount: discount.amount * 100, // paise
@@ -267,30 +315,11 @@ exports.verifyPayment = asyncHandler(async (req, res) => {
     throw new AppError('Payment verification failed', 400);
   }
 
-  const sub = await StudentSubscription.findOne({ razorpay_order_id: orderId, student_user_id: student.user_id });
-  if (!sub) throw new AppError('Order not found', 404);
-
-  if (sub.payment_verified) {
-    return res.json({ success: true, message: 'Already verified', student: { status: student.status } });
-  }
-
-  const base = (student.expiry_date && student.expiry_date > new Date())
-    ? student.expiry_date
-    : new Date();
-  const expiry = StudentSubscription.computeExpiry(sub.period, base);
-
-  sub.razorpay_payment_id = paymentId;
-  sub.payment_verified = true;
-  sub.status = 'active';
-  sub.start_date = new Date();
-  sub.expiry_date = expiry;
-  await sub.save();
-
-  await activateStudentForBatch(student, sub.batch, expiry);
-
-  await recordCommissionForPayment(sub, student);
-
-  res.json({ success: true, message: 'Payment verified', student: { status: student.status, expiry_date: student.expiry_date } });
+  const r = await claimAndActivate(orderId, paymentId, { studentUserId: student.user_id });
+  if (r.notFound) throw new AppError('Order not found', 404);
+  if (r.already) return res.json({ success: true, message: 'Already verified', student: { status: student.status } });
+  const st = r.student || student;
+  res.json({ success: true, message: 'Payment verified', student: { status: st.status, expiry_date: st.expiry_date } });
 });
 
 // ── Verify payment WITHOUT a PIN (external-browser checkout flow) ────────────
@@ -321,33 +350,10 @@ exports.verifyPaymentPublic = asyncHandler(async (req, res) => {
     return res.json({ success: true, message: 'Payment verified' });
   }
 
-  const sub = await StudentSubscription.findOne({ razorpay_order_id: orderId });
-  if (!sub) throw new AppError('Order not found', 404);
-
-  if (sub.payment_verified) {
-    return res.json({ success: true, message: 'Already verified' });
-  }
-
-  const student = await User.findOne({ user_id: sub.student_user_id, role: 'student' });
-  if (!student) throw new AppError('Student not found', 404);
-
-  const base = (student.expiry_date && student.expiry_date > new Date())
-    ? student.expiry_date
-    : new Date();
-  const expiry = StudentSubscription.computeExpiry(sub.period, base);
-
-  sub.razorpay_payment_id = paymentId;
-  sub.payment_verified = true;
-  sub.status = 'active';
-  sub.start_date = new Date();
-  sub.expiry_date = expiry;
-  await sub.save();
-
-  await activateStudentForBatch(student, sub.batch, expiry);
-
-  await recordCommissionForPayment(sub, student);
-
-  res.json({ success: true, message: 'Payment verified' });
+  const r = await claimAndActivate(orderId, paymentId);
+  if (r.notFound) throw new AppError('Order not found', 404);
+  if (r.noStudent) throw new AppError('Student not found', 404);
+  res.json({ success: true, message: r.already ? 'Already verified' : 'Payment verified' });
 });
 
 // ── Razorpay webhook (public; verified by signature on RAW body) ──────────────
@@ -398,39 +404,19 @@ exports.webhook = asyncHandler(async (req, res) => {
       return res.status(200).json({ success: true, message: 'Payment processed' });
     }
 
-    const sub = await StudentSubscription.findOne({ razorpay_order_id: orderId });
-    if (!sub) {
-      return res.status(200).json({ success: true, message: 'Ignored (unknown order)' });
-    }
-
-    // Idempotent — Razorpay retries webhooks; do not double-process
-    if (sub.payment_verified) {
-      return res.status(200).json({ success: true, message: 'Already processed' });
-    }
-
-    const student = await User.findOne({ user_id: sub.student_user_id, role: 'student' });
-    if (!student) {
-      return res.status(200).json({ success: true, message: 'Ignored (student gone)' });
-    }
-
-    // Extend from the later of now / current expiry so renewals stack
-    const base = (student.expiry_date && student.expiry_date > new Date())
-      ? student.expiry_date
-      : new Date();
-    const expiry = StudentSubscription.computeExpiry(sub.period, base);
-
-    sub.razorpay_payment_id = paymentId;
-    sub.payment_verified = true;
-    sub.status = 'active';
-    sub.start_date = new Date();
-    sub.expiry_date = expiry;
-    await sub.save();
-
-    await activateStudentForBatch(student, sub.batch, expiry);
-
-    await recordCommissionForPayment(sub, student);
-
+    const r = await claimAndActivate(orderId, paymentId, { amountPaise: paymentEntity?.amount });
+    if (r.notFound) return res.status(200).json({ success: true, message: 'Ignored (unknown order)' });
+    if (r.mismatch) return res.status(200).json({ success: true, message: 'Amount mismatch — not activated' });
+    if (r.already) return res.status(200).json({ success: true, message: 'Already processed' });
+    if (r.noStudent) return res.status(200).json({ success: true, message: 'Ignored (student gone)' });
     return res.status(200).json({ success: true, message: 'Payment processed' });
+  }
+
+  // ↩️ a refund made here (Admin) or on the Razorpay dashboard: recorded, the account follows (owner 2026-12-04)
+  if (/^refund\.(created|processed|failed)$/.test(String(event || ''))) {
+    const rf = req.body?.payload?.refund?.entity;
+    if (rf?.payment_id) await noteRefund(rf.payment_id, { refund_id: rf.id, amount: Number(rf.amount || 0) / 100, status: event === 'refund.failed' ? 'failed' : event === 'refund.processed' ? 'processed' : 'pending', by: 'razorpay', reason: rf.notes?.reason || 'Razorpay dashboard' });
+    return res.status(200).json({ success: true, message: 'Refund noted' });
   }
 
   // Acknowledge other events so Razorpay stops retrying
@@ -533,7 +519,7 @@ exports.getRevenueSummary = asyncHandler(async (req, res) => {
   const sum = async match => {
     const rows = await StudentSubscription.aggregate([
       { $match: match },
-      { $group: { _id: null, total: { $sum: '$amount' } } },
+      { $group: { _id: null, total: { $sum: { $subtract: ['$amount', { $ifNull: ['$refunded_amount', 0] }] } } } },   // minus refunds
     ]);
     return rows[0]?.total || 0;
   };
@@ -556,7 +542,7 @@ exports.getRevenueSummary = asyncHandler(async (req, res) => {
 exports.processExpiryReminders = asyncHandler(async (req, res) => {
   const secret   = String(req.headers['x-cron-secret'] || '').trim();
   const expected = String(process.env.CRON_SECRET || '').trim();
-  if (!expected || secret !== expected) {
+  if (!expected || !require('../utils/safeEqual')(secret, expected)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -595,3 +581,94 @@ exports.processExpiryReminders = asyncHandler(async (req, res) => {
 
   res.json({ success: true, notified_count: notified, checked: students.length });
 });
+
+// ── ↩️ refunds (owner 2026-12-04) ────────────────────────────────────────────
+// Admin › Students › ⋮ › ↩️ Refund: the student's online payments; a full or part refund (normal speed — Razorpay
+// charges nothing for it; its fee on the payment is not returned). The Admin PIN again. A full refund takes this
+// payment's time off the account (back to free when nothing else is paid) and cancels its सूट entry; a part refund
+// leaves the account. The same happens when the refund is made on the Razorpay dashboard (webhook).
+const { reverseEntry } = require('../utils/partnerCommission');
+const CommissionEntry = require('../models/CommissionEntry');
+const REFUND_REASONS = { parent: 'पालकांची विनंती', double: 'चुकून दोनदा भरले', tech: 'तांत्रिक अडचण', other: 'इतर' };
+
+async function applyRefund(sub) {
+  const counted = (sub.refunds || []).filter(r => r.status !== 'failed').reduce((a, r) => a + (Number(r.amount) || 0), 0);
+  sub.refunded_amount = Math.round(counted * 100) / 100;
+  const full = sub.refunded_amount >= Number(sub.amount || 0) - 0.5;
+  if (full && sub.status !== 'refunded') {
+    sub.status = 'refunded';
+    const student = await User.findOne({ user_id: sub.student_user_id, role: 'student' });
+    if (student) {
+      // this payment's time comes off: the account's end goes back by it (never into the past by more than now)
+      const from = sub.prev_expiry && sub.start_date && sub.prev_expiry > sub.start_date ? sub.prev_expiry : sub.start_date;
+      const span = sub.expiry_date && from ? Math.max(0, new Date(sub.expiry_date) - new Date(from)) : 0;
+      const now = Date.now(), cur = student.expiry_date ? new Date(student.expiry_date).getTime() : now;
+      const next = span ? cur - span : now - 60e3;
+      student.expiry_date = new Date(Math.max(next, Math.min(now - 60e3, next)));
+      // nothing paid left → the account is as before its first payment (a free account again)
+      const otherPaid = await StudentSubscription.exists({ student_user_id: student.user_id, payment_verified: true, is_trial: false, status: { $ne: 'refunded' }, _id: { $ne: sub._id } });
+      if (!otherPaid) {
+        const first = await StudentSubscription.findOne({ student_user_id: student.user_id, payment_verified: true, is_trial: false }, 'prev_free_tier').sort({ start_date: 1 }).lean();
+        if (first?.prev_free_tier === true || student.expiry_date.getTime() <= now) student.free_tier = true;
+      }
+      await student.save();
+      invalidateUserCache('student', student.user_id);
+    }
+    // the सूट entry of this payment is cancelled
+    const ce = sub.razorpay_payment_id ? await CommissionEntry.findOne({ razorpay_payment_id: sub.razorpay_payment_id, type: 'commission' }).lean() : null;
+    if (ce) await reverseEntry(ce._id, 'Refund').catch(e => console.warn('refund: सूट entry', e.message));
+  }
+  await sub.save();
+  return sub;
+}
+// the webhook (or our own call's answer): one refund recorded once, its status kept up to date
+async function noteRefund(paymentId, { refund_id = '', amount = 0, status = 'pending', by = 'razorpay', reason = '', note = '' }) {
+  const sub = await StudentSubscription.findOne({ razorpay_payment_id: paymentId });
+  if (!sub) return null;
+  const have = (sub.refunds || []).find(r => refund_id && r.refund_id === refund_id);
+  if (have) { if (status !== 'pending' || have.status === 'pending') have.status = status; }
+  else sub.refunds.push({ refund_id, amount, status, by, reason, note, at: new Date() });
+  sub.markModified('refunds');
+  return applyRefund(sub);
+}
+
+exports.adminStudentPayments = asyncHandler(async (req, res) => {
+  const code = String(req.params.code || '').trim().toUpperCase();
+  const rows = await StudentSubscription.find({ student_code: code, payment_verified: true, is_trial: false, razorpay_payment_id: { $exists: true, $ne: '' } })
+    .select('batch period amount refunded_amount refunds status start_date expiry_date razorpay_payment_id created_at source').sort({ created_at: -1 }).limit(20).lean();
+  const tests = await require('../models/Attempt').countDocuments({ student_code: code, submitted_at: { $gte: rows[0]?.start_date || new Date() } }).catch(() => 0);
+  res.json({ success: true, data: rows.map(r => ({ id: String(r._id), batch: r.batch, period: r.period, amount: r.amount, refunded: r.refunded_amount || 0, left: Math.max(0, (r.amount || 0) - (r.refunded_amount || 0)), status: r.status, paid_at: r.start_date || r.created_at, payment_id: r.razorpay_payment_id, refunds: r.refunds || [], days: Math.floor((Date.now() - new Date(r.start_date || r.created_at)) / 864e5) })), tests_since: tests, reasons: REFUND_REASONS });
+});
+
+exports.adminRefund = asyncHandler(async (req, res) => {
+  const ADMIN_SEC = require('../utils/adminSecurity');
+  const wait = ADMIN_SEC.blocked();
+  if (wait) return res.status(429).json({ success: false, message: `खूप चुकीचे प्रयत्न — ${wait} सेकंदांनी पुन्हा करा` });
+  const admin = await User.findOne({ role: 'admin' });
+  let ok = false; try { ok = !!admin && admin.verifyPin(String(req.body.pin || '').trim()); } catch { ok = false; }
+  if (!ok) { ADMIN_SEC.noteTry(); ADMIN_SEC.fail(req, 'refund_pin'); throw new AppError('Admin PIN चुकीचा', 403); /* not 401: the Admin stays logged in */ }
+  const sub = await StudentSubscription.findById(String(req.body.subscription_id || '')).catch(() => null);
+  if (!sub || !sub.payment_verified || !sub.razorpay_payment_id) throw new AppError('हे online payment सापडले नाही', 404);
+  if ((sub.refunds || []).some(r => r.status === 'pending' && r.by === 'admin' && Date.now() - new Date(r.at) < 10 * 60e3)) throw new AppError('या payment चा refund आत्ताच चालू आहे — थोड्या वेळाने पाहा', 409);
+  const left = Math.round((Number(sub.amount || 0) - Number(sub.refunded_amount || 0)) * 100) / 100;
+  const amount = Math.round(Number(req.body.amount) * 100) / 100;
+  if (!(amount >= 1) || amount > left) throw new AppError(`रक्कम ₹1 ते ₹${left} मध्ये हवी`, 400);
+  const reasonKey = String(req.body.reason || ''), reason = REFUND_REASONS[reasonKey] || REFUND_REASONS.other, note = String(req.body.note || '').slice(0, 300);
+  // claim first (no two refunds at once), then ask Razorpay
+  sub.refunds.push({ refund_id: '', amount, reason, note, by: 'admin', status: 'pending', at: new Date() });
+  sub.markModified('refunds'); await sub.save();
+  let rf;
+  try { rf = await razorpay.refundPayment(sub.razorpay_payment_id, Math.round(amount * 100), { reason, student_code: sub.student_code }); }
+  catch (e) {
+    const last = sub.refunds[sub.refunds.length - 1]; last.status = 'failed'; last.note = (note + ' · ' + e.message).slice(0, 300);
+    sub.markModified('refunds'); await sub.save();
+    throw new AppError('Razorpay ने refund नाकारला: ' + e.message, 502);
+  }
+  const last = sub.refunds[sub.refunds.length - 1];
+  last.refund_id = rf.id || ''; last.status = rf.status === 'processed' ? 'processed' : 'pending';
+  sub.markModified('refunds');
+  await applyRefund(sub);
+  const student = await User.findOne({ user_id: sub.student_user_id }, 'expiry_date free_tier').lean();
+  res.json({ success: true, data: { refund_id: rf.id, amount, status: last.status, full: sub.status === 'refunded', expiry_date: student?.expiry_date || null, free: !!student?.free_tier } });
+});
+exports._applyRefund = applyRefund;

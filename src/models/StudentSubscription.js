@@ -28,7 +28,7 @@ const studentSubscriptionSchema = new mongoose.Schema(
     // Lifecycle
     status: {
       type: String,
-      enum: ['created', 'active', 'expired', 'cancelled', 'failed'],
+      enum: ['created', 'active', 'expired', 'cancelled', 'failed', 'refunded'],
       default: 'created',
       index: true,
     },
@@ -56,6 +56,23 @@ const studentSubscriptionSchema = new mongoose.Schema(
     paid_by_teacher:     { type: String, default: '', trim: true },
     import_id:  { type: String, default: '', index: true },
     list_price: { type: Number, default: 0, min: 0 }, // price before the discount
+    // the student's expiry before this payment (a full refund gives exactly this time back) — 2026-12-04
+    prev_expiry: { type: Date, default: null },
+    prev_free_tier: { type: Boolean, default: null },
+    // the webhook's amount did not match the order → not activated (Admin sees it)
+    amount_mismatch: { type: Number, default: null },
+    // ↩️ refunds (Admin › Students › ↩️ Refund, or the Razorpay dashboard through the webhook)
+    refunds: [{
+      _id: false,
+      refund_id: { type: String, default: '' },
+      amount:    { type: Number, default: 0 },          // rupees
+      reason:    { type: String, default: '' },
+      note:      { type: String, default: '' },
+      by:        { type: String, default: '' },         // 'admin' | 'razorpay'
+      at:        { type: Date, default: Date.now },
+      status:    { type: String, default: 'pending' },  // pending | processed | failed
+    }],
+    refunded_amount: { type: Number, default: 0 },
   },
   {
     timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },

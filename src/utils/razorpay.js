@@ -6,6 +6,9 @@ function getKeyId()        { return process.env.RAZORPAY_KEY_ID || ''; }
 function getKeySecret()    { return process.env.RAZORPAY_KEY_SECRET || ''; }
 function getWebhookSecret(){ return process.env.RAZORPAY_WEBHOOK_SECRET || ''; }
 
+// the API (a local copy of Razorpay in tests: RAZORPAY_API_BASE)
+const API = () => (process.env.RAZORPAY_API_BASE || 'https://api.razorpay.com').replace(/\/$/, '');
+
 function isConfigured() {
   return !!(getKeyId() && getKeySecret());
 }
@@ -25,7 +28,7 @@ async function createOrder({ amount, currency = 'INR', receipt = '', notes = {} 
   }
 
   const auth = Buffer.from(`${getKeyId()}:${getKeySecret()}`).toString('base64');
-  const res = await fetch('https://api.razorpay.com/v1/orders', {
+  const res = await fetch(`${API()}/v1/orders`, {
     method: 'POST',
     headers: {
       Authorization: `Basic ${auth}`,
@@ -74,8 +77,25 @@ function _safeEqualHex(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+// ↩️ a normal refund (no Razorpay charge; 5–7 working days) — amount in PAISE (owner 2026-12-04)
+async function refundPayment(paymentId, amountPaise, notes = {}) {
+  if (!isConfigured()) throw new Error('Razorpay is not configured on the server');
+  const amount = Math.round(Number(amountPaise));
+  if (!/^pay_[A-Za-z0-9]+$/.test(String(paymentId || '')) || !Number.isFinite(amount) || amount < 100) throw new Error('Invalid refund');
+  const auth = Buffer.from(`${getKeyId()}:${getKeySecret()}`).toString('base64');
+  const res = await fetch(`${API()}/v1/payments/${encodeURIComponent(paymentId)}/refund`, {
+    method: 'POST',
+    headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount, speed: 'normal', notes }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error?.description || `Razorpay refund failed (${res.status})`);
+  return data;   // { id: 'rfnd_…', amount, status: 'pending' | 'processed' }
+}
+
 module.exports = {
   isConfigured,
+  refundPayment,
   getKeyId,
   createOrder,
   verifyWebhookSignature,

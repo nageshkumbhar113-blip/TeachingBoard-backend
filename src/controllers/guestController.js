@@ -759,6 +759,10 @@ exports.checkout = asyncHandler(async (req, res) => {
   lead.last_seen_at = new Date();
   await lead.save();
 
+  // one order at a time (2026-12-04): the same order again within 30 minutes; paid just now → no new order
+  const again = await require('./paymentController').sameOrderAgain(student, batchDoc.name, period, amount);
+  if (again?.paid) throw new AppError('या class चे पैसे आत्ताच भरले आहेत ✅', 409);
+  if (again) return res.status(201).json({ success: true, student_code: student.student_code, name: student.name, order_id: again.order_id, amount: amount * 100, currency: 'INR', key_id: razorpay.getKeyId(), batch: batchDoc.name, period, original_price: price, discount_percent: percent, reused });
   const order = await razorpay.createOrder({
     amount: amount * 100,
     currency: 'INR',
