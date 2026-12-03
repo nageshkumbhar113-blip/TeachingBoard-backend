@@ -152,8 +152,8 @@ async function questionPool(batch, subject, types, source) {
     if (g) { pool[pool.length - 1].grp = g.slice(4); pool[pool.length - 1].part = (q.tags || []).includes('grp2') ? 2 : 1; }
   };
   if (source === 'engine') {   // the question engine's महा-Test questions (models/EngineQuestion.js)
-    const eq = await require('../models/EngineQuestion').find({ batch, subject }).lean();
-    eq.forEach(q => add(q, q.chapter));
+    const eq = await require('../models/EngineQuestion').find({ batch, subject }).sort({ set: 1, seq: 1 }).lean();
+    eq.forEach(q => { const n = pool.length; add(q, q.chapter); if (pool.length > n) { pool[n].set = q.set || 0; pool[n].seq = q.seq || 0; } });
   }
   if (source === 'bank' || source === 'both') {
     const bank = await Question.find({ batch, subject }).lean();
@@ -183,13 +183,26 @@ async function buildPaper(schedule, paper, { usage = null } = {}) {
     if (chapters.size) pool = pool.filter(q => chapters.has(_norm(q.chapter)));
     pool = pool.filter(q => !used.has(_qkey(q)));
     const want = Math.max(1, Number(part.count) || 1), marks = Number(part.marks) || 1;
-    const take = (usage ? pickFresh(pool, want, usage) : _takeRandom(pool, want)).map(q => ({ ...q, subject: part.subject, marks }));
+    // 🤖 engine: whole papers in the exam's pattern — the oldest set not used yet, in its own order
+    const enginePaper = schedule.question_source === 'engine' && pool.some(q => q.set) ? _engineSet(pool, want, usage) : null;
+    const take = (enginePaper || (usage ? pickFresh(pool, want, usage) : _takeRandom(pool, want))).map(q => ({ ...q, subject: part.subject, marks }));
     take.forEach(q => used.add(_qkey(q)));
     if (take.length < want) shortages.push({ subject: part.subject, want, got: take.length });
     if (take.length) sections.push({ subject: part.subject, count: take.length, marks });
     picked.push(...take);
   }
   return { questions: paper.order === 'mix' ? _mix(picked) : picked, sections, shortages };
+}
+
+function _engineSet(pool, want, usage) {
+  const sets = new Map();
+  for (const q of pool) { if (!sets.has(q.set)) sets.set(q.set, []); sets.get(q.set).push(q); }
+  const used = list => list.reduce((n, q) => n + (usage?.get(_qkey(q)) || 0), 0);
+  const order = [...sets.entries()].sort((a, b) => used(a[1]) - used(b[1]) || a[0] - b[0]);   // unused first, then the oldest
+  const list = order[0][1].sort((a, b) => a.seq - b.seq);
+  let out = list.slice(0, want);
+  if (out.length && out[out.length - 1].grp && list[want] && list[want].grp === out[out.length - 1].grp) out = out.slice(0, -1);   // a figure's pair never split
+  return out;
 }
 
 // When the rank list opens: the schedule's result_time that day (IST), never

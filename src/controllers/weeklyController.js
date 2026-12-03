@@ -634,6 +634,7 @@ exports.adminEnginePoolAdd = asyncHandler(async (req, res) => {
     question: s(q.question, 4000), options: q.options && typeof q.options === 'object' ? q.options : {}, option_images: q.option_images && typeof q.option_images === 'object' ? q.option_images : {},
     answer: s(q.answer, 200), explanation: s(q.explanation, 6000), image: q.image ? s(q.image, 600) : null,
     difficulty: ['easy', 'medium', 'hard'].includes(q.difficulty) ? q.difficulty : 'medium', tags: Array.isArray(q.tags) ? q.tags.map(t => s(t, 60)).slice(0, 12) : [],
+    set: Number.isFinite(+q.set) ? +q.set : 0, seq: Number.isFinite(+q.seq) ? +q.seq : 0,
   }));
   let added = 0;
   try { added = (await EQ.insertMany(docs, { ordered: false })).length; }

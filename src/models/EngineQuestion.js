@@ -20,6 +20,8 @@ const engineQuestionSchema = new mongoose.Schema(
     image:         { type: String, default: null },
     difficulty:    { type: String, default: 'medium' },
     tags:          { type: [String], default: [] },
+    set:           { type: Number, default: 0 },   // one whole paper (exam pattern) made at once; a महा-Test takes the next unused set
+    seq:           { type: Number, default: 0 },   // its place in that paper
   },
   { versionKey: false, timestamps: { createdAt: 'created_at', updatedAt: false } }
 );
