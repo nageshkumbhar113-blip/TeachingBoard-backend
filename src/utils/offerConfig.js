@@ -21,6 +21,8 @@ const DEFAULTS = {
   team_enabled: true,
   team_percents: [30, 50],
   team_hours: 3,
+  // 🎁 the free days are over (4थी / 7वी, owner 2026-12-03): the Digital Teacher's first-payment offer
+  free_end_enabled: true, free_end_percent: 30, free_end_hours: 24,
   stop_all_at: null,        // offers given before this moment are over
 };
 
@@ -40,6 +42,9 @@ const schema = new mongoose.Schema({
   team_enabled:  { type: Boolean, default: true },
   team_percents: { type: [Number], default: [30, 50] },
   team_hours:    { type: Number, min: 1, max: 72, default: 3 },
+  free_end_enabled: { type: Boolean, default: true },
+  free_end_percent: { type: Number, min: 1, max: 90, default: 30 },
+  free_end_hours:   { type: Number, min: 1, max: 24 * 14, default: 24 },
   stop_all_at:   { type: Date, default: null },
   updated_by:    { type: String, default: '' },
 }, { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' }, versionKey: false });
@@ -155,6 +160,9 @@ async function save(body, by = 'Admin') {
       ? [...new Set([].concat(body.team_percents || []).map(x => Math.round(Number(x))).filter(x => x >= 1 && x <= 90))].sort((a, b) => a - b).slice(0, 4)
       : cur.team_percents,
     team_hours: n(body.team_hours ?? cur.team_hours, 1, 72, cur.team_hours),
+    free_end_enabled: body.free_end_enabled !== undefined ? body.free_end_enabled === true : cur.free_end_enabled !== false,
+    free_end_percent: n(body.free_end_percent ?? cur.free_end_percent ?? 30, 1, 90, cur.free_end_percent ?? 30),
+    free_end_hours: n(body.free_end_hours ?? cur.free_end_hours ?? 24, 1, 24 * 14, cur.free_end_hours ?? 24),
     updated_by: by,
   };
   if (set.start_date && set.until && set.until < set.start_date) { const e = new Error('"कधीपर्यंत" ही तारीख "कधीपासून" नंतरची हवी'); e.status = 400; throw e; }

@@ -53,6 +53,8 @@ router.post('/:id/reset-device', requireAdmin, resetDevice);
 const selfRouter = express.Router();
 selfRouter.patch('/device-token', requireStudent, updateOwnDeviceToken);
 selfRouter.get('/sync-state', requireStudent, getSyncState);
+// 🎁 the free days are over (4थी / 7वी): the Digital Teacher's first-payment offer
+selfRouter.post('/free-end-offer', requireStudent, require('../controllers/studentController').freeEndOffer);
 // the question bank one chapter at a time (controllers/qbankController.js)
 selfRouter.get('/qbank/index', requireStudent, getQbankIndex);
 selfRouter.get('/qbank/chapter', requireStudent, getQbankChapter);

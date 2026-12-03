@@ -51,6 +51,8 @@ const userSchema = new mongoose.Schema(
     // free chapters (utils/contentAccess.js). Cleared when a payment activates
     // them. Existing students default to false, i.e. nothing changes for them.
     free_tier:        { type: Boolean, default: false },
+    // 🎁 the free days are over (4थी / 7वी): the Digital Teacher's first-payment offer — utils/freeEndOffer.js
+    free_end_offer:   { at: { type: Date, default: null }, percent: { type: Number, default: 0 }, ends: { type: Date, default: null } },
 
     // Teacher-specific
     teacher_code:       { type: String, unique: true, sparse: true, trim: true, index: true },

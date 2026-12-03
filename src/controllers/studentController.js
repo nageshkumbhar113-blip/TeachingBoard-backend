@@ -456,3 +456,30 @@ exports.selfRegister = asyncHandler(async (req, res) => {
     teacher_name:   teacherDoc ? teacherDoc.name : '',
   });
 });
+
+// POST /api/student/free-end-offer — the Digital Teacher asks, after the free days (4थी / 7वी): the 🎁 first-payment
+// offer (given the first time, then the same one until it ends), the class's prices with it, and the help numbers.
+exports.freeEndOffer = asyncHandler(async (req, res) => {
+  const FE = require('../utils/freeEndOffer');
+  const OC = require('../utils/offerConfig');
+  await OC.refresh();
+  let student = await User.findOne({ student_code: req.user.student_code, role: 'student' }).lean();
+  if (!student) throw new AppError('Student not found', 404);
+  if (FE.mayGive(student)) {
+    const o = FE.newOffer();
+    await User.updateOne({ _id: student._id, 'free_end_offer.at': { $in: [null, undefined] } }, { $set: { free_end_offer: o } });
+    invalidateUserCache('student', student.user_id);
+    student = await User.findById(student._id).lean();
+  }
+  const StudentSubscription = require('../models/StudentSubscription');
+  const paidBefore = !!(await StudentSubscription.exists({ student_code: student.student_code, payment_verified: true, is_trial: false }));
+  const now = paidBefore ? null : FE.freeEndNow(student);
+  const b = await Batch.findOne({ name: (student.assigned_batches || [])[0] }).select('name monthly_price yearly_price').lean();
+  const price = p => (p > 0 ? { price: p, offer_price: now ? Math.round(p * (100 - now.percent) / 100) : p } : null);
+  res.json({ success: true, data: {
+    offer: now ? { percent: now.percent, ends: now.ends } : null,
+    given: !!student.free_end_offer?.at, paid_before: paidBefore,
+    batch: b?.name || '', monthly: price(b?.monthly_price), yearly: price(b?.yearly_price),
+    help: ['8390484545', '9226719313'],
+  } });
+});

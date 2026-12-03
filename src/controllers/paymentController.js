@@ -50,8 +50,16 @@ async function resolvePaidBatch(batchName, period) {
 // owner (2026-11-12): the YouTube-subscriber student discount is switched off (teachers' commission stays);
 // the only discount is our own first-test offer
 async function resolveStudentDiscount(student, batch, basePrice) {
-  const offer = await _firstTestOffer(student, basePrice);
-  return offer || { percent: 0, amount: basePrice, source: '' };
+  const offers = [await _firstTestOffer(student, basePrice), await _freeEndOffer(student, basePrice)].filter(Boolean).sort((x, y) => y.percent - x.percent);
+  return offers[0] || { percent: 0, amount: basePrice, source: '' };
+}
+// 🎁 the free days are over (4थी / 7वी): the Digital Teacher's offer (Admin › 🎁 सूट: 30 % for 24 h) — first payment only
+async function _freeEndOffer(student, basePrice) {
+  const o = require('../utils/freeEndOffer').freeEndNow(student);
+  if (!o) return null;
+  const priorPaid = await StudentSubscription.exists({ student_code: student.student_code, payment_verified: true, is_trial: false });
+  if (priorPaid) return null;
+  return { percent: o.percent, amount: Math.round(basePrice * (100 - o.percent) / 100), source: 'free_end_offer', first_payment_only: true, ends: o.ends };
 }
 // 🎁 the free part's first-payment offer (50 % for 24 h after the first test, then 30 % until Sunday night) — the
 // same one the website / the parent's pay page / WhatsApp show, for the free account made from that visitor
