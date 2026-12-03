@@ -6,6 +6,8 @@ const engineConfigSchema = new mongoose.Schema(
   {
     key:           { type: String, default: 'main', unique: true },
     teacher_tests: { type: Boolean, default: true },
+    // daily practice papers per class: { '4': { on: true, per_day: 2 }, '7': … } — off until Admin switches on
+    practice:      { type: mongoose.Schema.Types.Mixed, default: {} },
     updated_at:    { type: Date, default: null },
   },
   { versionKey: false }

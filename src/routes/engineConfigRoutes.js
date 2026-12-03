@@ -6,7 +6,8 @@ const EngineConfig = require('../models/EngineConfig');
 
 const router = express.Router();
 let _memo = null;   // one small document; every change goes through PUT below
-const view = c => ({ teacher_tests: c ? c.teacher_tests !== false : true });
+const practiceOf = p => Object.fromEntries(Object.entries(p && typeof p === 'object' ? p : {}).filter(([k]) => /^[0-9]{1,2}$/.test(k)).map(([k, v]) => [k, { on: !!v?.on, per_day: Math.max(1, Math.min(10, parseInt(v?.per_day, 10) || 1)) }]));
+const view = c => ({ teacher_tests: c ? c.teacher_tests !== false : true, practice: practiceOf(c?.practice) });
 
 // GET /api/engine-config — read by the Teacher part of the app (no secret inside)
 router.get('/', asyncHandler(async (req, res) => {
@@ -14,10 +15,12 @@ router.get('/', asyncHandler(async (req, res) => {
   res.json({ success: true, data: _memo });
 }));
 
-// PUT /api/engine-config { teacher_tests: true | false } — Admin
+// PUT /api/engine-config { teacher_tests?: bool, practice?: { '4': { on, per_day } } } — Admin
 router.put('/', requireAdmin, asyncHandler(async (req, res) => {
   const set = { updated_at: new Date() };
   if (typeof req.body?.teacher_tests === 'boolean') set.teacher_tests = req.body.teacher_tests;
+  // practice: { '4': { on, per_day } } — merged class by class
+  for (const [k, v] of Object.entries(practiceOf(req.body?.practice))) set['practice.' + k] = v;
   const c = await EngineConfig.findOneAndUpdate({ key: 'main' }, { $set: set }, { upsert: true, new: true }).lean();
   _memo = view(c);
   res.json({ success: true, data: _memo });
