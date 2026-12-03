@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { hasFullAccess } = require('../utils/contentAccess');
 const User = require('../models/User');
 const PinRequest = require('../models/PinRequest');
 const HelpConfig = require('../models/HelpConfig');
@@ -79,16 +80,34 @@ exports.waLoginFromBot = async (nonce, mobile) => {
   const m = normalizeMobile(mobile);
   const students = m ? await User.find({ role: 'student', mobile: m }).select('user_id name student_code device_id status').lean() : [];
   const live = students.filter(u => u.status !== 'blocked');
-  const hits = live.filter(u => u.device_id && u.device_id === e.device_id);
-  if (!hits.length) { e.status = live.length ? 'other_device' : 'no_match'; return { status: e.status }; }
+  if (!live.length) { e.status = 'no_match'; return { status: e.status }; }
+  // owner 2026-12-03: the parent's own WhatsApp number proves the family → an account on another phone (a new
+  // phone, "registered on another device") moves to this phone by itself — at most MOVE_LIMIT times in 30 days,
+  // logged for the Admin, the parents told; an account on no phone yet (paid on the pay page, never opened) just opens.
+  const now = new Date(), since = Date.now() - MOVE_WINDOW_MS, limited = [];
   e.accounts = [];
-  for (const u of hits) {
+  for (const u of live) {
+    let moved = false;
+    if (u.device_id && u.device_id !== e.device_id) {
+      const full = await User.findOne({ user_id: u.user_id }).select('device_moves device_id name student_code mobile');
+      const recent = (full.device_moves || []).filter(d => new Date(d).getTime() > since);
+      if (recent.length >= MOVE_LIMIT) { limited.push(u.name); continue; }
+      await User.updateOne({ user_id: u.user_id }, { $set: { device_moves: [...recent, now], moved_from_device: u.device_id, device_id: null, device_bound_at: null, device_token: null, tokens_valid_after: now } });
+      invalidateUserCache('student', u.user_id);
+      await PinRequest.create({ role: 'student', name: u.name, mobile: u.mobile || m, code: u.student_code, reason: 'device_move', note: 'पालकांच्या WhatsApp वरून स्वतः नवीन phone वर shift (bot)', status: 'done', done_for: u.user_id, done_at: now });
+      parentTokensFor([u.student_code])
+        .then(tokens => Promise.all(tokens.map(t => sendToUser(t, `${u.name} — नवीन phone`, `${u.name} चं account नवीन phone वर shift झालं (WhatsApp ने). तुम्ही केलं नसेल तर Admin ला कळवा.`, { student_code: u.student_code }).catch(() => {}))))
+        .catch(() => {});
+      moved = true;
+    }
     const ticket = crypto.randomBytes(24).toString('hex');
     await User.updateOne({ user_id: u.user_id }, { $set: { pin_reset_hash: _hash(ticket), pin_reset_expires: new Date(Date.now() + TICKET_MS) } });
-    e.accounts.push({ student_code: u.student_code, name: u.name, ticket });
+    const doc = await User.findOne({ user_id: u.user_id }).lean();
+    e.accounts.push({ student_code: u.student_code, name: u.name, ticket, moved, paid: hasFullAccess(doc) });
   }
+  if (!e.accounts.length) { e.status = 'limit'; return { status: 'limit', names: limited }; }
   e.status = 'ok';
-  return { status: 'ok', names: e.accounts.map(a => a.name) };
+  return { status: 'ok', names: e.accounts.map(a => a.name), accounts: e.accounts.map(a => ({ name: a.name, moved: a.moved, paid: a.paid })), limited };
 };
 
 exports.waStatus = asyncHandler(async (req, res) => {

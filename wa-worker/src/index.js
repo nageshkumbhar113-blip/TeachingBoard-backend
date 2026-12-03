@@ -293,7 +293,11 @@ async function onMessage(env, m) {
     await S.addMsg(env, { mobile, dir: 'in', body: 'LOGIN …', wa_id: m.id });
     const r = await waLogin(env, login[1].toLowerCase(), mobile);
     const names = (r?.names || []).join(', ');
+    // owner 2026-12-03: a new phone moves by itself; the payment is told too
+    const accLines = (r?.accounts || []).map(a => `✅ ${a.name}: नंबर पक्का झाला${a.moved ? ' — account या नव्या phone वर आलं' : ''}. ${a.paid ? '💳 Test Series चालू आहे.' : '⏳ payment अजून दिसत नाही — भरले असेल तर 9226719313 वर screenshot पाठवा.'}`).join('\n');
     const reply = !r ? '⏳ आत्ता तपासता आलं नाही. 1 मिनिटाने पुन्हा Send करा.'
+      : r.status === 'ok' && accLines ? `${accLines}\nआता app मध्ये परत जा आणि नवीन PIN ठेवा (10 मिनिटांत).${(r.limited || []).length ? `\n📱 ${r.limited.join(', ')}: 30 दिवसांत 2 वेळा phone बदलला — Admin मदत करतील.` : ''}`
+      : r.status === 'limit' ? `📱 ${names}: 30 दिवसांत 2 वेळा phone बदलला आहे. आता Admin मदत करतील — app मधल्या मदत मधून request पाठवा.`
       : r.status === 'ok' ? `✅ ${names}: नंबर पक्का झाला. आता app मध्ये परत जा आणि नवीन PIN ठेवा (10 मिनिटांत).`
       : r.status === 'other_device' ? '📱 हे account दुसऱ्या phone वर जोडलेलं आहे. त्याच phone वरून करा, किंवा app मधल्या मदत मधून Admin ला request पाठवा.'
       : r.status === 'no_match' ? '❌ हा WhatsApp नंबर कोणत्याही विद्यार्थ्याच्या account शी जोडलेला नाही. Register करताना दिलेल्या पालकांच्या नंबरवरून पाठवा.'

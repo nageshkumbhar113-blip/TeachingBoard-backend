@@ -328,7 +328,15 @@ exports.publicSummary = asyncHandler(async (req, res) => {
     BOT.notify(lead.gid, 'pay_seen', {});
   }
   const batch = lead.batch ? await Batch.findOne({ name: lead.batch }, 'name monthly_price yearly_price').lean() : null;
-  const paid = lead.converted_code ? (await _paidCodes([lead.converted_code])).has(lead.converted_code) : false;
+  let paid = lead.converted_code ? (await _paidCodes([lead.converted_code])).has(lead.converted_code) : false;
+  // owner 2026-12-03: paid with another link / phone or made by the team → the same parent's number finds it
+  let code = lead.converted_code || '';
+  if (!paid && lead.parent_mobile) {
+    const same = await User.find({ role: 'student', mobile: lead.parent_mobile, status: { $ne: 'blocked' } }).select('student_code').lean();
+    const paidSet = await _paidCodes(same.map(u => u.student_code));
+    const hits = same.filter(u => paidSet.has(u.student_code));
+    if (hits.length === 1) { paid = true; code = hits[0].student_code; }
+  }
   const students = await _studentCount();
   res.json({
     success: true,
@@ -343,7 +351,7 @@ exports.publicSummary = asyncHandler(async (req, res) => {
       auto_account: !!lead.auto_pin,   // made with the parent's number: its PIN came on the result / WhatsApp
       // The code is useless without the PIN the parent chose; the app needs it
       // to log in once the payment (done in the browser) is through.
-      student_code: lead.converted_code || '',
+      student_code: code,
       paid,
       offer: _offerView(lead),
       prices: { monthly: batch?.monthly_price || 0, yearly: batch?.yearly_price || 0 },
