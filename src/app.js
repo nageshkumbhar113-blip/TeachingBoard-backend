@@ -159,6 +159,7 @@ app.use("/api/lessons",   lessonRoutes);
 app.use("/api/questions", questionRoutes);
 app.use("/api/students",  studentRoutes);
 app.use("/api/student",   studentSelfRoutes);
+app.use("/api/question-reports", require("./routes/questionReportRoutes"));   // ⚠️ "चूक कळवा" from the test player
 app.use("/api/batches",   batchRoutes);
 app.use("/api/teachers",  teacherAdminRoutes);
 app.use("/api/teacher",   teacherDashRoutes);
