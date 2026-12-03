@@ -7,7 +7,9 @@ const EngineConfig = require('../models/EngineConfig');
 const router = express.Router();
 let _memo = null;   // one small document; every change goes through PUT below
 const practiceOf = p => Object.fromEntries(Object.entries(p && typeof p === 'object' ? p : {}).filter(([k]) => /^[0-9]{1,2}$/.test(k)).map(([k, v]) => [k, { on: !!v?.on, per_day: Math.max(1, Math.min(10, parseInt(v?.per_day, 10) || 1)) }]));
-const view = c => ({ teacher_tests: c ? c.teacher_tests !== false : true, practice: practiceOf(c?.practice) });
+// owner 2026-12-03: 4थी / 7वी practice papers ON, 2 a day, until the Admin changes them
+const DEFAULT_PRACTICE = { '4': { on: true, per_day: 2 }, '7': { on: true, per_day: 2 } };
+const view = c => ({ teacher_tests: c ? c.teacher_tests !== false : true, practice: { ...DEFAULT_PRACTICE, ...practiceOf(c?.practice) } });
 
 // GET /api/engine-config — read by the Teacher part of the app (no secret inside)
 router.get('/', asyncHandler(async (req, res) => {

@@ -42,9 +42,18 @@ router.post('/', requireStudent, perStudent, asyncHandler(async (req, res) => {
     question, options, answer: str(b.answer, 20), given: str(b.given, 20), explanation: keep(b.explanation), image: keep(b.image, 600), engine,
   };
   await QuestionReport.updateOne({ key, student_code: code }, { $set: { ...doc, status: 'open', resolved_at: null, told_student: false } }, { upsert: true });
+  _blk.at = 0;
   res.json({ success: true });
 }));
 
+// GET /api/question-reports/blocked — owner 2026-12-03: one student's report takes the question out of every test at once
+// (the phone puts another of the same kind in its place); "✅ बरोबरच आहे" in the Admin brings it back
+let _blk = { at: 0, keys: [] };
+router.get('/blocked', asyncHandler(async (_req, res) => {
+  if (Date.now() - _blk.at > 60e3) _blk = { at: Date.now(), keys: await QuestionReport.distinct('key', { status: { $in: ['open', 'fixed'] } }) };
+  res.set('Cache-Control', 'public, max-age=60');
+  res.json({ success: true, data: _blk.keys });
+}));
 router.get('/mine', requireStudent, asyncHandler(async (req, res) => {
   const list = await QuestionReport.find({ student_code: req.user?.student_code, status: 'fixed', told_student: false }).select('key question quiz_title subject').limit(10).lean();
   res.json({ success: true, data: list.map(x => ({ key: x.key, question: str(x.question, 120), quiz_title: x.quiz_title, subject: x.subject })) });
@@ -76,6 +85,7 @@ router.post('/admin/resolve', requireAdmin, asyncHandler(async (req, res) => {
   const key = str(req.body?.key, 160), status = req.body?.status;
   if (!key || !['ok', 'fixed', 'open'].includes(status)) throw new AppError('key / status?', 400);
   const r = await QuestionReport.updateMany({ key }, { $set: { status, resolved_at: status === 'open' ? null : new Date(), ...(status === 'fixed' ? {} : { told_student: false }) } });
+  _blk.at = 0;   // the blocked list again at once
   res.json({ success: true, data: { updated: r.modifiedCount } });
 }));
 

@@ -347,7 +347,7 @@ async function newFamily(env, m, mobile, text) {
     await S.ensureRow(env, lead);
     await withLead(env, gid, mobile, async (l, t) => {
       await S.addMsg(env, { gid, mobile, dir: 'in', body: (ref ? '📣 Ad: ' : '') + (text || `[${m.type}]`), wa_id: m.id });
-      const teacherAd = !!(info && info.teacher) || /(शिक्षक|teacher|tuition|ट्युशन)/i.test(`${body.headline} ${body.ad_body}`);
+      const teacherAd = !!(info && info.teacher) || /(शिक्षक|teacher|tuition|ट्युशन)/i.test(`${body.headline} ${body.ad_body}`) || /^\s*TEACHER\s+[A-Z0-9]{3,12}\b/i.test(text || '');
       return teacherAd ? WA.teacherWelcome(l, text, t) : WA.welcome(l, text, t);
     });
     return;

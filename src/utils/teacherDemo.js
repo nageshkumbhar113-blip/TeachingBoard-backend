@@ -105,6 +105,7 @@ async function book(body, ip = '') {
     if (gid0 && old.demo_gid !== gid0) await User.updateOne({ _id: old._id }, { $set: { demo_gid: gid0 } });   // the app's news now go to this chat
     else if (old.demo_gid && !gid0) notify(old.demo_gid, { again: true });
     const ds = await User.findOne({ role: 'student', demo_of_teacher: old.teacher_code }, 'student_code').lean();
+    await require('../controllers/teacherConnectController').linkFromLead(old.teacher_code, gid0 || old.demo_gid).catch(() => false);   // the student who sent this teacher
     return { exists: true, teacher_code: old.teacher_code, name: old.name, student_code: ds?.student_code || '' };
   }
 
@@ -156,6 +157,7 @@ async function book(body, ip = '') {
   const gid = /^[0-9A-F]{10}$/.test(String(body.gid || '')) ? String(body.gid)
     : await botLead({ name, mobile, school, ad, course, teacher_code: teacher.teacher_code, teacher_pin: tPin, student_code: student.student_code, student_pin: sPin, until: until.toISOString(), ip });
   if (gid && teacher.demo_gid !== gid) { teacher.demo_gid = gid; await User.updateOne({ _id: teacher._id }, { $set: { demo_gid: gid } }); }
+  await require('../controllers/teacherConnectController').linkFromLead(teacher.teacher_code, gid).catch(() => false);   // the student who sent this teacher
   return {
     exists: false, gid, course, until,
     teacher: { name: teacher.name, code: teacher.teacher_code, pin: tPin || null },   // null = the PIN they chose at sign-up

@@ -29,6 +29,26 @@ async function _link(teacher, studentCode) {
   }
 }
 
+// 👩‍🏫 the bot made a teacher who came from a student's "📤 शिक्षकांना पाठवा" (lead.ref "t-stu-<code>"):
+// that student is joined to the teacher by itself (no code typed, nobody's work)
+async function linkFromLead(teacherCode, gid) {
+  if (!teacherCode || !/^[0-9A-F]{10}$/.test(String(gid || ''))) return false;
+  const lead = await require('../models/GuestLead').findOne({ gid }).select('ref').lean();
+  const code = (String(lead?.ref || '').match(/^t-stu-([A-Z0-9]{3,12})$/) || [])[1];
+  if (!code) return false;
+  const t = await _teacher(teacherCode);
+  const s = await User.findOne({ role: 'student', student_code: code }).select('student_code name assigned_batches').lean();
+  if (!t || !s) return false;
+  await TeacherJoinRequest.updateOne(
+    { teacher_code: t.teacher_code, student_code: s.student_code },
+    { $set: { student_name: s.name, class: (s.assigned_batches || [])[0] || '', via: 'student_invite', status: 'accepted', decided_at: new Date() } },
+    { upsert: true },
+  );
+  await _link(t, s.student_code);
+  return true;
+}
+exports.linkFromLead = linkFromLead;
+
 // GET /api/teacher-connect/info/:code — who the student is joining (public, tiny)
 exports.info = asyncHandler(async (req, res) => {
   const t = await _teacher(req.params.code);
