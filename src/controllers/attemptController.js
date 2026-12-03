@@ -194,6 +194,39 @@ exports.createAttempt = asyncHandler(async (req, res) => {
   });
 });
 
+// POST /api/attempts/engine — a Digital Teacher test (made on the phone by the question engine; no Quiz on the
+// server, so the phone sends the counts). Saved like any attempt → teacher / parent reports and notifications.
+const ENGINE_QID = /^dt-[a-z0-9-]{4,90}$/i;
+exports.createEngineAttempt = asyncHandler(async (req, res) => {
+  const b = req.body || {}, s = (v, n = 160) => String(v ?? '').trim().slice(0, n);
+  const quizId = s(b.quiz_id, 100), attemptId = s(b.attempt_id, 100);
+  if (!ENGINE_QID.test(quizId)) throw new AppError('quiz_id चुकीचा', 400);
+  const studentCode = req.user?.student_code || '';
+  if (!studentCode) throw new AppError('Student code missing from session — please log in again', 401);
+  const batch = s(b.batch);
+  const allowed = (req.userDoc?.assigned_batches || []).map(x => String(x || '').trim());
+  if (!allowed.includes(batch)) throw new AppError('Batch not allowed', 403);
+  const n = k => { const v = Number(b[k]); if (!Number.isInteger(v) || v < 0 || v > 200) throw new AppError(k + ' चुकीचा', 400); return v; };
+  const total = n('total_questions'), correct = n('correct_answers'), wrong = n('wrong_answers'), skipped = n('skipped_answers');
+  if (!total || correct + wrong + skipped !== total) throw new AppError('counts do not add up', 400);
+  if (attemptId) {
+    const ex = await Attempt.findOne({ attempt_id: attemptId }).select('attempt_id quiz_id score max_marks marks_obtained submitted_at').lean();
+    if (ex) return res.status(200).json({ success: true, data: ex });
+  }
+  const studentName = s(b.student_name, 80) || 'Anonymous', title = s(b.quiz_title) || 'Digital Teacher test';
+  const attempt = await Attempt.create({
+    attempt_id: attemptId || `attempt_${randomUUID()}`,
+    quiz_id: quizId, quiz_version: 1, quiz_title: title,
+    subject: s(b.subject) || '-', chapter: s(b.chapter) || '-', batch,
+    student_name: studentName, student_code: studentCode, wrong_q_ids: [],
+    score: correct, total_questions: total, correct_answers: correct, wrong_answers: wrong, skipped_answers: skipped,
+    marks_obtained: correct, max_marks: total, submitted_at: new Date(),
+  });
+  require('./guestController').noteAccountAttempt(studentCode, title, (correct / total) * 100, correct, total).catch(() => {});
+  _notifyTeachers(studentCode, studentName, title, correct, total).catch(err => console.warn('FCM teacher notify failed:', err.message));
+  res.status(201).json({ success: true, data: { attempt_id: attempt.attempt_id, quiz_id: quizId, score: correct, total_questions: total, correct_answers: correct, marks_obtained: correct, max_marks: total, submitted_at: attempt.submitted_at } });
+});
+
 async function _notifyTeachers(studentCode, studentName, quizTitle, score, total) {
   const teachers = await User.find({
     role: 'teacher',
