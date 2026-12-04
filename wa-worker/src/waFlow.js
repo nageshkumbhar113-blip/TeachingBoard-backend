@@ -781,6 +781,7 @@
   const TEAM_NO = '8390484545';
   const TDEMO_DID = { tLogin: '✅ शिक्षक login झाला', sLogin: '✅ demo विद्यार्थी login झाला', paperAt: '📄 पहिला पेपर बनवला', sTestAt: '📝 demo विद्यार्थ्याने test दिला', orderAt: '💳 विद्यार्थ्यांची पहिली order' };
   const guide = id => `${CONFIG.site}/teacher-guide#${id}`;
+  const tour = id => `${CONFIG.site}/teacher-tour${id ? '#' + id : ''}`;
   const pinOf = p => (p ? `*${p}*` : 'तुमचाच');
   const TSTEPS = [
     { id: 'login', did: 'tLogin', title: 'Login', text: d => `*Step 1/7 · Login 🔑*\nApp उघडा → 👩‍🏫 *Teacher* निवडा → Code *${d.tCode}* · PIN ${pinOf(d.tPin)} → Login.` },
@@ -788,7 +789,7 @@
     { id: 'students', title: 'विद्यार्थी', text: d => `*Step 3/7 · तुमचे विद्यार्थी 👨‍🎓*\n▾ → 👨‍🎓 *Students* — तुमचा demo विद्यार्थी *${d.sCode || ''}* इथे दिसतो.\nतुमच्या वर्गाची link / QR: ▾ → 📤 *Share* → मुलं थेट तुमच्याशी जोडली जातात.` },
     { id: 'student', did: 'sTestAt', title: 'विद्यार्थी test', text: d => `*Step 4/7 · विद्यार्थी बनून पाहा 🎓*\nवरती तुमचं नाव (Profile) → ↔ *Switch Account* → 🎓 *Student* → Code *${d.sCode || ''}* · PIN ${pinOf(d.sPin)} → कोणताही एक धडा → *Test* द्या.` },
     { id: 'analytics', title: 'Analytics', text: () => '*Step 5/7 · गुण तुमच्या phone वर 📊*\nपरत ↔ Switch Account → 👩‍🏫 Teacher → ▾ → 📊 *Analytics* → त्या विद्यार्थ्याचे गुण आणि कमी पडलेले धडे.\nतुमच्या प्रत्येक विद्यार्थ्याचं असंच दिसेल.' },
-    { id: 'tour', title: 'Videos · Notify · Fee', text: () => '*Step 6/7 · आणखी काही ✨*\n🎬 *Videos* — तुमचे YouTube videos फक्त तुमच्या विद्यार्थ्यांना\n🔔 *Notify* — पालकांना एका क्लिकमध्ये सूचना\n💰 *Fee* — फी ची नोंद\n📚 *Books* — पुस्तकं' },
+    { id: 'tour', title: 'Videos · Notify · Fee', text: () => '*Step 6/7 · आणखी काही ✨*\n🤖 *Digital Teacher* — 4थी / 7वी: प्रत्येक धड्याचे Test 1–4 आपोआप\n📊 *प्रगती पत्रक* — पालकांना दर आठवड्याला, तुमच्या नावाने\n🎬 *Videos* — तुमचे YouTube videos फक्त तुमच्या विद्यार्थ्यांना\n🔔 *Notify* — पालकांना एका क्लिकमध्ये सूचना\n💰 *Fee* — फी ची नोंद\n📽️ animation सह पाहा: ' + tour('dteacher') },
     { id: 'offer', did: 'orderAt', title: 'खास सूट', text: () => `*Step 7/7 · शिक्षकांसाठी खास सूट 🎁*\nतुमच्या विद्यार्थ्यांची accounts ▾ → ➕ *Students बनवा* मधून घ्या — शिक्षकांसाठी *खास सूट*.\nसूट ची माहिती आणि मदत: 📞 *${TEAM_NO}*` },
   ];
   const STEP_BTNS = [{ id: 'ts:done', label: '✅ झालं' }, { id: 'ts:help', label: '❓ अडचण' }];
@@ -965,7 +966,7 @@
     const d = lead.tdemo;
     return `🎉 तयार${lead.name ? ', ' + lead.name : ''}!\n\n👩‍🏫 *शिक्षक* — Code: *${d.tCode}* · PIN: ${pinOf(d.tPin)}` +
       (d.sCode ? `\n🎓 *विद्यार्थी account*${d.course ? ' (' + cleanName(d.course) + ')' : ''} — Code: *${d.sCode}* · PIN: ${pinOf(d.sPin)}${d.until ? '\n   विद्यार्थ्यांना मिळतं तसं — free tests उघडे, बाकी lock · ' + untilText(d) + ' पर्यंत (रविवार) चालू' : ''}` : '') +
-      `\n\n📲 App: ${CONFIG.play}\n\nआता 7 छोट्या steps — प्रत्येक 1–2 मिनिटं. मी एक-एक सांगतो 👇`;
+      `\n\n📲 App: ${CONFIG.play}\n📽️ 3 मिनिटांत पूर्ण माहिती (animation सह): ${tour('')}\n\nआता 7 छोट्या steps — प्रत्येक 1–2 मिनिटं. मी एक-एक सांगतो 👇`;
   }
   // the current step, skipping what the app already said is done
   function stepMsg(lead, now, out) {
@@ -1016,6 +1017,21 @@
     lead.tdemo.stage = 'name';
     out.push(wa(lead, now, 'तुमचं नाव आणि शाळा / क्लास, गाव एका ओळीत लिहा ✍️\nउदा. संजय पाटील, जि. प. शाळा कागल'));
   }
+  const TOUR_POINTS = [
+    [/^(tour|info|माहिती|पूर्ण माहिती|सगळी माहिती|details?)$/i, '', 'पूर्ण माहिती (3 मिनिटं)'],
+    [/digital\s*teacher|डिजिटल|engine|इंजिन/i, 'dteacher', 'Digital Teacher'],
+    [/[4४]\s*(थी|th)|[7७]\s*(वी|th)|चौथी|सातवी|शिष्यवृत्ती|scholarship|practice\s*paper|सराव\s*पेपर|महा.?test/i, 'exam47', '4थी · 7वी शिष्यवृत्ती'],
+    [/weekly\s*report|class\s*report|अहवाल/i, 'classreport', 'वर्गाचा weekly अहवाल'],
+    [/प्रगती|पत्रक|report\s*card|progress/i, 'report', 'प्रगती पत्रक'],
+    [/paper\s*builder|पेपर\s*(कसा\s*)?(बनव|तयार)|प्रश्नपत्रिका/i, 'paper', 'Paper Builder'],
+    [/analytics|कच्चा\s*(भाग|धडा)/i, 'analytics', 'Students आणि Analytics'],
+    [/\brank\b|रँक|topper/i, 'rank', 'Rank Board'],
+    [/video|व्हिडि?ओ|youtube/i, 'videos', 'तुमचे Videos'],
+    [/notify|निरोप|notification/i, 'notify', 'Notify आणि Share'],
+    [/\bfees?\b|(^|\s)फी/i, 'fee', 'Fee'],
+    [/board\s*mode|smart\s*board|स्मार्ट\s*बोर्ड/i, 'board', 'Board Mode'],
+  ];
+  function tourPoint(t) { for (const [re, id, name] of TOUR_POINTS) if (re.test(t)) return [id, name]; return null; }
   function teacherInbound(lead, raw, now) {
     const out = [];
     const t = String(raw || '').trim(), up = t.toUpperCase();
@@ -1068,6 +1084,14 @@
     }
     if (/^(DEMO|CODE|PIN)\b/.test(up)) { out.push(wa(lead, now, codesText(lead))); return out; }
     if (/^[a-z_]+:/i.test(t)) return out;
+    // 📽️ the teacher tour (owner 2026-12-04): a word the teacher asks about → that point of the tour, with its animation
+    const tp = tourPoint(t);
+    if (tp) {
+      out.push(wa(lead, now, `📽️ ${tp[1]} — animation सह इथे पाहा:\n${tour(tp[0])}`));
+      out.push(log('TOUR', `📽️ "${t.slice(0, 60)}" → teacher-tour#${tp[0] || 'start'}`));
+      // only the word (e.g. "प्रगती पत्रक") ends here; a question or a problem still goes on to the answer below
+      if (t.length <= 30 && !/[?？]|नाही|दिसत|अडचण|problem|कसा|कसे|कसं|काय|why|how/i.test(t)) return out;
+    }
     // a question: the AI answers (index.js aiTry); else the team
     const s = TSTEPS[Math.min(d.step || 0, TSTEPS.length - 1)];
     const q = log('Q', `❓ शिक्षकाचा प्रश्न (Step ${(d.step || 0) + 1} ${s.title}): "${t.slice(0, 300)}"`); q.qa = { text: t.slice(0, 300), teacher: true, prev: lead.question || null };

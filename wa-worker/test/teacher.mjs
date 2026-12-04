@@ -32,6 +32,21 @@ ok(/SAN123/.test(t) && /7284/.test(t) && /JIP0001/.test(t) && /3916/.test(t) && 
 ok(/Step 1\/7/.test(t) && /teacher-guide#login/.test(t) && btns(o).includes('ts:done') && btns(o).includes('ts:help'), 'Step 1 with its guide link and ✅ / ❓', t);
 ok(o.some(x => x.to === 'do' && x.action === 'team_push' && /नवीन शिक्षक/.test(x.data.title)), 'team push: 🆕 नवीन शिक्षक');
 ok(!FREE_WORD.test(t), 'no free / commission words', t.match(FREE_WORD));
+ok(/teacher-tour(\n|$|\s)/.test(t), 'codes message: the teacher tour link (owner 2026-12-04)', t);
+// 📽️ a word → that point of the tour; a question with the word still goes on to the answer
+{
+  const L2 = JSON.parse(JSON.stringify(L));
+  let o2 = W.inbound(L2, 'प्रगती पत्रक', at(0.06));
+  ok(/teacher-tour#report/.test(txt(o2)) && !o2.some(x => x.qa), 'tour: "प्रगती पत्रक" → #report only', txt(o2));
+  o2 = W.inbound(L2, '4थी', at(0.061));
+  ok(/teacher-tour#exam47/.test(txt(o2)), 'tour: "4थी" → #exam47', txt(o2));
+  o2 = W.inbound(L2, 'weekly report', at(0.062));
+  ok(/teacher-tour#classreport/.test(txt(o2)), 'tour: "weekly report" → #classreport', txt(o2));
+  o2 = W.inbound(L2, 'माहिती', at(0.063));
+  ok(/teacher-tour(\n|$)/.test(txt(o2)), 'tour: "माहिती" → the whole tour', txt(o2));
+  o2 = W.inbound(L2, 'Digital Teacher कसा वापरायचा?', at(0.064));
+  ok(/teacher-tour#dteacher/.test(txt(o2)) && o2.some(x => x.qa), 'tour: a question → the link + still to the AI / team', txt(o2));
+}
 // the app says: login → step 2 by itself
 o = W.event(L, 'tdemo', { tLogin: true }, at(0.2));
 ok(L.tdemo.step === 1 && /Step 2\/7/.test(txt(o)) && /teacher-guide#paper/.test(txt(o)), 'app: login → Step 2 (paper) by itself', txt(o));
