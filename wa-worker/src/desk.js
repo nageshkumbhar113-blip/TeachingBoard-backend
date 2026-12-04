@@ -81,12 +81,9 @@ export function needOf(d, r, now, R, offerNow) {
   const q = d.question && !d.question.answered ? d.question : null;
   const callAt = r.crm === 'call' ? (ms(d.callAt) || r.last_in || 0) : 0;
   const plan = d.desk && d.desk.plan;
-  if (d.paid) {
-    // a paying family: only the renewal, a few days before the plan ends
-    const till = plan && ms(plan.till);
-    if (till && till - t < R.renewDays * DAY && till > t - DAY && touched < till - (R.renewDays + 1) * DAY) return { cat: 5, why: `🔁 ${plan.period === 'yearly' ? 'Yearly' : 'Monthly'} plan ${new Date(till + IST).toISOString().slice(8, 10)}/${new Date(till + IST).toISOString().slice(5, 7)} ला संपतो`, tag: '🔁 Renewal' };
-    return null;
-  }
+  // owner 2026-12-04: a paid family is never on the team's list (renewals stay with the Admin)
+  if (d.paid || r.crm === 'paid') return null;
+  void plan;
   if (d.closed) return null;
   if (payAt && t - payAt < 7 * DAY && payAt > touched) return { cat: 1, why: d.payIssueAt && ms(d.payIssueAt) >= payAt - 60e3 ? '💳 म्हणतात "pay केलं" — दिसत नाही' : ms(d.checkoutAt) === payAt ? '💳 Pay दाबलं, पूर्ण झालं नाही' : ms(d.paySeenAt) === payAt ? `💳 Pay पान उघडलं${d.paySeenN > 1 ? ' (' + d.paySeenN + ' वेळा)' : ''}` : '💳 Bot मध्ये Test Series मागितली', tag: '💳 Pay प्रयत्न' };
   if ((callAt && callAt > touched) || (q && ms(q.at) > touched)) return d.noCall && !q ? null : { cat: 2, why: q ? `❓ "${String(q.text).slice(0, 60)}"` : '📞 Call मागितला', tag: q ? '❓ प्रश्न' : '📞 Call मागितला' };
@@ -117,25 +114,37 @@ export const stageOf = d => d.paid ? 4 : d.payingAt ? 3 : d.app ? 2 : d.testsDon
 // the families that need the team, best first (shared by every member)
 async function candidates(env, ctx, now) {
   const R = await rules(env, ctx.S.kvGet);
-  const { results } = await env.DB.prepare("SELECT gid, name, cls, mobile, crm, last_in, created_at, updated_at, data FROM leads WHERE mobile IS NOT NULL AND (crm IS NULL OR crm NOT IN ('closed')) AND updated_at >= ? ORDER BY updated_at DESC LIMIT 3000").bind(now.getTime() - 120 * DAY).all();
-  const out = [];
-  for (const r of results || []) {
-    const d = JSON.parse(r.data);
+  // every lead with a number (closed ones too: they block their number), newest first
+  const { results } = await env.DB.prepare("SELECT gid, name, cls, mobile, crm, last_in, created_at, updated_at, data FROM leads WHERE mobile IS NOT NULL AND updated_at >= ? ORDER BY updated_at DESC LIMIT 5000").bind(now.getTime() - 120 * DAY).all();
+  // owner 2026-12-04: ONE number = ONE family. A number with a paid / "नको" / "Call नको" / wrong / teacher lead anywhere
+  // (WhatsApp, website, app — often 2–3 leads for one parent) never comes to the team, and each number comes once.
+  const rowsP = (results || []).map(r => ({ r, d: JSON.parse(r.data) }));
+  const block = new Set(), blockGids = new Set();
+  for (const { r, d } of rowsP) if (d.paid || r.crm === 'paid' || r.crm === 'closed' || d.closed || d.noCall || d.wrongNumber || d.tdemo || r.crm === 'teacher') block.add(mobKey(r.mobile));
+  const out = [], seen = new Set();
+  for (const { r, d } of rowsP) {
+    const mk = mobKey(r.mobile);
+    if (block.has(mk)) { blockGids.add(r.gid); continue; }
     const need = needOf(d, r, now, R, ctx.WA.offerNow);
     if (!need) continue;
     const pay = Math.max(ms(d.checkoutAt), ms(d.paySeenAt)), o = ctx.WA.offerNow(d, now);
     const key = need.cat * 1e14 + (need.cat === 1 ? -pay : need.cat === 3 || need.cat === 8 ? (d.next.at || 0) : need.cat === 4 && o ? o.end.getTime() : -(r.updated_at || 0));
-    out.push({ gid: r.gid, name: r.name, cls: r.cls, owner: d.owner && d.owner.id, ...need, key });
+    out.push({ gid: r.gid, mk, name: r.name, cls: r.cls, owner: d.owner && d.owner.id, ...need, key });
   }
-  return { R, rows: out.sort((a, b) => a.key - b.key) };
+  out.sort((a, b) => a.key - b.key);
+  const rows = out.filter(x => (seen.has(x.mk) ? false : (seen.add(x.mk), true)));   // the most urgent lead of a number
+  return { R, rows, blockGids };
 }
+const mobKey = m => String(m || '').replace(/\D/g, '').slice(-10);
 
 // a member's day list: made on the first open of the day (#1…#N), later urgent ones appended (#N+1…)
 async function dayList(env, ctx, who, now) {
   await ensure(env);
   const day = istDay(now.getTime());
-  const { R, rows } = await memo(env, 'cand', 120, () => candidates(env, ctx, now));   // shared by every member
-  const { results: mine } = await env.DB.prepare('SELECT * FROM desk_day WHERE day = ? AND by_id = ? ORDER BY n').bind(day, who.id).all();
+  const { R, rows, blockGids } = await memo(env, 'cand', 120, () => candidates(env, ctx, now));   // shared by every member
+  const { results: mine0 } = await env.DB.prepare('SELECT * FROM desk_day WHERE day = ? AND by_id = ? ORDER BY n').bind(day, who.id).all();
+  // a family that paid / said "नको" after the list was made leaves it at once (done ones stay for the count)
+  const mine = (mine0 || []).filter(x => x.status === 'done' || !blockGids.has(x.gid));
   const { results: taken } = await env.DB.prepare('SELECT gid, by_id FROM desk_day WHERE day = ?').bind(day).all();
   const takenBy = new Map((taken || []).map(x => [x.gid, x.by_id]));
   const { results: present } = await env.DB.prepare('SELECT DISTINCT by_id FROM desk_day WHERE day = ?').bind(day).all();
@@ -147,10 +156,11 @@ async function dayList(env, ctx, who, now) {
     await env.DB.prepare('INSERT OR IGNORE INTO desk_day (day, by_id, n, gid, cat, why, tag) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(day, who.id, n, x.gid, x.cat, x.why, x.tag).run();
     list.push({ day, by_id: who.id, n, gid: x.gid, cat: x.cat, why: x.why, tag: x.tag, status: '', outcome: null, done_at: null });
   };
-  if (!list.length) { let n = 0; for (const x of free.slice(0, R.daySize)) await add(x, ++n); }
+  const top = (mine0 || []).reduce((m, x) => Math.max(m, x.n), 0);   // numbers already used today (also of removed ones)
+  if (!list.length) { let n = top; for (const x of free.slice(0, R.daySize)) await add(x, ++n); }
   else {
     // urgent ones that came up today (💳 / 📞 / ❓ / ⏰ due) go at the end with new numbers; at most 15 extra a day
-    let n = Math.max(...list.map(x => x.n));
+    let n = top;
     for (const x of free.filter(f => f.cat <= 3).slice(0, Math.max(0, R.daySize + 15 - list.length))) await add(x, ++n);
   }
   const names = await leadsMap(env, list.map(x => x.gid));

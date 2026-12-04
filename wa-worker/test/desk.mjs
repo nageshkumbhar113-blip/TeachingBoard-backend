@@ -143,6 +143,20 @@ try {
   ok(r.status === 403, 'a member cannot change the rules');
   // the payment → credited to the member who handled the family
   await ev(G[1], 'paid', { code: 'KID111', amount: 349, period: 'yearly', pay_id: 'pay_desk_1' });
+  // owner 2026-12-04: one number = one family; paid / "नको" numbers never on the team's list
+  {
+    const P = ['D0000000B1', 'D0000000B2', 'D0000000B3', 'D0000000B4'];
+    await ev(P[0], 'form_number', {}, { name: 'Twin website', cls: '8th NMMS' }, '9822200001');   // one parent, two leads
+    await ev(P[1], 'form_number', {}, { name: 'Twin app', cls: '8th NMMS' }, '9822200001');
+    await ev(P[2], 'form_number', {}, { name: 'Paid other lead', cls: '8th NMMS' }, '9822200002');
+    await ev(P[3], 'form_number', {}, { name: 'Paid via app', cls: '8th NMMS' }, '9822200002');
+    await ev(P[3], 'paid', { code: 'KID222', amount: 149, period: 'monthly', pay_id: 'pay_desk_2' });   // paid on the app lead only
+    const T3 = staff('m3', 'सुनील');
+    const h3 = await as(T3, 'home'), gids = h3.data.day.items.map(x => x.gid);
+    ok(gids.filter(g => g === P[0] || g === P[1]).length === 1, 'one number with two leads → once on the list', JSON.stringify(gids));
+    ok(!gids.includes(P[2]) && !gids.includes(P[3]), 'a number paid on any of its leads → not on the team list', JSON.stringify(gids));
+    ok(!gids.includes(G[1]), 'the family that paid today (G2) is not on a new list');
+  }
   const a = await crm('desk/admin');
   ok(a.success, 'Admin view opens', JSON.stringify(a).slice(0, 200));
   const p1 = a.data.team.find(x => x.id === 'm1'), p2 = a.data.team.find(x => x.id === 'm2');
