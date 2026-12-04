@@ -30,6 +30,11 @@ export async function newLead(env, body) {
   try { return (await call(env, '/api/guest/bot/action', { method: 'POST', body: JSON.stringify({ ...body, action: 'new_lead' }) }, 20000)).data || null; }
   catch { return null; }
 }
+// 🌙 the nightly packet: the parents' numbers of every paid student (app accounts too), one call; null if Render is asleep
+export async function paidMobiles(env) {
+  try { return ((await call(env, '/api/guest/bot/paid-mobiles', {}, 60000)).data || {}).mobiles || null; }
+  catch { return null; }
+}
 // keep Render awake (its free plan sleeps after 15 idle minutes)
 export async function ping(env) {
   try { await fetch(env.RENDER_URL + '/api/health', { signal: AbortSignal.timeout(60000) }); } catch { /* asleep: the next one wakes it */ }

@@ -9,8 +9,8 @@
 import WA from './waFlow.js';
 import { validSignature, bodiesFor, templateBody, post, inboundText, hmacHex, sameHex } from './meta.js';
 import * as S from './store.js';
-import { leadInfo, queue, runJobs, waLogin, newLead, ping, appUsage } from './render.js';
-import { deskRoute, deskAdmin, creditPaid, teamNewPush, deskMemoClear } from './desk.js';
+import { leadInfo, queue, runJobs, waLogin, newLead, ping, appUsage, paidMobiles } from './render.js';
+import { deskRoute, deskAdmin, creditPaid, teamNewPush, deskMemoClear, nightPacket } from './desk.js';
 import { aiAnswer, aiAnswerTeacher, classList, geminiModels } from './ai.js';
 
 // 🤖 the rules sent a parent's own question to the team (askTeam → .qa outputs): with AI_ON = "1" Gemini may answer it
@@ -380,6 +380,8 @@ async function runTick(env) {
     } catch (e) { await S.addMsg(env, { gid: r.gid, dir: 'log', kind: 'TICK_ERROR', body: String(e.message).slice(0, 300) }); }
   }
   await teamNewPush(env, S.kvGet, S.kvSet, queue).catch(e => S.addMsg(env, { gid: null, dir: 'log', kind: 'TEAM_PUSH_ERROR', body: String(e.message).slice(0, 300) }).catch(() => {}));   // 🔔 a new family → the team's phones
+  // 🌙 after 10 pm: tomorrow's team packet, once (owner 2026-12-04)
+  await nightPacket(env, S, () => paidMobiles(env)).catch(e => S.addMsg(env, { gid: null, dir: 'log', kind: 'PACKET_ERROR', body: String(e.message).slice(0, 300) }).catch(() => {}));
   const jobs = await runJobs(env, Math.max(0, Math.min(10, 46 - SUB)));
   if (left) await S.kvSet(env, 'tick_left', `${new Date().toISOString()} ${left}`);
   // keep the tables small: delivered-ids older than 7 days, chat older than 120 days
@@ -610,7 +612,7 @@ async function crm(env, req, url, who) {
   if (req.method !== 'GET') deskMemoClear();   // a team / Admin change: the team home's kept lists are read again
   // 📞 the call desk (src/desk.js)
   if (url.pathname.startsWith('/crm/desk/')) {
-    const ctx = { S, WA, json, withLead, act, appUsage, questions, teacherFwd, teacherList };
+    const ctx = { S, WA, json, withLead, act, appUsage, questions, teacherFwd, teacherList, paidMobiles };
     if (url.pathname === '/crm/desk/admin' && req.method === 'GET') {
       if (who.role !== 'admin') return json({ success: false, message: 'हे फक्त Admin करू शकतो' }, 403);
       return json({ success: true, data: await deskAdmin(env, url, ctx) });

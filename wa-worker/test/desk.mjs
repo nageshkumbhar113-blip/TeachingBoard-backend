@@ -92,7 +92,7 @@ try {
   let h = await as(T1, 'home');
   ok(h.success && h.data.day.items.length >= 5, 'प्रिया: the day list is made (#1…)', JSON.stringify(h).slice(0, 300));
   ok(h.data.day.items[0].gid === G[1] && h.data.day.items[0].cat === 1 && h.data.day.items[0].n === 1, '#1 = the family that pressed Pay (💳 first)', JSON.stringify(h.data.day.items.slice(0, 2)));
-  ok(h.data.alert.length >= 5 && h.data.alert.every(a => a.left_min <= 15), 'new families: the red 15-minute alert', JSON.stringify(h.data.alert.slice(0, 2)));
+  ok(Array.isArray(h.data.alert) && h.data.alert.length === 0, 'no "15 minutes" alert (owner 2026-12-04: new families on the next day list)', JSON.stringify(h.data.alert.slice(0, 2)));
   ok(h.data.totals.all >= 6 && h.data.totals.left >= 6, 'totals: all / left', JSON.stringify(h.data.totals));
   const first = h.data.day.items.map(x => x.gid + x.n).join();
   ok((await as(T1, 'home')).data.day.items.map(x => x.gid + x.n).join() === first, 'reopening keeps the same numbers');
@@ -151,11 +151,25 @@ try {
     await ev(P[2], 'form_number', {}, { name: 'Paid other lead', cls: '8th NMMS' }, '9822200002');
     await ev(P[3], 'form_number', {}, { name: 'Paid via app', cls: '8th NMMS' }, '9822200002');
     await ev(P[3], 'paid', { code: 'KID222', amount: 149, period: 'monthly', pay_id: 'pay_desk_2' });   // paid on the app lead only
+    // the nightly packet, made now (the Admin's 🔄) — families that came today are on it from now
+    const pk = await crm('desk/packet-now', {});
+    ok(pk.success && pk.data.n > 0, 'Admin: packet made again now', JSON.stringify(pk).slice(0, 200));
     const T3 = staff('m3', 'सुनील');
     const h3 = await as(T3, 'home'), gids = h3.data.day.items.map(x => x.gid);
     ok(gids.filter(g => g === P[0] || g === P[1]).length === 1, 'one number with two leads → once on the list', JSON.stringify(gids));
     ok(!gids.includes(P[2]) && !gids.includes(P[3]), 'a number paid on any of its leads → not on the team list', JSON.stringify(gids));
     ok(!gids.includes(G[1]), 'the family that paid today (G2) is not on a new list');
+    const pkt = await as(T3, 'packet');
+    const pm = (pkt.data.pool || []).map(x => x.m);
+    ok(pkt.success && pm.filter(m => m === '9822200001').length === 1 && !pm.includes('9822200002'), '👥 packet: one row per number, paid numbers not in it', JSON.stringify({ n: pkt.data.n }));
+    ok((pkt.data.pool || []).every(x => x.g && 'a' in x && 's' in x && 't' in x), '👥 packet rows carry name, number, came at, source, tests');
+    // ✅ talked 3 times, still not paid → off the team's work (the bot alone)
+    for (let i = 0; i < 3; i++) await as(T3, 'outcome/' + P[0], { result: 'talk', reason: 'माहिती पाठवली' });
+    const lt = await as(T3, 'lead/' + P[0]);
+    ok(lt.data.lead.talkN === 3 && lt.data.lead.teamDone === true && !lt.data.lead.next, '✅ 3 talks → teamDone, no next call', JSON.stringify({ n: lt.data.lead.talkN, d: lt.data.lead.teamDone }));
+    await crm('desk/packet-now', {});
+    const pm2 = ((await as(T3, 'packet')).data.pool || []).map(x => x.m);
+    ok(!pm2.includes('9822200001'), '…and its number leaves the packet');
   }
   const a = await crm('desk/admin');
   ok(a.success, 'Admin view opens', JSON.stringify(a).slice(0, 200));

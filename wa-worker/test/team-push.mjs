@@ -82,7 +82,13 @@ for (let i = 0; i < 120; i++) { try { if ((await fetch(W + '/health')).ok) break
 try {
   const pushes = () => actions.filter(a => a.action === 'team_push');
   const hIST = new Date(Date.now() + 5.5 * 3600e3).getUTCHours(), inHours = hIST >= 6 && hIST < 23;
-  await crm('desk/rules', { hours: [6, 23] });
+  // owner 2026-12-04: off by default (new families come on the next day's list); the Admin can turn it on
+  await ev('E0000000B9', 'form_number', {}, { name: 'बंद', cls: '8th NMMS' }, '9822200099');
+  await tick(); await sleep(30);
+  await ev('E0000000B8', 'form_number', {}, { name: 'बंद 2', cls: '8th NMMS' }, '9822200098');
+  await tick();
+  ok(pushes().length === 0, 'push OFF by default: a new family brings no push', JSON.stringify(pushes()));
+  await crm('desk/rules', { hours: [6, 23], newPush: true });
   await ev('E0000000C0', 'form_number', {}, { name: 'जुना', cls: '8th NMMS' }, '9822200001');
   await tick();
   ok(pushes().length === 0, 'first tick: starts from now (no push for families already there)', JSON.stringify(pushes()));

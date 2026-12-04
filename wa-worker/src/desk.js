@@ -23,6 +23,8 @@ export const RULES_DEFAULT = {
   renewDays: 3,         // 🔁 a monthly / yearly plan ending within this many days → renewal call
   staffDisc: [20, 30],  // discounts a member may give at once; others need the Admin
   lockMin: 20,          // a family stays locked to the caller this long after a call starts
+  newPush: false,       // owner 2026-12-04: no '15 minutes' push — new families come on the next day's list
+  followMax: 3,         // ✅ talked this many times, still not paid → the bot alone (off the team's list)
   reasons: {
     talk: ['test देणार', 'app घेणार', 'घरच्यांशी बोलून सांगणार', 'माहिती पाठवली'],
     paying: ['आज', 'उद्या', 'पगार झाल्यावर'],
@@ -112,7 +114,7 @@ export function heat(d, now) {
 export const stageOf = d => d.paid ? 4 : d.payingAt ? 3 : d.app ? 2 : d.testsDone ? 1 : 0;
 
 // the families that need the team, best first (shared by every member)
-async function candidates(env, ctx, now) {
+async function candidates(env, ctx, now, extra = null, withPool = false) {
   const R = await rules(env, ctx.S.kvGet);
   // every lead with a number (closed ones too: they block their number), newest first
   const { results } = await env.DB.prepare("SELECT gid, name, cls, mobile, crm, last_in, created_at, updated_at, data FROM leads WHERE mobile IS NOT NULL AND updated_at >= ? ORDER BY updated_at DESC LIMIT 5000").bind(now.getTime() - 120 * DAY).all();
@@ -120,7 +122,7 @@ async function candidates(env, ctx, now) {
   // (WhatsApp, website, app — often 2–3 leads for one parent) never comes to the team, and each number comes once.
   const rowsP = (results || []).map(r => ({ r, d: JSON.parse(r.data) }));
   const block = new Set(), blockGids = new Set();
-  for (const { r, d } of rowsP) if (d.paid || r.crm === 'paid' || r.crm === 'closed' || d.closed || d.noCall || d.wrongNumber || d.tdemo || r.crm === 'teacher') block.add(mobKey(r.mobile));
+  for (const { r, d } of rowsP) if (d.paid || r.crm === 'paid' || r.crm === 'closed' || d.closed || d.noCall || d.wrongNumber || d.teamDone || d.tdemo || r.crm === 'teacher' || (extra && extra.has(mobKey(r.mobile)))) block.add(mobKey(r.mobile));
   const out = [], seen = new Set();
   for (const { r, d } of rowsP) {
     const mk = mobKey(r.mobile);
@@ -133,7 +135,52 @@ async function candidates(env, ctx, now) {
   }
   out.sort((a, b) => a.key - b.key);
   const rows = out.filter(x => (seen.has(x.mk) ? false : (seen.add(x.mk), true)));   // the most urgent lead of a number
-  return { R, rows, blockGids };
+  if (!withPool) return { R, rows, blockGids };
+  // 👥 the team's whole work: every number not blocked, once (its newest lead; the urgent one when it has a need)
+  const need = new Map(rows.map(x => [x.mk, x])), pool = [], inPool = new Set();
+  for (const { r, d } of rowsP) {
+    const mk = mobKey(r.mobile);
+    if (block.has(mk) || inPool.has(mk) || (need.has(mk) && need.get(mk).gid !== r.gid)) continue;
+    inPool.add(mk);
+    const n = need.get(mk), lt = d.lastTeam;
+    pool.push({ g: r.gid, n: r.name || d.name || '', c: sName(d, r.cls), m: mk, a: r.created_at || 0, s: fromOf(d), t: d.testsDone || 0,
+      l: lt ? [lt.by || '', lt.result || '', ms(lt.at)] : null, x: (d.next && d.next.at) || 0, w: n ? n.why : '', k: n ? n.tag : '' });
+  }
+  return { R, rows, blockGids, pool };
+}
+
+// ── 🌙 the nightly packet (owner 2026-12-04): after 10 pm the next day's whole work is made ONCE — Render's paid
+// numbers (one call), every lead read once, one number = one family — and kept as one row in kv. The day lists, the
+// totals, the callbacks and the team app's 👥 list all read this; nothing scans the leads during the day.
+const _plan = { day: '', at: 0, p: null };
+export async function buildPlan(env, S, day, now, paidMobiles) {
+  const ctx = { S, WA };
+  const extra = new Set((paidMobiles || []).map(mobKey).filter(Boolean));
+  const { rows, blockGids, pool } = await candidates(env, ctx, now, extra, true);
+  const from = atIST(now.getTime(), 0), to = endOfDay(now.getTime());
+  const prev = JSON.parse((await S.kvGet(env, 'desk_plan:' + istDay(now.getTime() - DAY))) || 'null');
+  const cbs = pool.filter(x => x.x >= from && x.x <= to && /Callback/.test(x.k)).map(x => ({ gid: x.g, name: x.n, cls: x.c, at: x.x, why: x.w }));
+  const plan = { day, at: Date.now(), rows: rows.map(({ gid, mk, name, cls, owner, cat, why, tag }) => ({ gid, mk, name, cls, owner, cat, why, tag })),
+    blockGids: [...blockGids], pool, cbs, prev: prev ? prev.pool.length : null, paidN: extra.size };
+  await S.kvSet(env, 'desk_plan:' + day, JSON.stringify(plan));
+  await S.kvSet(env, 'desk_plan_day', day);
+  _plan.day = day; _plan.at = Date.now(); _plan.p = plan;
+  return plan;
+}
+async function planFor(env, S, now) {
+  const day = istDay(now.getTime());
+  if (_plan.p && _plan.day === day && Date.now() - _plan.at < 10 * 60e3) return _plan.p;
+  const p = JSON.parse((await S.kvGet(env, 'desk_plan:' + day)) || 'null');
+  if (p) { _plan.day = day; _plan.at = Date.now(); _plan.p = p; }
+  return p;
+}
+// the cron (every 10 minutes): once after 10 pm IST → tomorrow's packet. getPaid = Render's paid numbers (or null).
+export async function nightPacket(env, S, getPaid, now = new Date()) {
+  if (istHour(now.getTime()) < 22) return null;
+  const tomorrow = istDay(now.getTime() + DAY);
+  if ((await S.kvGet(env, 'desk_plan_day')) === tomorrow) return null;
+  const paid = await getPaid().catch(() => null);
+  return buildPlan(env, S, tomorrow, new Date(atIST(now.getTime(), 8, 0, 1)), paid);
 }
 const mobKey = m => String(m || '').replace(/\D/g, '').slice(-10);
 
@@ -141,7 +188,10 @@ const mobKey = m => String(m || '').replace(/\D/g, '').slice(-10);
 async function dayList(env, ctx, who, now) {
   await ensure(env);
   const day = istDay(now.getTime());
-  const { R, rows, blockGids } = await memo(env, 'cand', 120, () => candidates(env, ctx, now));   // shared by every member
+  // the nightly packet; none yet (the first day) → made now, once, and kept for the day
+  let plan = await planFor(env, ctx.S, now);
+  if (!plan) plan = await memo(env, 'plan-now', 600, async () => buildPlan(env, ctx.S, day, now, ctx.paidMobiles ? await ctx.paidMobiles(env).catch(() => null) : null));
+  const R = await rules(env, ctx.S.kvGet), rows = plan.rows, blockGids = new Set(plan.blockGids);
   const { results: mine0 } = await env.DB.prepare('SELECT * FROM desk_day WHERE day = ? AND by_id = ? ORDER BY n').bind(day, who.id).all();
   // a family that paid / said "नको" after the list was made leaves it at once (done ones stay for the count)
   const mine = (mine0 || []).filter(x => x.status === 'done' || !blockGids.has(x.gid));
@@ -164,9 +214,10 @@ async function dayList(env, ctx, who, now) {
     for (const x of free.filter(f => f.cat <= 3).slice(0, Math.max(0, R.daySize + 15 - list.length))) await add(x, ++n);
   }
   const names = await leadsMap(env, list.map(x => x.gid));
+  list = list.filter(x => { const d = names.get(x.gid)?.d; return x.status === 'done' || !d || !(d.paid || d.closed || d.noCall || d.wrongNumber || d.teamDone); });
   const locks = await Promise.all(list.map(x => lockOf(env, ctx, x.gid)));
   return list.map((x, i) => ({ n: x.n, gid: x.gid, cat: x.cat, why: x.why, tag: x.tag, status: x.status || '', outcome: x.outcome, done_at: x.done_at,
-    name: names.get(x.gid)?.name || '', cls: names.get(x.gid)?.cls || '', heat: names.get(x.gid)?.heat || 'cold', lock: locks[i] && locks[i].id !== who.id ? locks[i].name : '' }));
+    name: names.get(x.gid)?.name || '', cls: names.get(x.gid)?.cls || '', heat: names.get(x.gid)?.heat || 'cold', nx: names.get(x.gid)?.d?.next || null, lock: locks[i] && locks[i].id !== who.id ? locks[i].name : '' }));
 }
 async function leadsMap(env, gids) {
   const m = new Map(); if (!gids.length) return m;
@@ -202,6 +253,7 @@ const fromOf = d => d.ctwaUntil ? 'WhatsApp ad' : d.via === 'form' ? 'Website �
 // come in one push when the hours start. kv 'desk_push_at' = the newest family already told.
 export async function teamNewPush(env, kvGet, kvSet, queue, now = new Date()) {
   const t = now.getTime(), R = await rules(env, kvGet), h = istHour(t);
+  if (!R.newPush) return 0;   // owner 2026-12-04: new families wait for the next day's list
   const last = Number(await kvGet(env, 'desk_push_at')) || 0;
   if (!last) { await kvSet(env, 'desk_push_at', t); return 0; }   // the first run: from now on (not the old families)
   if (h < R.hours[0] || h >= R.hours[1]) return 0;
@@ -260,19 +312,36 @@ export async function deskRoute(env, req, url, who, ctx) {
 
   if (seg === 'home' && req.method === 'GET') {
     const [list, alert, cbs, q, teachers, mine] = await Promise.all([
-      dayList(env, ctx, who, now), newAlert(env, R, now), callbacks(env, now, who.id), memo(env, 'q', 180, () => ctx.questions(env)), ctx.teacherList ? memo(env, 't', 180, () => ctx.teacherList(env)) : [],
+      dayList(env, ctx, who, now), R.newPush ? newAlert(env, R, now) : [], planFor(env, S, now).then(p => (p ? p.cbs : null)), memo(env, 'q', 1800, () => ctx.questions(env)), ctx.teacherList ? memo(env, 't', 1800, () => ctx.teacherList(env)) : [],
       env.DB.prepare('SELECT action, COUNT(*) AS n FROM acts WHERE by_id = ? AND at >= ? GROUP BY action').bind(who.id, atIST(now.getTime(), 0)).all(),
     ]);
     const c = {}; for (const r of mine.results || []) c[r.action] = r.n;
-    const tot = await memo(env, 'tot', 300, () => env.DB.prepare("SELECT COUNT(*) AS all_n, SUM(CASE WHEN data LIKE '%\"lastTeam\":{%' OR data LIKE '%\"teamSentAt\"%' THEN 1 ELSE 0 END) AS touched, SUM(CASE WHEN crm = 'paid' THEN 1 ELSE 0 END) AS paid, SUM(CASE WHEN crm = 'closed' THEN 1 ELSE 0 END) AS closed FROM leads WHERE mobile IS NOT NULL AND data NOT LIKE '%\"tdemo\":{%'").first());
+    // ⏰ today's callbacks: the night's ones + the ones set today on my own list (no lead scan)
+    const t0 = atIST(now.getTime(), 0), t1 = endOfDay(now.getTime());
+    const myCbs = list.filter(x => x.nx && x.nx.timed && x.nx.at >= t0 && x.nx.at <= t1).map(x => ({ gid: x.gid, name: x.name, cls: x.cls, at: x.nx.at, why: x.nx.why || '' }));
+    const cbAll = cbs ? [...cbs.filter(c => !myCbs.some(m => m.gid === c.gid)), ...myCbs].sort((a, b) => a.at - b.at) : await callbacks(env, now, who.id);
+    const plan = await planFor(env, S, now);
+    const tot = plan ? { all_n: plan.pool.length, touched: 0, paid: 0, closed: 0 } : await memo(env, 'tot', 300, () => env.DB.prepare("SELECT COUNT(*) AS all_n, SUM(CASE WHEN data LIKE '%\"lastTeam\":{%' OR data LIKE '%\"teamSentAt\"%' THEN 1 ELSE 0 END) AS touched, SUM(CASE WHEN crm = 'paid' THEN 1 ELSE 0 END) AS paid, SUM(CASE WHEN crm = 'closed' THEN 1 ELSE 0 END) AS closed FROM leads WHERE mobile IS NOT NULL AND data NOT LIKE '%\"tdemo\":{%'").first());
     const done = list.filter(x => x.status === 'done').length, next = list.find(x => x.status !== 'done' && !x.lock) || null;
-    return json({ success: true, data: { me: who, rules: { newMin: R.newMin, staffDisc: R.staffDisc, reasons: R.reasons, hours: R.hours }, alert, callbacks: cbs,
+    return json({ success: true, data: { me: who, rules: { newMin: R.newMin, staffDisc: R.staffDisc, reasons: R.reasons, hours: R.hours }, alert, callbacks: cbAll,
       day: { total: list.length, done, next, items: list }, q: q.length, teachers: teachers.length,
       // 📅 the coming Sunday's Live Demo: how many teachers booked (Team app home card)
       meet: { when: (teachers.find(t => t.meet_when) || {}).meet_when || '', booked: teachers.filter(t => t.meet_booked).length, teachers: teachers.length },
       tStuck: teachers.filter(t => t.stuck || t.call_now).slice(0, 10).map(t => ({ gid: t.gid, name: t.name, stage: t.stage, why: t.call_why || '' })),
       today: { calls: c.attempt || 0, talk: c.talk || 0, paying: c.paying || 0, paid: c.paid || 0, wa: (c.wa || 0) + (c.reply || 0) },
-      totals: { all: tot.all_n || 0, touched: tot.touched || 0, left: Math.max(0, (tot.all_n || 0) - (tot.touched || 0) - (tot.paid || 0) - (tot.closed || 0)), paid: tot.paid || 0, closed: tot.closed || 0 } } });
+      totals: { all: tot.all_n || 0, touched: tot.touched || 0, left: plan ? plan.pool.length : Math.max(0, (tot.all_n || 0) - (tot.touched || 0) - (tot.paid || 0) - (tot.closed || 0)), paid: tot.paid || 0, closed: tot.closed || 0, prev: plan ? plan.prev : null, packetAt: plan ? plan.at : 0 } } });
+  }
+  // 🔄 Admin: make today's packet again now (e.g. after a big import) — the team's lists made today stay
+  if (seg === 'packet-now' && req.method === 'POST') {
+    if (!isAdmin) return json({ success: false, message: 'हे फक्त Admin करू शकतो' }, 403);
+    const p = await buildPlan(env, S, istDay(now.getTime()), now, ctx.paidMobiles ? await ctx.paidMobiles(env).catch(() => null) : null);
+    return json({ success: true, data: { day: p.day, n: p.pool.length, rows: p.rows.length, paidN: p.paidN } });
+  }
+  // 👥 the team's whole work, once a day (the app keeps it on the phone)
+  if (seg === 'packet' && req.method === 'GET') {
+    let plan = await planFor(env, S, now);
+    if (!plan) { await dayList(env, ctx, who, now); plan = await planFor(env, S, now); }
+    return json({ success: true, data: { day: plan.day, at: plan.at, n: plan.pool.length, prev: plan.prev, pool: plan.pool } });
   }
   if (seg === 'day' && req.method === 'GET') return json({ success: true, data: await dayList(env, ctx, who, now) });
 
@@ -327,6 +396,7 @@ export async function deskRoute(env, req, url, who, ctx) {
       lead.lastTeam = { by: who.name, byId: who.id, at: t.toISOString(), result: res, reason: [reason, note].filter(Boolean).join(' · ') };
       if (!lead.owner) lead.owner = { id: who.id, name: who.name };
       if (res === 'noanswer') lead.noAnswer = (lead.noAnswer || 0) + 1; else lead.noAnswer = 0;
+      if (res === 'talk') lead.talkN = (lead.talkN || 0) + 1;
       if (lead.question && res !== 'noanswer') lead.question.answered = t.toISOString();
       if (res === 'paying') { lead.payingAt = t.toISOString(); out.push(...WA.event(lead, 'call', { result: 'will_pay' }, t)); }
       if (res === 'nocall') { lead.noCall = true; if (lead.crm === 'call') lead.crm = null; lead.next = null; }
@@ -334,6 +404,7 @@ export async function deskRoute(env, req, url, who, ctx) {
       if (res === 'no') { out.push(...WA.event(lead, 'call', { result: 'not_interested', reason }, t)); lead.next = null; }
       if (lead.crm === 'call' && res !== 'noanswer') lead.crm = null;
       if (res === 'noanswer' && lead.noAnswer >= R.noAnswerMax) { lead.noCall = true; lead.next = null; out.push({ to: 'log', tag: 'CALL', text: `📵 ${R.noAnswerMax} वेळा उचलला नाही → आता फक्त WhatsApp.` }); }
+      else if (res === 'talk' && lead.talkN >= (R.followMax || 3)) { lead.teamDone = true; lead.next = null; out.push({ to: 'log', tag: 'CALL', text: `✅ ${lead.talkN} वेळा बोललो, pay नाही → आता फक्त WhatsApp bot (team च्या यादीतून बाहेर).` }); }
       else { const n = nextAfter(res, R, t, body.at, reason); if (n) { lead.next = { ...n, setAt: t.getTime() }; nextAt = n.at; } }
       out.push({ to: 'log', tag: 'CALL', text: `📞 ${who.name}: ${OUT_NAMES[res]}${reason ? ' — ' + reason : ''}${note ? ' · ' + note : ''}${res === 'noanswer' ? ` (${lead.noAnswer})` : ''}` });
       return out;
@@ -391,7 +462,8 @@ export async function deskRoute(env, req, url, who, ctx) {
     const next = {
       daySize: num(b.daySize, 5, 150, cur.daySize), newMin: num(b.newMin, 5, 240, cur.newMin), talkDays: num(b.talkDays, 1, 14, cur.talkDays),
       noAnswerMax: num(b.noAnswerMax, 1, 10, cur.noAnswerMax), payingCheckH: num(b.payingCheckH, 8, 21, cur.payingCheckH), renewDays: num(b.renewDays, 1, 15, cur.renewDays),
-      lockMin: num(b.lockMin, 5, 120, cur.lockMin),
+      lockMin: num(b.lockMin, 5, 120, cur.lockMin), followMax: num(b.followMax, 1, 10, cur.followMax),
+      newPush: typeof b.newPush === 'boolean' ? b.newPush : !!cur.newPush,
       hours: Array.isArray(b.hours) && b.hours.length === 2 ? [num(b.hours[0], 6, 22, cur.hours[0]), num(b.hours[1], 7, 23, cur.hours[1])] : cur.hours,
       staffDisc: Array.isArray(b.staffDisc) ? b.staffDisc.map(Number).filter(n => n > 0 && n <= 90).slice(0, 4) : cur.staffDisc,
       reasons: b.reasons && typeof b.reasons === 'object' ? Object.fromEntries(['talk', 'paying', 'later', 'no'].map(k => [k, (Array.isArray(b.reasons[k]) ? b.reasons[k] : cur.reasons[k]).map(x => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 12)])) : cur.reasons,

@@ -307,6 +307,21 @@ const adminToken = asyncHandler(async (req, res) => {
 
 // GET /api/guest/bot/course-info — the whole catalogue for the bot's AI answers: every active class with its
 // subjects, chapters (free ones marked), test counts, prices and Admin's description. Cached by the Worker (6 h).
+// GET /api/guest/bot/paid-mobiles — the bot's nightly team packet (owner 2026-12-04): the numbers of every family
+// with a paid plan running (app accounts too), so a paid family is never on the team's call list. One call a night.
+const paidMobiles = asyncHandler(async (_req, res) => {
+  const codes = await StudentSubscription.distinct('student_code', { payment_verified: true, is_trial: { $ne: true }, expiry_date: { $gt: new Date() } });
+  const [users, leads] = await Promise.all([
+    User.find({ role: 'student', student_code: { $in: codes } }, 'mobile parent_mobile').lean(),
+    GuestLead.find({ converted_code: { $in: codes } }, 'parent_mobile').lean(),
+  ]);
+  const set = new Set();
+  const add = m => { const d = String(m || '').replace(/\D/g, '').slice(-10); if (/^[6-9]\d{9}$/.test(d)) set.add(d); };
+  for (const u of users) { add(u.mobile); add(u.parent_mobile); }
+  for (const l of leads) add(l.parent_mobile);
+  res.json({ success: true, data: { mobiles: [...set], n: set.size } });
+});
+
 const courseInfo = asyncHandler(async (_req, res) => {
   const batches = await Batch.find({ is_active: { $ne: false } }, 'name board medium standard description monthly_price yearly_price subjects').lean();
   const free = await require('./guestController').freeTestCounts().catch(() => ({}));
@@ -319,4 +334,4 @@ const courseInfo = asyncHandler(async (_req, res) => {
   })) });
 });
 
-module.exports = { requireBotKey, lead, action, adminToken, syncOf, config, waLogin, usage, courseInfo };
+module.exports = { requireBotKey, lead, action, adminToken, syncOf, config, waLogin, usage, courseInfo, paidMobiles };
