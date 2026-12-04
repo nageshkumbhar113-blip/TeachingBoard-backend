@@ -19,6 +19,7 @@ function serializeStudent(student) {
     role: student.role,
     student_code: student.student_code || '',
     mobile: student.mobile || '',
+    school_name: student.school_name || '',   // 📊 the progress card shows the school (2026-12-04)
     status: student.status || 'active',
     assigned_batches: normalizeBatches(student.assigned_batches),
     expiry_date: normalizeExpiryDate(student.expiry_date),
@@ -353,6 +354,7 @@ exports.me = asyncHandler(async (req, res) => {
         role: userDoc.role,
         student_code: userDoc.student_code || '',
         mobile: userDoc.mobile || '',
+        school_name: userDoc.school_name || '',
         status: userDoc.status || 'active',
         assigned_batches: Array.isArray(userDoc.assigned_batches) ? userDoc.assigned_batches : [],
         expiry_date: normalizeExpiryDate(userDoc.expiry_date),
