@@ -53,6 +53,9 @@ const userSchema = new mongoose.Schema(
     free_tier:        { type: Boolean, default: false },
     // 🎁 the free days are over (4थी / 7वी): the Digital Teacher's first-payment offer — utils/freeEndOffer.js
     free_end_offer:   { at: { type: Date, default: null }, percent: { type: Number, default: 0 }, ends: { type: Date, default: null } },
+    // 📦 a free child's test numbers from the phone (day packet, owner 2026-12-05): n tests, best/of, last, ls lessons,
+    // d days, avg %. The tests themselves stay on the phone until the family pays.
+    free_stats:       { type: mongoose.Schema.Types.Mixed, default: undefined },
 
     // Teacher-specific
     teacher_code:       { type: String, unique: true, sparse: true, trim: true, index: true },
