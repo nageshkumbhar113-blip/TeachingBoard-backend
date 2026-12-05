@@ -369,7 +369,7 @@ exports.selfRegister = asyncHandler(async (req, res) => {
 
   // Optional batch the student wants to study — lets them open that batch's
   // free chapters right away. Older app versions don't send one.
-  const requestedBatch = String(req.body.batch || '').trim();
+  const requestedBatch = require('../utils/engineCourses').resolveName(String(req.body.batch || '').trim());
   let assignedBatches = [];
   if (requestedBatch) {
     const batchDoc = await Batch.findOne({ name: requestedBatch }).lean();

@@ -48,7 +48,9 @@ const batchSchema = new mongoose.Schema(
     // exercise answers, practice); '' = guessed from the name (core/courseCard.js kindOf, utils/courseKind.js)
     kind:     { type: String, enum: ['', 'exam', 'regular'], default: '' },
     // 🎓 an engine course (utils/engineCourses.js): fixed key, its subjects / lessons come from the engine — '' = a normal course
-    engine_key: { type: String, enum: ['', 'sch4-mr', 'sch4-semi', 'sch4-en', 'sch7-mr', 'sch7-semi', 'sch7-en'], default: '' },
+    engine_key: { type: String, enum: ['', ...require('../utils/engineCourses').KEYS], default: '' },   // the course list: utils/engineCourses.js
+    // 🌐 a few engine questions (text only) for the website / ads — sent by the Admin page, which has the engine
+    engine_samples: { type: mongoose.Schema.Types.Mixed, default: undefined },
     // the course card's colours: 0-7 = one of core/courseCard.js's 8 gradients; -1 = picked from the name
     card_color: { type: Number, default: -1, min: -1, max: 7 },
     // what the course card shows: 'card' = the card drawn by the app (default), 'image' = the uploaded cover picture

@@ -65,7 +65,7 @@ async function sendStudyNudges(now = new Date()) {
   const withPlan = new Set((await StudyPlan.find({ status: 'active' }, 'studentUserId').lean()).map(p => p.studentUserId));
   let sent = 0;
   for (const s of students) {
-    if (!hasFullAccess(s) || withPlan.has(s.user_id)) continue;
+    if (!hasFullAccess(s) || withPlan.has(s.user_id) || require("./engineCourses").isEngineStudent(s)) continue;   // engine courses: the phone
     try {
       const m = await messageFor(s, now);
       await User.updateOne({ user_id: s.user_id }, { $set: { study_nudge_date: today, ...(m?.comeback ? { comeback_at: now } : {}) } });

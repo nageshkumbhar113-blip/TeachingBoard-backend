@@ -462,6 +462,21 @@ const _istDayStart = dateStr => {
   return new Date(Date.UTC(y, m - 1, d) - IST_MS);
 };
 
+// the engine courses' tests (day packets → month records) as attempt-like rows, for the analytics below (owner 2026-12-06)
+const _engineRows = (codes, since) => require('../utils/monthRecords').rows(codes, since || new Date(Date.now() - 93 * DAY_MS), new Date(Date.now() + DAY_MS)).catch(() => []);
+// add the engine rows to subject groups { subject → { total_attempts, total_wrong, total_correct, total_questions } }
+async function _subjectGroups(studentCodes) {
+  const g = new Map();
+  for (const r of await Attempt.aggregate([{ $match: { student_code: { $in: studentCodes }, total_questions: { $gt: 0 } } },
+    { $group: { _id: '$subject', total_attempts: { $sum: 1 }, total_wrong: { $sum: '$wrong_answers' }, total_correct: { $sum: '$correct_answers' }, total_questions: { $sum: '$total_questions' } } }])) g.set(r._id, { ...r });
+  for (const r of await _engineRows(studentCodes)) {
+    if (!r.total_questions || !r.subject || r.subject === 'Mixed') continue;
+    const x = g.get(r.subject) || { _id: r.subject, total_attempts: 0, total_wrong: 0, total_correct: 0, total_questions: 0 };
+    x.total_attempts++; x.total_wrong += r.wrong_answers; x.total_correct += r.correct_answers; x.total_questions += r.total_questions; g.set(r.subject, x);
+  }
+  return [...g.values()];
+}
+
 // GET /api/teacher/analytics/weekly — attempts per day for last 7 days
 exports.getWeeklyAnalytics = asyncHandler(async (req, res) => {
   const studentCodes = await _getTeacherStudentCodes(req);
@@ -487,6 +502,10 @@ exports.getWeeklyAnalytics = asyncHandler(async (req, res) => {
 
   // Fill missing days with zero so chart always has 7 bars
   const byDay = new Map(raw.map(r => [r._id, r]));
+  for (const e of await _engineRows(studentCodes, since)) {   // engine courses' tests
+    const r = byDay.get(e.day) || { _id: e.day, count: 0, total_score: 0, total_questions: 0 };
+    r.count++; r.total_score += e.marks_obtained; r.total_questions += e.max_marks; byDay.set(e.day, r);
+  }
   const data = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(_istDayStart(today).getTime() - i * DAY_MS + 12 * 60 * 60 * 1000); // midday of that IST day
@@ -531,6 +550,11 @@ exports.getMonthlyAnalytics = asyncHandler(async (req, res) => {
     },
   ]);
   const byWindow = new Map(raw.map(r => [Math.min(3, r._id), r]));
+  for (const e of await _engineRows(studentCodes, since)) {   // engine courses' tests
+    const w = Math.min(3, Math.max(0, Math.floor((now - e.submitted_at) / MS_WEEK)));
+    const r = byWindow.get(w) || { _id: w, count: 0, total_score: 0, total_questions: 0 };
+    r.count++; r.total_score += e.marks_obtained; r.total_questions += e.max_marks; byWindow.set(w, r);
+  }
 
   // Ensure exactly 4 buckets (fill empty weeks with 0)
   const data = [];
@@ -554,34 +578,10 @@ exports.getMonthlyAnalytics = asyncHandler(async (req, res) => {
 exports.getWeakTopics = asyncHandler(async (req, res) => {
   const studentCodes = await _getTeacherStudentCodes(req);
   if (!studentCodes.length) return res.json({ success: true, data: [] });
-
-  const data = await Attempt.aggregate([
-    { $match: { student_code: { $in: studentCodes }, total_questions: { $gt: 0 } } },
-    {
-      $group: {
-        _id:             '$subject',
-        total_attempts:  { $sum: 1 },
-        total_wrong:     { $sum: '$wrong_answers' },
-        total_correct:   { $sum: '$correct_answers' },
-        total_questions: { $sum: '$total_questions' },
-      },
-    },
-    {
-      $addFields: {
-        wrong_pct: {
-          $round: [
-            { $multiply: [{ $divide: ['$total_wrong', '$total_questions'] }, 100] },
-            0,
-          ],
-        },
-      },
-    },
-    { $match: { total_attempts: { $gte: 1 } } },
-    { $sort: { wrong_pct: -1 } },
-    { $limit: 10 },
-    { $project: { _id: 0, subject: '$_id', total_attempts: 1, total_wrong: 1, total_questions: 1, wrong_pct: 1 } },
-  ]);
-
+  // old tests (Attempt) + the engine courses' tests (month records)
+  const data = (await _subjectGroups(studentCodes)).filter(x => x.total_questions > 0)
+    .map(x => ({ subject: x._id, total_attempts: x.total_attempts, total_wrong: x.total_wrong, total_questions: x.total_questions, wrong_pct: Math.round(100 * x.total_wrong / x.total_questions) }))
+    .sort((x, y) => y.wrong_pct - x.wrong_pct).slice(0, 10);
   res.json({ success: true, data });
 });
 
@@ -589,33 +589,9 @@ exports.getWeakTopics = asyncHandler(async (req, res) => {
 exports.getStrongTopics = asyncHandler(async (req, res) => {
   const studentCodes = await _getTeacherStudentCodes(req);
   if (!studentCodes.length) return res.json({ success: true, data: [] });
-
-  const data = await Attempt.aggregate([
-    { $match: { student_code: { $in: studentCodes }, total_questions: { $gt: 0 } } },
-    {
-      $group: {
-        _id:             '$subject',
-        total_attempts:  { $sum: 1 },
-        total_correct:   { $sum: '$correct_answers' },
-        total_questions: { $sum: '$total_questions' },
-      },
-    },
-    {
-      $addFields: {
-        correct_pct: {
-          $round: [
-            { $multiply: [{ $divide: ['$total_correct', '$total_questions'] }, 100] },
-            0,
-          ],
-        },
-      },
-    },
-    { $match: { total_attempts: { $gte: 1 } } },
-    { $sort: { correct_pct: -1 } },
-    { $limit: 10 },
-    { $project: { _id: 0, subject: '$_id', total_attempts: 1, total_correct: 1, total_questions: 1, correct_pct: 1 } },
-  ]);
-
+  const data = (await _subjectGroups(studentCodes)).filter(x => x.total_questions > 0)
+    .map(x => ({ subject: x._id, total_attempts: x.total_attempts, total_correct: x.total_correct, total_questions: x.total_questions, correct_pct: Math.round(100 * x.total_correct / x.total_questions) }))
+    .sort((x, y) => y.correct_pct - x.correct_pct).slice(0, 10);
   res.json({ success: true, data });
 });
 
@@ -658,6 +634,21 @@ exports.getRanking = asyncHandler(async (req, res) => {
     },
   ]);
 
+  // the engine courses' tests (month records) join the ranking
+  const eng = await _engineRows(studentCodes);
+  if (eng.length) {
+    const by = new Map(data.map(d => [d.student_code, { ...d, _s: 0, _q: 0 }]));
+    const raw = await Attempt.aggregate([{ $match: { student_code: { $in: studentCodes } } }, { $group: { _id: '$student_code', s: { $sum: OBTAINED }, q: { $sum: MAXIMUM } } }]);
+    for (const r of raw) if (by.has(r._id)) Object.assign(by.get(r._id), { _s: r.s, _q: r.q });
+    const names = new Map((await User.find({ role: 'student', student_code: { $in: [...new Set(eng.map(e => e.student_code))] } }, 'student_code name').lean()).map(u => [u.student_code, u.name]));
+    for (const e of eng) {
+      const d = by.get(e.student_code) || { student_code: e.student_code, name: names.get(e.student_code) || e.student_code, total_attempts: 0, avg_pct: 0, _s: 0, _q: 0 };
+      d.total_attempts++; d._s += e.marks_obtained; d._q += e.max_marks; by.set(e.student_code, d);
+    }
+    const merged = [...by.values()].map(({ _s, _q, ...d }) => ({ ...d, avg_pct: _q > 0 ? Math.round(100 * _s / _q) : d.avg_pct }))
+      .sort((x, y) => y.avg_pct - x.avg_pct || y.total_attempts - x.total_attempts);
+    return res.json({ success: true, data: merged });
+  }
   res.json({ success: true, data });
 });
 

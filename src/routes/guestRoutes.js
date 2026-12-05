@@ -14,6 +14,8 @@ const writeLimiter   = createRateLimiter({ windowMs: 60 * 1000, max: 60, message
 router.get('/batches', c.listBatches);
 router.post('/session', sessionLimiter, attachUserIfPresent, c.createSession);
 router.post('/event',   writeLimiter, attachUserIfPresent, c.requireGuest, c.recordEvent);
+// an engine-course test by a visitor (made on the phone): counted for the family (bot, offer) — owner 2026-12-06
+router.post('/engine-test', writeLimiter, attachUserIfPresent, c.requireGuest, c.engineTest);
 router.post('/contact', writeLimiter, attachUserIfPresent, c.requireGuest, c.saveContact);
 router.post('/device-token', writeLimiter, attachUserIfPresent, c.requireGuest, c.saveDeviceToken);
 router.post('/offer',   writeLimiter, attachUserIfPresent, c.requireGuest, c.claimOffer);

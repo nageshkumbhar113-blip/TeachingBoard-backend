@@ -52,8 +52,21 @@ exports.dayPacket = asyncHandler(async (req, res) => {
   out.mode = freeOnly ? 'free' : 'full';
   if (freeOnly) {
     const fs = cleanFs(b.fs);
-    if (fs) { await User.updateOne({ role: 'student', student_code: code }, { $set: { free_stats: fs } }); out.saved = { fs: true }; }
-  } else if (day && day <= today && day >= old && tests.length) {
+    if (fs) {
+      const before = (await User.findOne({ role: 'student', student_code: code }, 'free_stats').lean())?.free_stats;
+      await User.updateOne({ role: 'student', student_code: code }, { $set: { free_stats: fs } }); out.saved = { fs: true };
+      // new tests since the last packet: the family's free part goes on (first-payment offer, the bot's counts)
+      if ((Number(fs.n) || 0) > (Number(before?.n) || 0)) require('./guestController').noteAccountAttempt(code, 'Digital Teacher test', Number(fs.avg) || 0, Number(fs.avg) || 0, 100).catch(() => {});
+    }
+  }
+  // 🗓️ the phone's Study Plan (engine courses) — a short copy for the parents, overwritten each time
+  if (!freeOnly && Array.isArray(b.sp) && b.sp.length >= 10) {
+    const n = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+    const sp = { exam: str(b.sp[0], 60), date: str(b.sp[1], 10), made: str(b.sp[2], 10), done: n(b.sp[3], 9999), total: n(b.sp[4], 9999), perDay: n(b.sp[5], 999), todayDone: n(b.sp[6], 999),
+      expected: n(b.sp[7], 100), actual: n(b.sp[8], 100), streak: n(b.sp[9], 3650), bySub: (Array.isArray(b.sp[10]) ? b.sp[10] : []).slice(0, 8).map(x => [str(x?.[0], 40), n(x?.[1], 9999), n(x?.[2], 9999)]), at: new Date() };
+    if (/^\d{4}-\d{2}-\d{2}$/.test(sp.date)) await User.updateOne({ role: 'student', student_code: code }, { $set: { dt_plan: sp } });
+  }
+  if (freeOnly) { /* above */ } else if (day && day <= today && day >= old && tests.length) {
     await StudentMonth.updateOne(
       { student_code: code, month: day.slice(0, 7) },
       { $set: { [`days.${day.slice(8)}`]: { t: tests, st: num(b.st, 3650), at: new Date() }, batch: str((me?.assigned_batches || [])[0], 120), updated_at: new Date() } },
@@ -74,4 +87,13 @@ exports.dayPacket = asyncHandler(async (req, res) => {
   const cv = cfg?.updated_at ? String(new Date(cfg.updated_at).getTime()) : '0';
   if (String(b.cv || '') !== cv) out.cfg = { v: cv };   // the phone then reads /engine-config once
   res.json({ success: true, data: out });
+});
+
+// 📱 GET /api/student/day/history — a new phone gets back its own engine tests (owner 2026-12-06): the month records
+// of the last 6 months as short rows. Read once per phone; a free child has none (its tests stay on the old phone).
+exports.dayHistory = asyncHandler(async (req, res) => {
+  const code = String(req.user?.student_code || '').toUpperCase();
+  if (!code) return res.status(401).json({ success: false, message: 'Student login required' });
+  const rows = await require('../utils/monthRecords').rows([code], new Date(Date.now() - 186 * 864e5), new Date(Date.now() + 864e5));
+  res.json({ success: true, data: rows.slice(0, 600).map(r => [r.day, r.subject, r.chapter, r.kind, r.correct_answers, r.total_questions, r.marks_obtained, r.max_marks, r.time_taken]) });
 });

@@ -279,7 +279,20 @@ exports.getChildStudyPlan = asyncHandler(async (req, res) => {
   if (!_resolveChildCodes(parentDoc).includes(studentCode)) throw new AppError('Student is not your child', 403);
 
   const plan = await StudyPlan.findOne({ studentCode, status: 'active' });
-  if (!plan) return res.json({ success: true, data: null });
+  if (!plan) {
+    // an engine course: the Study Plan lives on the child's phone; its short copy comes with the day packet
+    const u = await User.findOne({ role: 'student', student_code: studentCode }, 'dt_plan').lean();
+    const p = u?.dt_plan;
+    if (!p?.date) return res.json({ success: true, data: null });
+    const days = Math.max(0, Math.ceil((Date.parse(p.date + 'T00:00:00+05:30') - Date.now()) / 864e5));
+    const sameDay = p.at && new Date(p.at).toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10);
+    return res.json({ success: true, data: { examName: p.exam || 'परीक्षा', startDate: p.made, targetDate: p.date, engine: true,
+      progress: { examCountdownDays: days, overallPercent: p.actual, completedOverall: p.done, totalItemsOverall: p.total,
+        onTrack: { status: p.actual >= p.expected + 5 ? 'ahead' : p.actual >= p.expected - 5 ? 'on_track' : 'behind', expectedPercent: p.expected, actualPercent: p.actual },
+        streak: p.streak, today: { completed: sameDay ? p.todayDone : 0, total: p.perDay },
+        bySubject: (p.bySub || []).map(([s, c, t]) => ({ subjectId: s, completed: c, totalItems: t, percent: t ? Math.round(100 * c / t) : 0 })) },
+      today: [] } });
+  }
   const [progress, tasks] = await Promise.all([sp.getProgress(plan), sp.getTodayTasks(plan)]);
   res.json({ success: true, data: {
     examName: plan.examName, startDate: sp.dateToStr(plan.startDate), targetDate: sp.dateToStr(plan.targetDate),

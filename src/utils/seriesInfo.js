@@ -81,7 +81,14 @@ async function seriesInfo(batchName) {
     if (daily.length) lines.push('⏰ ' + daily.map(x => `${daysText(x.days)} ${timeText(x.time)} ${x.paper}${x.marks ? ` (${x.marks} गुण)` : ''}`).join(' · '));
   }
   if (weekly) lines.push(`🏆 दर ${DOW[weekly.day]}वारी ${timeText(weekly.time)} महा-Test${weekly.marks ? ` (${weekly.marks} गुण)` : ''} — सगळ्यांमध्ये rank`);
-  const tests = titles.length;
+  const EC = require('./engineCourses'), eng = !!EC.keyOf(b.name);
+  const tests = eng ? EC.engineTests(b) : titles.length;
+  if (eng) {   // an engine course: the facts of the engine (owner 2026-12-06)
+    const les = (b.subjects || []).reduce((n, s) => n + (s.chapters || []).length, 0);
+    const py = lines.findIndex(l => /पासूनचे मागचे पेपर/.test(l)); if (py >= 0) lines.splice(py, 1);   // engine lessons named "(2026 पेपर)" are not old papers
+    const at = lines.findIndex(l => l.startsWith('🧠')); lines.splice(at < 0 ? 0 : at, at < 0 ? 0 : 1, `🧠 ${les} धडे · प्रत्येक धड्याच्या 4 tests (सोपी, मध्यम, कठीण, मिक्स) · प्रत्येक प्रश्नाचं स्पष्टीकरण व युक्ती`,
+      '📄 रोज 2 सराव पेपर, अगदी परीक्षेसारखे (75 प्रश्न) · 🗓️ साप्ताहिक test', '🎯 प्रत्येक प्रकाराचा वेगळा सराव — दरवेळी नवे प्रश्न');
+  }
   if (tests || subjects.length) lines.push(`📚 ${tests ? tests + ' tests' : ''}${tests && subjects.length ? ' · ' : ''}${subjects.length ? 'विषय: ' + subjects.join(', ') : ''}`);
   lines.push('🧑‍🏫 Digital Teacher — रोज काय अभ्यास करायचा ते सांगतो');
   lines.push('📊 Me → Analytics — कमकुवत chapters आणि progress');

@@ -25,6 +25,13 @@ async function sampleMcqs(batchName, n = 8) {
   if (!batchName) return [];
   const hit = _mcqCache.get(batchName);
   if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit.list.slice(0, n);
+  // an engine course: the engine's own sample questions (made by the Admin page, kept on the course)
+  if (require('../utils/engineCourses').keyOf(batchName)) {
+    const b = await require('../models/Batch').findOne({ name: batchName }, 'engine_samples').lean();
+    const list = Array.isArray(b?.engine_samples) ? b.engine_samples : [];
+    _mcqCache.set(batchName, { at: Date.now(), list });
+    return list.slice(0, n);
+  }
   const visitor = { role: 'student', status: 'active', free_tier: true, expiry_date: null };
   const quizzes = await Quiz.find({ batch: batchName, status: 'published' }, 'batch subject chapter paper_mode sections questions').lean();
   const out = [], perSubject = {};

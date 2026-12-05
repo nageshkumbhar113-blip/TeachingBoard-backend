@@ -123,6 +123,9 @@ async function _freeTestCounts() {
   const quizzes = await Quiz.find({ status: 'published' }, 'batch subject chapter paper_mode sections.source_batch sections.subject sections.chapter').lean();
   const out = {};
   for (const q of quizzes) if (!(await isQuizLocked(visitor, q))) out[q.batch] = (out[q.batch] || 0) + 1;
+  // engine courses: every lesson's Test 1–4 on the phone (open during the free days)
+  const EC = require('../utils/engineCourses');
+  for (const b of await Batch.find({ is_active: { $ne: false } }, 'name subjects.chapters.name').lean()) if (EC.keyOf(b.name)) out[b.name] = EC.engineTests(b);
   _freeCount = out; _freeCountAt = Date.now();
   return out;
 }
@@ -143,6 +146,7 @@ exports.listBatches = asyncHandler(async (_req, res) => {
       standard: b.standard || '',
       subjects: (b.subjects || []).map(s => s.name),
       free_tests: free[b.name] || 0,
+      engine_key: require('../utils/engineCourses').keyOf(b.name) || undefined,
     })),
   });
 });
@@ -164,7 +168,8 @@ exports.createSession = asyncHandler(async (req, res) => {
     if (req.body?.app === true || /;\s*wv\)/.test(String(req.get('user-agent') || ''))) BOT.notify(resumeGid, 'sync', {}, { sync: { app: true } });
   }
 
-  const batchName = _clean(req.body?.batch, 120) || lead?.batch || '';
+  // an old engine-course name (old link / old lead) → the engine course (owner 2026-12-06)
+  const batchName = require('../utils/engineCourses').resolveName(_clean(req.body?.batch, 120) || lead?.batch || '');
   const batch = batchName ? await Batch.findOne({ name: batchName, is_active: { $ne: false } }, 'name').lean() : null;
   if (!batch) throw new AppError('Please choose a valid class', 400);
 
@@ -176,7 +181,7 @@ exports.createSession = asyncHandler(async (req, res) => {
       gid: _newGid(),
       source: SOURCES.has(src) ? src : '',
       ref: src === 'ad' || src === 'web' ? _clean(req.body?.ref, 40).toLowerCase().replace(/[^a-z0-9-]/g, '') : _clean(req.body?.ref, 40).toUpperCase(),
-      link_batch: _clean(req.body?.link_batch, 120) === batch.name ? batch.name : '',
+      link_batch: require('../utils/engineCourses').resolveName(_clean(req.body?.link_batch, 120)) === batch.name ? batch.name : '',
       steps: ['opened'],
       // from a Facebook / Instagram ad link (?src=meta&ad=…&fbclid=…): Meta's click id
       ...(src === 'ad' && req.body?.fbclid ? { fbc: META.fbcOf(req.body.fbclid), ua: String(req.get('user-agent') || '').slice(0, 300) } : {}),
@@ -209,6 +214,13 @@ exports.recordEvent = asyncHandler(async (req, res) => {
   const step = _clean(req.body?.step, 30);
   if (!EVENT_STEPS.has(step)) throw new AppError('Unknown step', 400);
   await GuestLead.updateOne({ gid: _gidOf(req) }, { $addToSet: { steps: step }, $set: { last_seen_at: new Date() } });
+  res.json({ success: true });
+});
+
+// POST /api/guest/engine-test { title, score, total } — a visitor's engine test (the phone sends only the first few)
+exports.engineTest = asyncHandler(async (req, res) => {
+  const total = Math.max(1, Math.min(400, Number(req.body?.total) || 1)), score = Math.max(0, Math.min(total, Number(req.body?.score) || 0));
+  await noteGuestAttempt('GUEST-' + _gidOf(req), _clean(req.body?.title, 120) || 'Test', (score / total) * 100, score, total);
   res.json({ success: true });
 });
 
@@ -1267,6 +1279,7 @@ exports.requireGuest = requireGuest;
 exports.normalizeMobile = normalizeMobile;
 exports.noteGuestAttempt = noteGuestAttempt;
 exports.freeTestCounts = _freeTestCounts;
+exports.resetFreeTestCounts = () => { _freeCount = null; };   // an engine course was made / cleaned
 exports.noteLead = gid => _adLead(gid).catch(err => console.warn('[ad lead] bot', err.message));
 exports.noteAdPurchase = (sub) => noteAdPurchase(sub).catch(err => console.warn('[meta capi] purchase', err.message));
 

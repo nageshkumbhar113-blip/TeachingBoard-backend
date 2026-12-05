@@ -25,6 +25,7 @@ async function syncOf(gid) {
   const g = require('./guestController');
   const lead = await GuestLead.findOne({ gid }).lean();
   if (!lead) return null;
+  if (lead.batch) lead.batch = require('../utils/engineCourses').resolveName(lead.batch);   // an old engine-course name
   const code = `GUEST-${gid}`;
   const [batch, free, first, last, batches, totalTests] = await Promise.all([
     lead.batch ? Batch.findOne({ name: lead.batch }, 'name monthly_price yearly_price subjects.name subjects.chapters.name').lean() : null,
@@ -32,7 +33,9 @@ async function syncOf(gid) {
     Attempt.findOne({ student_code: lead.converted_code ? { $in: [code, lead.converted_code] } : code }, 'submitted_at').sort({ submitted_at: 1 }).lean(),
     Attempt.findOne({ student_code: lead.converted_code ? { $in: [code, lead.converted_code] } : code }, 'marks_obtained max_marks score total_questions').sort({ submitted_at: -1 }).lean(),
     Batch.find({ is_active: { $ne: false } }, 'name').sort({ name: 1 }).lean(),
-    lead.batch ? Quiz.countDocuments({ batch: lead.batch, status: 'published' }).catch(() => 0) : 0,
+    lead.batch ? (require('../utils/engineCourses').keyOf(lead.batch)
+      ? Batch.findOne({ name: lead.batch }, 'subjects.chapters.name').lean().then(b => require('../utils/engineCourses').engineTests(b)).catch(() => 0)   // an engine course
+      : Quiz.countDocuments({ batch: lead.batch, status: 'published' }).catch(() => 0)) : 0,
   ]);
   const acc = lead.converted_code ? await User.findOne({ role: 'student', student_code: lead.converted_code }, 'role free_tier expiry_date device_id device_token last_login_at').lean() : null;
   // paid = a Razorpay payment, or an account with full access (Admin activated it: not free tier, not expired) —
@@ -176,12 +179,14 @@ const usage = asyncHandler(async (req, res) => {
     UsageDay.aggregate([{ $match: { role: 'student', code: { $in: codes } } }, { $group: { _id: '$code', last: { $max: '$date' }, min7: { $sum: { $cond: [{ $gte: ['$date', since7] }, '$minutes', 0] } } } }]),
   ]);
   const T = new Map(tests.map(t => [t._id, t])), U = new Map(users.map(u => [u.student_code, u])), D = new Map(days.map(d => [d._id, d]));
+  const M = await require('../utils/monthRecords').stats(codes).catch(() => new Map());   // a paid child's engine tests (day packets)
   const out = {};
   for (const [gid, code] of codeOf) {
     const t = T.get(code), u = U.get(code), d = D.get(code);
     const fs = u?.free_stats;   // a free child's engine tests (only counted on the phone)
     const last = Math.max(t?.last ? new Date(t.last).getTime() : 0, u?.last_login_at ? new Date(u.last_login_at).getTime() : 0, d?.last ? Date.parse(d.last + 'T12:00:00+05:30') : 0, fs?.last ? new Date(fs.last).getTime() : 0);
-    out[gid] = { last: last || null, tests: (t?.n || 0) + (fs?.n || 0), min7: d?.min7 || 0 };
+    const mt = M.get(code);
+    out[gid] = { last: Math.max(last || 0, mt?.last ? new Date(mt.last).getTime() : 0) || null, tests: (t?.n || 0) + (fs?.n || 0) + (mt?.tests || 0), min7: d?.min7 || 0 };
   }
   res.json({ success: true, data: out });
 });
@@ -330,7 +335,8 @@ const courseInfo = asyncHandler(async (_req, res) => {
   for (const r of await Quiz.aggregate([{ $match: { status: 'published' } }, { $group: { _id: '$batch', n: { $sum: 1 } } }]).catch(() => [])) counts[r._id] = r.n;
   res.json({ success: true, data: batches.map(b => ({
     name: b.name, board: b.board || '', medium: b.medium || '', standard: b.standard || '', about: String(b.description || '').slice(0, 600),
-    monthly: b.monthly_price || 0, yearly: b.yearly_price || 0, free_tests: free[b.name] || 0, tests: counts[b.name] || 0,
+    monthly: b.monthly_price || 0, yearly: b.yearly_price || 0, free_tests: free[b.name] || 0,
+    tests: require('../utils/engineCourses').keyOf(b.name) ? require('../utils/engineCourses').engineTests(b) : counts[b.name] || 0,   // an engine course: its lessons × 4
     subjects: (b.subjects || []).map(sb => ({ name: sb.name, chapters: (sb.chapters || []).slice().sort((x, y) => (x.order || 0) - (y.order || 0)).map(c => (c.is_free ? '🆓 ' : '') + c.name).slice(0, 40) })),
   })) });
 });

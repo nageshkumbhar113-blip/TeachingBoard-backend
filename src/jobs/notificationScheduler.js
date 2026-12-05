@@ -77,9 +77,10 @@ async function _sendInactivityReminders() {
   const students = await User.find({
     role: 'student',
     device_token: { $exists: true, $nin: [null, ''] },
-  }).select('user_id student_code device_token created_at last_inactivity_reminder_at').lean();
+  }).select('user_id student_code device_token created_at last_inactivity_reminder_at assigned_batches').lean();
 
   for (const s of students) {
+    if (require('../utils/engineCourses').isEngineStudent(s)) continue;   // the phone reminds them (cardNotify)
     const last = lastActiveMap.get(s.student_code) || s.created_at; // never opened anything → measure from signup
     if (last > cutoff) continue; // active recently — skip
 
@@ -106,7 +107,7 @@ async function _sendDailyMotivation() {
   const students = await User.find({
     role: 'student',
     device_token: { $exists: true, $nin: [null, ''] },
-  }).select('user_id device_token').lean();
+  }).select('user_id device_token assigned_batches').lean().then(r => r.filter(s => !require('../utils/engineCourses').isEngineStudent(s)));   // engine courses: the phone
   const withPlan = new Set((await StudyPlan.find({ status: 'active' }, 'studentUserId').lean()).map(p => p.studentUserId));
   const tokens = [...new Set(students.filter(s => !withPlan.has(s.user_id)).map(s => s.device_token).filter(Boolean))];
   if (!tokens.length) return;
@@ -250,6 +251,7 @@ async function _sendTeacherChatPush(now = new Date()) {
     try {
       const u = await User.findOne({ user_id: plan.studentUserId, role: 'student', status: 'active' }, 'user_id name role free_tier created_at student_code last_seen_day device_token assigned_batches').lean();
       if (!u || !u.device_token || u.last_seen_day === today || freeWindowOver(u)) continue;
+      if (require('../utils/engineCourses').isEngineStudent(u)) continue;   // engine courses: the phone's 5 pm card
       const pending = await StudyTask.countDocuments({ studyPlanId: plan._id, date: today, status: 'pending' });
       if (!pending) continue;
       const first = String(u.name || '').trim().split(/\s+/)[0];

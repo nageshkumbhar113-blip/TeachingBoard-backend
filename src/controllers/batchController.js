@@ -942,6 +942,12 @@ exports.listEngineCourses = asyncHandler(async (req, res) => {
 // POST /api/batches/engine-courses { key, link?: existing class name, name?: new class name, subjects: [{ name, chapters: [..] }] }
 // link → that class gets the key (students, payments, prices stay); else a new class is made. Subjects / lessons from the
 // engine (sent by the Admin page, which has the engine) are added — never removed or renamed (a later engine adds new ones).
+// 🌐 the engine's sample questions for the website / ads (text only, 4 options) — sent by the Admin page
+function cleanSamples(list) {
+  const s = (v, n) => String(v ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  return (Array.isArray(list) ? list : []).map(x => ({ q: s(x?.q, 160), options: (Array.isArray(x?.options) ? x.options : []).slice(0, 4).map(o => s(o, 40)), answer: Math.max(0, Math.min(3, Number(x?.answer) || 0)), why: s(x?.why, 160), subject: s(x?.subject, 40) }))
+    .filter(x => x.q && x.options.length === 4 && x.options.every(Boolean)).slice(0, 24);
+}
 exports.saveEngineCourse = asyncHandler(async (req, res) => {
   const EC = require('../utils/engineCourses'), c = EC.courseOf(String(req.body.key || ''));
   if (!c) throw new AppError('Unknown engine course', 400);
@@ -961,10 +967,13 @@ exports.saveEngineCourse = asyncHandler(async (req, res) => {
   } else {
     const name = String(req.body.name || c.name).trim();
     if (await Batch.exists({ name })) throw new AppError('A class with this name exists — link it instead', 409);
-    batch = new Batch({ name, icon: '🎓', kind: 'exam', standard: c.standard, medium: c.medium, board: 'Maharashtra', pricing_type: 'paid' });
+    batch = new Batch({ name, icon: '🎓', kind: 'exam', standard: c.standard, medium: c.medium, board: 'Maharashtra', pricing_type: 'paid', ...EC.START_PRICES });
   }
+  // a linked course with no price yet gets the starting price too (the owner changes it in Pricing)
+  if (!require('../utils/plans').PLANS.some(p => Number(batch[p.field]) > 0)) Object.assign(batch, EC.START_PRICES);
   batch.engine_key = c.key;
   if (!batch.kind) batch.kind = 'exam';
+  const samples = cleanSamples(req.body.samples); if (samples.length) batch.engine_samples = samples;
   let added = 0;
   for (const s of cleanSubs) {
     // the class may already call it by another name (English / इंग्रजी, Maths / गणित …): use that subject
@@ -973,6 +982,53 @@ exports.saveEngineCourse = asyncHandler(async (req, res) => {
     for (const ch of s.chapters) if (!sd.chapters.some(x => x.name === ch)) { sd.chapters.push({ name: ch, order: sd.chapters.length }); added++; }
   }
   await batch.save();
-  await EC.refresh();
+  await EC.refresh(); require('./guestController').resetFreeTestCounts();
   res.json({ success: true, data: { name: batch.name, key: c.key, added } });
+});
+
+// POST /api/batches/engine-courses/clean { key, subjects: [{ name, chapters }] } (owner 2026-12-06)
+// The engine course becomes engine-only: the old server tests / questions / notes of the course and of its OLD courses
+// (same key by name, not linked — e.g. "4थी … ( मराठी माध्यम )") are deleted, the course keeps only the engine's
+// subjects and lessons, and an old course with no student is deleted (its name keeps working: engineCourses.resolveName).
+// Never touched: साठा (SchStock), the महा-Test engine questions, teachers' papers, results, payments.
+exports.cleanEngineCourse = asyncHandler(async (req, res) => {
+  const EC = require('../utils/engineCourses'), c = EC.courseOf(String(req.body.key || ''));
+  if (!c) throw new AppError('Unknown engine course', 400);
+  await EC.refresh();
+  const linked = await Batch.findOne({ engine_key: c.key });
+  if (!linked) throw new AppError('Make or link the course first', 409);
+  const subs = (Array.isArray(req.body.subjects) ? req.body.subjects : []).map(s => ({ name: String(s?.name || '').trim(), chapters: (Array.isArray(s?.chapters) ? s.chapters : []).map(x => String(x || '').trim()).filter(Boolean) })).filter(s => s.name && s.chapters.length);
+  if (!subs.length) throw new AppError('Engine subjects missing', 400);
+  const all = await Batch.find({}, 'name engine_key').lean();
+  const old = all.filter(b => b.name !== linked.name && !b.engine_key && EC.keyOf(b.name) === c.key).map(b => b.name);
+  const names = [linked.name, ...old];
+  const User = require('../models/User');
+  const M = n => require('../models/' + n);
+  const chapterIds = (await Batch.find({ name: { $in: names } }, 'subjects.chapters._id').lean()).flatMap(b => (b.subjects || []).flatMap(s => (s.chapters || []).map(x => String(x._id))));
+  const del = {};
+  for (const [model, field] of [['Question', 'batch'], ['Quiz', 'batch'], ['Note', 'batch'], ['Lesson', 'batch'], ['SLSQuestion', 'batchId'], ['PassageBlock', 'batchId']]) {
+    del[model] = (await M(model).deleteMany({ [field]: { $in: names } })).deletedCount || 0;
+  }
+  del.Concept = chapterIds.length ? ((await M('Concept').deleteMany({ chapterId: { $in: chapterIds } })).deletedCount || 0) : 0;
+  // the course keeps only the engine's subjects and lessons, in the engine's order
+  linked.subjects = subs.map(s => {
+    const had = linked.subjects.find(x => x.name === s.name);
+    return { ...(had ? { _id: had._id } : {}), name: s.name, chapters: s.chapters.map((ch, i) => { const h = had?.chapters?.find(x => x.name === ch); return { ...(h ? { _id: h._id } : {}), name: ch, order: i }; }) };
+  });
+  const samples = cleanSamples(req.body.samples); if (samples.length) linked.engine_samples = samples;
+  await linked.save();
+  // what still points at an old name moves to the engine course: leads, exam dates, महा-Test schedules, the महा-Test
+  // engine questions, teachers' videos, the exam page, demo / shop links that keep the class name
+  const moved = {};
+  if (old.length) for (const [model, field] of [['GuestLead', 'batch'], ['GuestLead', 'link_batch'], ['ExamDate', 'batch'], ['WeeklySchedule', 'batch'], ['WeeklyEvent', 'batch'], ['EngineQuestion', 'batch'], ['TeacherVideo', 'batch'], ['SiteExam', 'batch']]) {
+    try { const r = await M(model).updateMany({ [field]: { $in: old } }, { $set: { [field]: linked.name } }); if (r.modifiedCount) moved[`${model}.${field}`] = r.modifiedCount; } catch (e) { /* model without that field */ }
+  }
+  // old courses: deleted when no student has them (else kept, reported)
+  const kept = [], removed = [];
+  for (const n of old) {
+    const st = await User.countDocuments({ role: 'student', assigned_batches: n });
+    if (st) kept.push(`${n} (${st} students)`); else { await Batch.deleteOne({ name: n }); removed.push(n); }
+  }
+  await EC.refresh(); require('./guestController').resetFreeTestCounts();
+  res.json({ success: true, data: { name: linked.name, key: c.key, deleted: del, moved, old_removed: removed, old_kept: kept } });
 });

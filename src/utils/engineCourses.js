@@ -10,6 +10,8 @@ const COURSES = [
   { key: 'sch7-en', exam: '7', lang: 'en', name: '7th Scholarship Exam (English Medium)', standard: '7th', medium: 'English' },
 ];
 const KEYS = COURSES.map(c => c.key);
+// the price a new engine course starts with (owner 2026-12-06: the owner sets the real price later in Pricing)
+const START_PRICES = { monthly_price: 199, quarterly_price: 399, halfyearly_price: 699, yearly_price: 499 };
 let _map = new Map();   // course name → key (from the database)
 async function refresh() {
   try {
@@ -30,6 +32,20 @@ function keyOf(name) {
   return `sch${ex}-${/semi|सेमी/i.test(n) ? 'semi' : /english/i.test(n) ? 'en' : 'mr'}`;
 }
 const courseOf = key => COURSES.find(c => c.key === key) || null;
+// an engine course's tests: every lesson has Test 1–4 (made on the phone) — counted from its lessons
+const LESSON_TESTS = 4;
+const engineTests = batch => (batch?.subjects || []).reduce((n, s) => n + (s.chapters || []).length, 0) * LESSON_TESTS;
+// a student of an engine course: the phone makes its own reminders (cardNotify) — the server's daily pushes skip them
+const isEngineStudent = u => !!keyOf((u?.assigned_batches || [])[0] || '');
+// the engine course that a name means: an old name (an old link, an old lead, "( मराठी माध्यम )") → the linked
+// course's name; any other name is returned as it is. Sync — reads the cached map.
+function linkedName(key) { for (const [n, k] of _map) if (k === key) return n; return ''; }
+function resolveName(name) {
+  const n = String(name || '').trim();
+  if (!n || _map.has(n)) return n;
+  const k = keyOf(n);
+  return (k && linkedName(k)) || n;
+}
 // { course name: key } for the app (only the courses that really carry a key)
 const mapObject = () => Object.fromEntries(_map);
-module.exports = { COURSES, KEYS, refresh, start, keyOf, courseOf, mapObject };
+module.exports = { COURSES, KEYS, START_PRICES, refresh, start, keyOf, courseOf, mapObject, linkedName, resolveName, isEngineStudent, engineTests, LESSON_TESTS };
