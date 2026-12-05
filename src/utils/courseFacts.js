@@ -14,7 +14,7 @@ const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, '-');
 async function courseFacts() {
   if (_cache && Date.now() - _at < HOUR) return _cache;
   const [batches, notes, answers, free, concepts] = await Promise.all([
-    Batch.find({ is_active: { $ne: false } }, 'name subjects.name subjects.chapters.name').lean(),
+    Batch.find({ is_active: { $ne: false } }, 'name subjects.name subjects.chapters.name engine_kinds').lean(),
     // one row per chapter that has Notes
     Note.aggregate([{ $match: { status: { $ne: 'archived' } } }, { $group: { _id: { b: '$batch', s: '$subject', c: '$chapter' } } }]),
     SLSQuestion.aggregate([{ $match: { status: 'published' } }, { $group: { _id: { b: '$batchId', s: '$subjectId' }, n: { $sum: 1 } } }]),
@@ -41,6 +41,7 @@ async function courseFacts() {
       answers: subs.reduce((t, s) => t + s.answers, 0),
       free_chapters: free.filter(f => f.batch === b.name).length,
       free_tests: freeTests[b.name] || 0,
+      kinds: b.engine_kinds || 0,   // an engine course: kinds of question
       // the two subjects with the most Notes, and the two with the most answers (for "विज्ञान 1: 12 धड्यांच्या Notes")
       top_notes: subs.filter(s => s.notes).sort((x, y) => y.notes - x.notes).slice(0, 2).map(s => ({ subject: s.subject, n: s.notes })),
       top_answers: subs.filter(s => s.answers).sort((x, y) => y.answers - x.answers).slice(0, 2).map(s => ({ subject: s.subject, n: s.answers })),

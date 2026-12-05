@@ -981,6 +981,7 @@ exports.saveEngineCourse = asyncHandler(async (req, res) => {
   batch.engine_key = c.key;
   if (!batch.kind) batch.kind = 'exam';
   const samples = cleanSamples(req.body.samples); if (samples.length) batch.engine_samples = samples;
+  if (Number(req.body.kinds) > 0) batch.engine_kinds = Math.min(5000, Math.round(Number(req.body.kinds)));
   let added = 0;
   for (const s of cleanSubs) {
     // the class may already call it by another name (English / इंग्रजी, Maths / गणित …): use that subject
@@ -1023,6 +1024,7 @@ exports.cleanEngineCourse = asyncHandler(async (req, res) => {
     return { ...(had ? { _id: had._id } : {}), name: s.name, chapters: s.chapters.map((ch, i) => { const h = had?.chapters?.find(x => x.name === ch); return { ...(h ? { _id: h._id } : {}), name: ch, order: i }; }) };
   });
   const samples = cleanSamples(req.body.samples); if (samples.length) linked.engine_samples = samples;
+  if (Number(req.body.kinds) > 0) linked.engine_kinds = Math.min(5000, Math.round(Number(req.body.kinds)));
   await linked.save();
   // what still points at an old name moves to the engine course: leads, exam dates, महा-Test schedules, the महा-Test
   // engine questions, teachers' videos, the exam page, demo / shop links that keep the class name

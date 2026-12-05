@@ -39,7 +39,7 @@ async function seriesInfo(batchName) {
   if (!key) return null;
   const hit = _cache.get(key);
   if (hit && Date.now() - hit.at < 10 * 60e3) return hit.v;
-  const b = await Batch.findOne({ name: key }, 'name public_name kind standard medium description monthly_price quarterly_price halfyearly_price yearly_price subjects.name subjects.chapters.name').lean();
+  const b = await Batch.findOne({ name: key }, 'name public_name kind standard medium description monthly_price quarterly_price halfyearly_price yearly_price subjects.name subjects.chapters.name engine_kinds').lean();
   if (!b) return null;
   const kind = kindOf(b);
   const [titles, scheds] = await Promise.all([
@@ -86,8 +86,8 @@ async function seriesInfo(batchName) {
   if (eng) {   // an engine course: the facts of the engine (owner 2026-12-06)
     const les = (b.subjects || []).reduce((n, s) => n + (s.chapters || []).length, 0);
     const py = lines.findIndex(l => /पासूनचे मागचे पेपर/.test(l)); if (py >= 0) lines.splice(py, 1);   // engine lessons named "(2026 पेपर)" are not old papers
-    const at = lines.findIndex(l => l.startsWith('🧠')); lines.splice(at < 0 ? 0 : at, at < 0 ? 0 : 1, `🧠 ${les} धडे · प्रत्येक धड्याच्या 4 tests (सोपी, मध्यम, कठीण, मिक्स) · प्रत्येक प्रश्नाचं स्पष्टीकरण व युक्ती`,
-      '📄 रोज 2 सराव पेपर, अगदी परीक्षेसारखे (75 प्रश्न) · 🗓️ साप्ताहिक test', '🎯 प्रत्येक प्रकाराचा वेगळा सराव — दरवेळी नवे प्रश्न');
+    const at = lines.findIndex(l => l.startsWith('🧠')); lines.splice(at < 0 ? 0 : at, at < 0 ? 0 : 1, `🧠 ${les} धडे${b.engine_kinds ? ` · ${b.engine_kinds} प्रकारचे प्रश्न` : ''} · प्रत्येक धड्याच्या 4 tests (सोपी, मध्यम, कठीण, मिक्स) · प्रत्येक प्रश्नाचं स्पष्टीकरण व युक्ती`,
+      '📄 Unlimited सराव पेपर — रोज नवे, अगदी परीक्षेसारखे (75 प्रश्न) · 🗓️ साप्ताहिक test', '🎯 प्रत्येक प्रकाराचा वेगळा सराव — दरवेळी नवे प्रश्न');
   }
   if (eng) lines.push(`♾️ Unlimited tests — दरवेळी नवे प्रश्न${subjects.length ? ' · विषय: ' + subjects.join(', ') : ''}`);
   else if (tests || subjects.length) lines.push(`📚 ${tests ? tests + ' tests' : ''}${tests && subjects.length ? ' · ' : ''}${subjects.length ? 'विषय: ' + subjects.join(', ') : ''}`);

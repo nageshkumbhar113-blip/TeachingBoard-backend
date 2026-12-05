@@ -51,6 +51,8 @@ const batchSchema = new mongoose.Schema(
     engine_key: { type: String, enum: ['', ...require('../utils/engineCourses').KEYS], default: '' },   // the course list: utils/engineCourses.js
     // 🌐 a few engine questions (text only) for the website / ads — sent by the Admin page, which has the engine
     engine_samples: { type: mongoose.Schema.Types.Mixed, default: undefined },
+    // how many kinds of question the engine has for this course (the course card: "N प्रकार")
+    engine_kinds: { type: Number, default: 0 },
     // the course card's colours: 0-7 = one of core/courseCard.js's 8 gradients; -1 = picked from the name
     card_color: { type: Number, default: -1, min: -1, max: 7 },
     // what the course card shows: 'card' = the card drawn by the app (default), 'image' = the uploaded cover picture
