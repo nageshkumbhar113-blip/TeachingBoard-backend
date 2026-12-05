@@ -89,7 +89,8 @@ async function seriesInfo(batchName) {
     const at = lines.findIndex(l => l.startsWith('🧠')); lines.splice(at < 0 ? 0 : at, at < 0 ? 0 : 1, `🧠 ${les} धडे · प्रत्येक धड्याच्या 4 tests (सोपी, मध्यम, कठीण, मिक्स) · प्रत्येक प्रश्नाचं स्पष्टीकरण व युक्ती`,
       '📄 रोज 2 सराव पेपर, अगदी परीक्षेसारखे (75 प्रश्न) · 🗓️ साप्ताहिक test', '🎯 प्रत्येक प्रकाराचा वेगळा सराव — दरवेळी नवे प्रश्न');
   }
-  if (tests || subjects.length) lines.push(`📚 ${tests ? tests + ' tests' : ''}${tests && subjects.length ? ' · ' : ''}${subjects.length ? 'विषय: ' + subjects.join(', ') : ''}`);
+  if (eng) lines.push(`♾️ Unlimited tests — दरवेळी नवे प्रश्न${subjects.length ? ' · विषय: ' + subjects.join(', ') : ''}`);
+  else if (tests || subjects.length) lines.push(`📚 ${tests ? tests + ' tests' : ''}${tests && subjects.length ? ' · ' : ''}${subjects.length ? 'विषय: ' + subjects.join(', ') : ''}`);
   lines.push('🧑‍🏫 Digital Teacher — रोज काय अभ्यास करायचा ते सांगतो');
   lines.push('📊 Me → Analytics — कमकुवत chapters आणि progress');
   lines.push('🔔 Notifications — test, महा-Test आणि result ची आठवण');

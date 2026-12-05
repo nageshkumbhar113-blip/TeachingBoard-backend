@@ -33,9 +33,8 @@ async function syncOf(gid) {
     Attempt.findOne({ student_code: lead.converted_code ? { $in: [code, lead.converted_code] } : code }, 'submitted_at').sort({ submitted_at: 1 }).lean(),
     Attempt.findOne({ student_code: lead.converted_code ? { $in: [code, lead.converted_code] } : code }, 'marks_obtained max_marks score total_questions').sort({ submitted_at: -1 }).lean(),
     Batch.find({ is_active: { $ne: false } }, 'name').sort({ name: 1 }).lean(),
-    lead.batch ? (require('../utils/engineCourses').keyOf(lead.batch)
-      ? Batch.findOne({ name: lead.batch }, 'subjects.chapters.name').lean().then(b => require('../utils/engineCourses').engineTests(b)).catch(() => 0)   // an engine course
-      : Quiz.countDocuments({ batch: lead.batch, status: 'published' }).catch(() => 0)) : 0,
+    // an engine course: unlimited tests (no count — the series lines say "♾️ Unlimited tests")
+    lead.batch && !require('../utils/engineCourses').keyOf(lead.batch) ? Quiz.countDocuments({ batch: lead.batch, status: 'published' }).catch(() => 0) : 0,
   ]);
   const acc = lead.converted_code ? await User.findOne({ role: 'student', student_code: lead.converted_code }, 'role free_tier expiry_date device_id device_token last_login_at').lean() : null;
   // paid = a Razorpay payment, or an account with full access (Admin activated it: not free tier, not expired) —
@@ -336,7 +335,7 @@ const courseInfo = asyncHandler(async (_req, res) => {
   res.json({ success: true, data: batches.map(b => ({
     name: b.name, board: b.board || '', medium: b.medium || '', standard: b.standard || '', about: String(b.description || '').slice(0, 600),
     monthly: b.monthly_price || 0, yearly: b.yearly_price || 0, free_tests: free[b.name] || 0,
-    tests: require('../utils/engineCourses').keyOf(b.name) ? require('../utils/engineCourses').engineTests(b) : counts[b.name] || 0,   // an engine course: its lessons × 4
+    tests: require('../utils/engineCourses').keyOf(b.name) ? 0 : counts[b.name] || 0, unlimited: !!require('../utils/engineCourses').keyOf(b.name),   // an engine course: unlimited
     subjects: (b.subjects || []).map(sb => ({ name: sb.name, chapters: (sb.chapters || []).slice().sort((x, y) => (x.order || 0) - (y.order || 0)).map(c => (c.is_free ? '🆓 ' : '') + c.name).slice(0, 40) })),
   })) });
 });
