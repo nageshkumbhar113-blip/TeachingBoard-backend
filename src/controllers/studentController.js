@@ -474,12 +474,12 @@ exports.freeEndOffer = asyncHandler(async (req, res) => {
   const StudentSubscription = require('../models/StudentSubscription');
   const paidBefore = !!(await StudentSubscription.exists({ student_code: student.student_code, payment_verified: true, is_trial: false }));
   const now = paidBefore ? null : FE.freeEndNow(student);
-  const b = await Batch.findOne({ name: (student.assigned_batches || [])[0] }).select('name monthly_price yearly_price').lean();
+  const b = await Batch.findOne({ name: (student.assigned_batches || [])[0] }).select('name ' + require('../utils/plans').PRICE_FIELDS).lean();
   const price = p => (p > 0 ? { price: p, offer_price: now ? Math.round(p * (100 - now.percent) / 100) : p } : null);
   res.json({ success: true, data: {
     offer: now ? { percent: now.percent, ends: now.ends } : null,
     given: !!student.free_end_offer?.at, paid_before: paidBefore,
-    batch: b?.name || '', monthly: price(b?.monthly_price), yearly: price(b?.yearly_price),
+    batch: b?.name || '', ...Object.fromEntries(require('../utils/plans').PLANS.map(p => [p.key, price(b?.[p.field])])),
     help: ['8390484545', '9226719313'],
   } });
 });

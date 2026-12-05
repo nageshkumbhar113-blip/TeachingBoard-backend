@@ -157,6 +157,9 @@ const practicePaperSchema = new mongoose.Schema(
 
     // Questions in Paper
     questions: [questionInPaperSchema],
+    // 🤖 a 4थी / 7वी engine paper (owner 2026-12-05): only the recipe is kept — { key, parts, seed, level, v, n }; the
+    // phone makes the same questions again from it (no question text on the server)
+    engine: { type: mongoose.Schema.Types.Mixed, default: undefined },
 
     layout: {
       type: String,

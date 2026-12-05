@@ -39,7 +39,7 @@ async function seriesInfo(batchName) {
   if (!key) return null;
   const hit = _cache.get(key);
   if (hit && Date.now() - hit.at < 10 * 60e3) return hit.v;
-  const b = await Batch.findOne({ name: key }, 'name public_name kind standard medium description monthly_price yearly_price subjects.name subjects.chapters.name').lean();
+  const b = await Batch.findOne({ name: key }, 'name public_name kind standard medium description monthly_price quarterly_price halfyearly_price yearly_price subjects.name subjects.chapters.name').lean();
   if (!b) return null;
   const kind = kindOf(b);
   const [titles, scheds] = await Promise.all([
@@ -70,7 +70,7 @@ async function seriesInfo(batchName) {
   const subjects = (b.subjects || []).map(s => s.name).filter(n => !PAPER_RX.test(n) && !/practice|सराव|आकृती/i.test(n)).slice(0, 8);
   const name = String(b.public_name || '').trim() || cleanName(b.name);
   const rs = n => '₹' + Number(n).toLocaleString('en-IN');
-  const price = [b.monthly_price ? `${rs(b.monthly_price)}/महिना` : '', b.yearly_price ? `${rs(b.yearly_price)} वर्षभर (30 एप्रिलपर्यंत)` : ''].filter(Boolean).join(' · ');
+  const price = [b.monthly_price ? `${rs(b.monthly_price)}/महिना` : '', b.quarterly_price ? `${rs(b.quarterly_price)} 3 महिने` : '', b.halfyearly_price ? `${rs(b.halfyearly_price)} 6 महिने` : '', b.yearly_price ? `${rs(b.yearly_price)} वर्षभर (30 एप्रिलपर्यंत)` : ''].filter(Boolean).join(' · ');
   const lines = [];
   if (kind === 'exam') {
     if (yrs.length) lines.push(`📄 ${yrs[0]} पासूनचे मागचे पेपर (${yrs.join(', ')}) — test म्हणून सोडवता येतात`);

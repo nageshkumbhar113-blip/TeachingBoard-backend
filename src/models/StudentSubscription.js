@@ -13,7 +13,7 @@ const studentSubscriptionSchema = new mongoose.Schema(
 
     // What
     batch:  { type: String, required: true, trim: true }, // batch name
-    period: { type: String, enum: ['trial', 'monthly', 'yearly'], required: true },
+    period: { type: String, enum: ['trial', 'monthly', 'quarterly', 'halfyearly', 'yearly'], required: true },
 
     // Money (stored in rupees; Razorpay order uses paise)
     amount:   { type: Number, default: 0, min: 0 },
@@ -97,10 +97,10 @@ function _nextAprilThirty(from) {
 studentSubscriptionSchema.statics.computeExpiry = function (period, from = new Date(), trialDays = 1) {
   const d = new Date(from);
   if (period === 'trial')   d.setDate(d.getDate() + (Number(trialDays) || 1));
-  if (period === 'monthly') d.setDate(d.getDate() + 30);
-  if (period === 'yearly')  d.setDate(d.getDate() + 365);
+  const plan = require('../utils/plans').planOf(period);
+  if (plan) d.setDate(d.getDate() + plan.days);
 
-  if (period === 'monthly' || period === 'yearly') {
+  if (plan) {
     const cap = _nextAprilThirty(from);
     if (d > cap) return cap;
   }

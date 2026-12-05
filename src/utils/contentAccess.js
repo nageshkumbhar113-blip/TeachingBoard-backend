@@ -140,9 +140,7 @@ const DAY = 864e5;
 // 4थी / 7वी शिष्यवृत्ती (every medium: मराठी, English, सेमी) — the classes the question engine serves — get 2 free
 // days (owner 2026-12-03); every other class (8th NMMS …) keeps FREE_DAYS (5). Env FREE_DAYS_ENGINE changes the 2.
 function isEngineClass(batch) {
-  const b = String(batch || '');
-  if (!/शिष्यवृत्ती|scholarship/i.test(b)) return false;
-  return /(^|[^0-9])(4|7)\s*(थी|वी|th)|चौथी|सातवी/i.test(b);
+  return !!require('./engineCourses').keyOf(batch);   // the course's engine key (older courses: by their name)
 }
 function freeUntil(userDoc) {
   if (!userDoc || userDoc.role !== 'student' || userDoc.free_tier !== true) return null;

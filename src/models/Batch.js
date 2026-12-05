@@ -47,6 +47,8 @@ const batchSchema = new mongoose.Schema(
     // the course type: 'exam' = Competitive Exam (free tests), 'regular' = a school class (free chapter: notes,
     // exercise answers, practice); '' = guessed from the name (core/courseCard.js kindOf, utils/courseKind.js)
     kind:     { type: String, enum: ['', 'exam', 'regular'], default: '' },
+    // 🎓 an engine course (utils/engineCourses.js): fixed key, its subjects / lessons come from the engine — '' = a normal course
+    engine_key: { type: String, enum: ['', 'sch4-mr', 'sch4-semi', 'sch4-en', 'sch7-mr', 'sch7-semi', 'sch7-en'], default: '' },
     // the course card's colours: 0-7 = one of core/courseCard.js's 8 gradients; -1 = picked from the name
     card_color: { type: Number, default: -1, min: -1, max: 7 },
     // what the course card shows: 'card' = the card drawn by the app (default), 'image' = the uploaded cover picture
@@ -61,6 +63,9 @@ const batchSchema = new mongoose.Schema(
     // Subscription pricing (Jio/Hotstar style — student picks monthly or yearly)
     monthly_price: { type: Number, default: 0, min: 0 },
     yearly_price:  { type: Number, default: 0, min: 0 },
+    // 3 and 6 months (owner 2026-12-05) — 0 = not offered (utils/plans.js)
+    quarterly_price:  { type: Number, default: 0, min: 0 },
+    halfyearly_price: { type: Number, default: 0, min: 0 },
     // Free trial granted on first subscribe (days). 0 = no trial.
     trial_days:    { type: Number, default: 1, min: 0 },
 

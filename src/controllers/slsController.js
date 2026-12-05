@@ -638,7 +638,15 @@ exports.createPaperManual = async (req, res) => {
     // A board paper made entirely of Passage sections has no individual questions at all —
     // sanitizeStructure already refused it above if any section actually needed some (an
     // "attempt N but 0 added" error), so an empty questions[] is only ever valid there.
-    const questionsCanBeEmpty = structure.layout === 'board';
+    // 🤖 engine paper: the recipe only (the phone makes the questions); key / parts / seed checked here
+    const eng = (() => { const e = req.body.engine; if (!e || typeof e !== 'object') return null;
+      if (!require('../utils/engineCourses').KEYS.includes(String(e.key || ''))) return null;
+      const parts = (Array.isArray(e.parts) ? e.parts : []).slice(0, 6).map(p => ({ subject: String(p?.subject || '').slice(0, 40), lessons: (Array.isArray(p?.lessons) ? p.lessons : []).slice(0, 80).map(x => String(x || '').slice(0, 160)), count: Math.max(1, Math.min(200, Math.round(Number(p?.count) || 0))) })).filter(p => p.subject);
+      const n = parts.reduce((t, p) => t + p.count, 0);
+      if (!parts.length || n > 200) return null;
+      return { key: String(e.key), parts, seed: String(e.seed || '').slice(0, 60), level: Math.max(0, Math.min(3, Math.round(Number(e.level) || 0))), v: String(e.v || '').slice(0, 30), n };
+    })();
+    const questionsCanBeEmpty = structure.layout === 'board' || !!eng;
     if (!batchId || !effectiveChapterIds.length || !effectiveSubjectIds.length || !Array.isArray(questions) || (!questionsCanBeEmpty && questions.length === 0)) {
       return res.status(400).json({
         success: false,
@@ -749,9 +757,10 @@ exports.createPaperManual = async (req, res) => {
       paperNumber,
       paperTitle: paperTitle || `Practice Paper ${paperNumber}`,
       // Board-style: the total counts only what a student must attempt.
-      totalMarks: structure.layout === 'board' ? boardTotalMarks(structure.sections) : totalMarks,
-      totalQuestions: selectedQuestions.length,
+      totalMarks: structure.layout === 'board' ? boardTotalMarks(structure.sections) : eng ? eng.n : totalMarks,
+      totalQuestions: eng ? eng.n : selectedQuestions.length,
       questions: selectedQuestions,
+      ...(eng ? { engine: eng } : {}),
       ...(structure.layout === 'board'
         ? {
             layout: 'board',

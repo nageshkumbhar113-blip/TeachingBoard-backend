@@ -33,6 +33,8 @@ router.get('/student/hierarchy',                                       requireSt
 router.get('/student/free-chapters',                                    requireStudent, getStudentFreeChapters);
 router.get('/orphaned-chapter-ids',                                    requireAdmin, listOrphanedChapterIds);
 router.get('/pricing/all',                                             getAllBatchesPricing);
+router.get('/engine-courses',                                          requireAdmin, require('../controllers/batchController').listEngineCourses);
+router.post('/engine-courses',                                         requireAdmin, require('../controllers/batchController').saveEngineCourse);
 router.post('/',                                                       requireAdmin, createBatch);
 router.put('/:name',                                                   requireAdmin, renameBatch);
 router.delete('/:name',                                                requireAdmin, deleteBatch);

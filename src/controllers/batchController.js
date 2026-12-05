@@ -87,6 +87,8 @@ async function _buildMergedBatches() {
       // with no pricing configured yet just reports 0/0 (shown as "Unpriced").
       monthly_price: doc.monthly_price || 0,
       yearly_price: doc.yearly_price || 0,
+      quarterly_price: doc.quarterly_price || 0,
+      halfyearly_price: doc.halfyearly_price || 0,
       trial_days: doc.trial_days != null ? doc.trial_days : 1,
       // Descriptive-only (see Batch.js) — a batch that predates this or was
       // never backfilled just reports empty strings, same as "Unpriced" above.
@@ -134,6 +136,8 @@ async function _buildMergedBatches() {
     chapters: b.subjects.flatMap(s => s.chapters.map(ch => ({ subject: s.name, name: ch }))),
     monthly_price: b.monthly_price || 0,
     yearly_price: b.yearly_price || 0,
+    quarterly_price: b.quarterly_price || 0,
+    halfyearly_price: b.halfyearly_price || 0,
     trial_days: b.trial_days != null ? b.trial_days : 1,
     board: b.board || '',
     medium: b.medium || '',
@@ -191,30 +195,19 @@ exports.getStudentBatchHierarchy = asyncHandler(async (req, res) => {
 // Shared: validate subscription pricing input (monthly/yearly + trial).
 // All batches are paid (Jio/Hotstar style); the only free access is the trial.
 // Returns { pricing_type, monthly_price, yearly_price, trial_days }.
-function buildPricingFields({ monthly_price, yearly_price, trial_days }) {
-  const monthly = monthly_price === undefined ? 0 : Number(monthly_price);
-  const yearly  = yearly_price  === undefined ? 0 : Number(yearly_price);
-  const trial   = trial_days    === undefined ? 1 : Number(trial_days);
-
-  if (!Number.isFinite(monthly) || monthly < 0) {
-    throw new AppError('monthly_price must be a number >= 0', 400);
+function buildPricingFields(body) {
+  const { PLANS } = require('../utils/plans');
+  const out = { pricing_type: 'paid' };
+  for (const p of PLANS) {
+    const v = body[p.field] === undefined ? 0 : Number(body[p.field]);
+    if (!Number.isFinite(v) || v < 0) throw new AppError(`${p.field} must be a number >= 0`, 400);
+    out[p.field] = Math.round(v * 100) / 100;
   }
-  if (!Number.isFinite(yearly) || yearly < 0) {
-    throw new AppError('yearly_price must be a number >= 0', 400);
-  }
-  if (monthly <= 0 && yearly <= 0) {
-    throw new AppError('Set at least one of monthly_price or yearly_price', 400);
-  }
-  if (!Number.isFinite(trial) || trial < 0) {
-    throw new AppError('trial_days must be a number >= 0', 400);
-  }
-
-  return {
-    pricing_type: 'paid',
-    monthly_price: Math.round(monthly * 100) / 100,
-    yearly_price: Math.round(yearly * 100) / 100,
-    trial_days: Math.floor(trial),
-  };
+  if (!PLANS.some(p => out[p.field] > 0)) throw new AppError('Set at least one price (1, 3, 6 months or a year)', 400);
+  const trial = body.trial_days === undefined ? 1 : Number(body.trial_days);
+  if (!Number.isFinite(trial) || trial < 0) throw new AppError('trial_days must be a number >= 0', 400);
+  out.trial_days = Math.floor(trial);
+  return out;
 }
 
 exports.createBatch = asyncHandler(async (req, res) => {
@@ -223,7 +216,7 @@ exports.createBatch = asyncHandler(async (req, res) => {
   if (!name) throw new AppError('name is required', 400);
 
   // Pricing is optional at creation; when monthly/yearly is provided, persist it.
-  const hasPricing = req.body.monthly_price !== undefined || req.body.yearly_price !== undefined;
+  const hasPricing = ['monthly_price', 'quarterly_price', 'halfyearly_price', 'yearly_price'].some(k => req.body[k] !== undefined);
   const pricingFields = hasPricing ? buildPricingFields(req.body) : {};
   const description = req.body.description !== undefined ? String(req.body.description).trim() : undefined;
   // Board/Medium/Class — see Batch.js's own comment. Optional, descriptive
@@ -261,6 +254,8 @@ exports.createBatch = asyncHandler(async (req, res) => {
       pricing_type: batch.pricing_type,
       monthly_price: batch.monthly_price,
       yearly_price: batch.yearly_price,
+      quarterly_price: batch.quarterly_price || 0,
+      halfyearly_price: batch.halfyearly_price || 0,
       trial_days: batch.trial_days,
       description: batch.description,
       board: batch.board || '',
@@ -400,6 +395,7 @@ exports.renameBatch = asyncHandler(async (req, res) => {
   ]);
 
   const updated = await Batch.findOne({ name: newName }).lean();
+  await require('../utils/engineCourses').refresh();   // 🎓 a renamed engine course keeps its key
   res.json({
     success: true,
     data: {
@@ -828,6 +824,8 @@ exports.updateBatchPricing = asyncHandler(async (req, res) => {
       pricing_type: batch.pricing_type,
       monthly_price: batch.monthly_price,
       yearly_price: batch.yearly_price,
+      quarterly_price: batch.quarterly_price || 0,
+      halfyearly_price: batch.halfyearly_price || 0,
       trial_days: batch.trial_days,
       description: batch.description,
     },
@@ -873,6 +871,8 @@ exports.getBatchPricing = asyncHandler(async (req, res) => {
       pricing_type: batch.pricing_type || 'paid',
       monthly_price: batch.monthly_price || 0,
       yearly_price: batch.yearly_price || 0,
+      quarterly_price: batch.quarterly_price || 0,
+      halfyearly_price: batch.halfyearly_price || 0,
       trial_days: batch.trial_days != null ? batch.trial_days : 1,
       description: batch.description || '',
       is_active: batch.is_active,
@@ -886,7 +886,7 @@ exports.getBatchPricing = asyncHandler(async (req, res) => {
  */
 exports.getAllBatchesPricing = asyncHandler(async (req, res) => {
   const batches = await Batch.find({ is_active: true })
-    .select('name icon cover_image pricing_type monthly_price yearly_price trial_days description board medium standard kind card_color card_mode public_name subjects.name')
+    .select('name icon cover_image pricing_type monthly_price quarterly_price halfyearly_price yearly_price trial_days description board medium standard kind card_color card_mode public_name engine_key subjects.name')
     .lean();
   const { kindOf } = require('../utils/courseKind');
   const facts = await require('../utils/courseFacts').courseFacts().catch(() => ({}));
@@ -901,6 +901,8 @@ exports.getAllBatchesPricing = asyncHandler(async (req, res) => {
     pricing_type: b.pricing_type || 'paid',
     monthly_price: b.monthly_price || 0,
     yearly_price: b.yearly_price || 0,
+    quarterly_price: b.quarterly_price || 0,
+    halfyearly_price: b.halfyearly_price || 0,
     trial_days: b.trial_days != null ? b.trial_days : 1,
     description: b.description || '',
     // Descriptive only (see Batch.js) — powers the Board/Medium search
@@ -911,6 +913,7 @@ exports.getAllBatchesPricing = asyncHandler(async (req, res) => {
     standard: b.standard || '',
     // the course card (core/courseCard.js) is drawn from these: the type and the subjects there are now
     kind: kindOf(b),
+    engine_key: b.engine_key || require('../utils/engineCourses').keyOf(b.name) || '',
     subjects: (b.subjects || []).map(s => s.name).filter(Boolean),
     // what the course holds (subjects, chapters, Notes, answers, free part) for the card's moving line
     facts: facts[b.name] || null,
@@ -923,4 +926,53 @@ exports.getAllBatchesPricing = asyncHandler(async (req, res) => {
   }));
 
   res.json({ success: true, data });
+});
+
+
+// ── 🎓 Engine courses (owner 2026-12-05) ──
+// GET /api/batches/engine-courses → the 6 fixed courses and the class each is linked to
+exports.listEngineCourses = asyncHandler(async (req, res) => {
+  const EC = require('../utils/engineCourses');
+  const rows = await Batch.find({ engine_key: { $in: EC.KEYS } }, 'name engine_key is_active monthly_price quarterly_price halfyearly_price yearly_price subjects.name subjects.chapters.name').lean();
+  const all = await Batch.find({}, 'name engine_key').lean();
+  res.json({ success: true, data: EC.COURSES.map(c => { const b = rows.find(r => r.engine_key === c.key);
+    return { ...c, linked: b ? { name: b.name, active: b.is_active !== false, prices: require('../utils/plans').pricesOf(b), subjects: (b.subjects || []).map(s => ({ name: s.name, chapters: (s.chapters || []).length })) } : null,
+      guess: b ? '' : (all.find(x => !x.engine_key && EC.keyOf(x.name) === c.key)?.name || '') }; }), batches: all.map(b => b.name) });
+});
+// POST /api/batches/engine-courses { key, link?: existing class name, name?: new class name, subjects: [{ name, chapters: [..] }] }
+// link → that class gets the key (students, payments, prices stay); else a new class is made. Subjects / lessons from the
+// engine (sent by the Admin page, which has the engine) are added — never removed or renamed (a later engine adds new ones).
+exports.saveEngineCourse = asyncHandler(async (req, res) => {
+  const EC = require('../utils/engineCourses'), c = EC.courseOf(String(req.body.key || ''));
+  if (!c) throw new AppError('Unknown engine course', 400);
+  const subs = Array.isArray(req.body.subjects) ? req.body.subjects : [];
+  const cleanSubs = subs.map(s => ({ name: String(s?.name || '').trim().slice(0, 80), aliases: (Array.isArray(s?.aliases) ? s.aliases : []).map(x => String(x || '').trim().toLowerCase()).filter(Boolean).slice(0, 8), chapters: (Array.isArray(s?.chapters) ? s.chapters : []).map(x => String(x || '').trim().slice(0, 160)).filter(Boolean).slice(0, 80) })).filter(s => s.name).slice(0, 8);
+  if (!cleanSubs.length) throw new AppError('Engine subjects missing', 400);
+  const other = await Batch.findOne({ engine_key: c.key }, 'name').lean();
+  let batch;
+  const link = String(req.body.link || '').trim();
+  if (link) {
+    batch = await Batch.findOne({ name: link });
+    if (!batch) throw new AppError('Class not found', 404);
+    if (other && other.name !== batch.name) throw new AppError(`${c.key} is already linked to ${other.name}`, 409);
+    if (batch.engine_key && batch.engine_key !== c.key) throw new AppError(`${batch.name} is already ${batch.engine_key}`, 409);
+  } else if (other) {
+    batch = await Batch.findOne({ name: other.name });   // already made: only the lessons are updated
+  } else {
+    const name = String(req.body.name || c.name).trim();
+    if (await Batch.exists({ name })) throw new AppError('A class with this name exists — link it instead', 409);
+    batch = new Batch({ name, icon: '🎓', kind: 'exam', standard: c.standard, medium: c.medium, board: 'Maharashtra', pricing_type: 'paid' });
+  }
+  batch.engine_key = c.key;
+  if (!batch.kind) batch.kind = 'exam';
+  let added = 0;
+  for (const s of cleanSubs) {
+    // the class may already call it by another name (English / इंग्रजी, Maths / गणित …): use that subject
+    let sd = batch.subjects.find(x => x.name === s.name) || batch.subjects.find(x => s.aliases.includes(String(x.name).toLowerCase()));
+    if (!sd) { batch.subjects.push({ name: s.name, chapters: [] }); sd = batch.subjects[batch.subjects.length - 1]; added++; }
+    for (const ch of s.chapters) if (!sd.chapters.some(x => x.name === ch)) { sd.chapters.push({ name: ch, order: sd.chapters.length }); added++; }
+  }
+  await batch.save();
+  await EC.refresh();
+  res.json({ success: true, data: { name: batch.name, key: c.key, added } });
 });

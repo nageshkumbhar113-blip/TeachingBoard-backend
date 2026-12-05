@@ -30,6 +30,7 @@ function serializeStudent(student) {
     // free-tier only: when the free part closes (ISO). The app locks everything after it, offline too.
     free_until: freeUntil(student)?.toISOString() || '',
     server_time: new Date().toISOString(),
+    engine_courses: require('../utils/engineCourses').mapObject(),   // 🎓 course name → engine key (the app reads the key)
   };
 }
 
@@ -362,6 +363,7 @@ exports.me = asyncHandler(async (req, res) => {
         access_level: hasFullAccess(userDoc) ? 'full' : 'free',
         free_until: freeUntil(userDoc)?.toISOString() || '',
         server_time: new Date().toISOString(),
+        engine_courses: require('../utils/engineCourses').mapObject(),
       },
     });
   }

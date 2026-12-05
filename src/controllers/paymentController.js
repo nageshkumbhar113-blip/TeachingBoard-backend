@@ -34,7 +34,7 @@ async function resolvePaidBatch(batchName, period) {
   if (!batch) throw new AppError('Batch not found', 404);
   if (batch.is_active === false) throw new AppError('Batch is not available', 403);
 
-  const price = period === 'yearly' ? batch.yearly_price : batch.monthly_price;
+  const price = require('../utils/plans').priceOf(batch, period);
   if (!price || price <= 0) {
     throw new AppError(`This batch has no ${period} price configured`, 400);
   }
@@ -206,8 +206,8 @@ exports.getConfig = asyncHandler(async (_req, res) => {
 
 exports.previewPrice = asyncHandler(async (req, res) => {
   const period = String(req.body.period || '').trim();
-  if (!['monthly', 'yearly'].includes(period)) {
-    throw new AppError('period must be "monthly" or "yearly"', 400);
+  if (!require('../utils/plans').isPeriod(period)) {
+    throw new AppError('period must be monthly, quarterly, halfyearly or yearly', 400);
   }
 
   const student = await authStudentByPin(req.body.student_code, req.body.pin);
@@ -231,8 +231,8 @@ exports.previewPrice = asyncHandler(async (req, res) => {
 
 exports.createOrder = asyncHandler(async (req, res) => {
   const period = String(req.body.period || '').trim();
-  if (!['monthly', 'yearly'].includes(period)) {
-    throw new AppError('period must be "monthly" or "yearly"', 400);
+  if (!require('../utils/plans').isPeriod(period)) {
+    throw new AppError('period must be monthly, quarterly, halfyearly or yearly', 400);
   }
 
   const student = await authStudentByPin(req.body.student_code, req.body.pin);
@@ -464,7 +464,7 @@ exports.getPendingPayments = asyncHandler(async (req, res) => {
 
   const abandoned = await StudentSubscription.find({
     status: 'created',
-    period: { $in: ['monthly', 'yearly'] },
+    period: { $in: require('../utils/plans').PERIODS },
     created_at: { $lte: cutoff },
   }).sort({ created_at: -1 }).limit(200).lean();
 

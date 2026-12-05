@@ -327,7 +327,7 @@ exports.publicSummary = asyncHandler(async (req, res) => {
     if (!lead.steps.includes('offer_seen')) GuestLead.updateOne({ gid: lead.gid }, { $addToSet: { steps: 'offer_seen' } }).catch(() => {});
     BOT.notify(lead.gid, 'pay_seen', {});
   }
-  const batch = lead.batch ? await Batch.findOne({ name: lead.batch }, 'name monthly_price yearly_price').lean() : null;
+  const batch = lead.batch ? await Batch.findOne({ name: lead.batch }, 'name ' + require('../utils/plans').PRICE_FIELDS).lean() : null;
   let paid = lead.converted_code ? (await _paidCodes([lead.converted_code])).has(lead.converted_code) : false;
   // owner 2026-12-03: paid with another link / phone or made by the team → the same parent's number finds it
   let code = lead.converted_code || '';
@@ -354,7 +354,7 @@ exports.publicSummary = asyncHandler(async (req, res) => {
       student_code: code,
       paid,
       offer: _offerView(lead),
-      prices: { monthly: batch?.monthly_price || 0, yearly: batch?.yearly_price || 0 },
+      prices: require('../utils/plans').pricesOf(batch),
       // 🎯 the Test Series in parents' words (utils/seriesInfo.js — the same lines the bot and the app show)
       series: await require('../utils/seriesInfo').seriesInfo(lead.batch).then(s => (s ? { name: s.name, kind: s.kind, lines: s.lines } : null)).catch(() => null),
       // Real social proof for the pay page: registered students, rounded down.
@@ -557,7 +557,7 @@ exports.adminTeamOffer = asyncHandler(async (req, res) => {
 // the bot hears "paid" (CRM ✅ Paid, the 🎉 message with the code + PIN).
 exports.adminLeadPaid = asyncHandler(async (req, res) => {
   const gid = String(req.body?.gid || '').trim().toUpperCase();
-  const period = req.body?.period === 'yearly' ? 'yearly' : 'monthly';
+  const period = require('../utils/plans').isPeriod(req.body?.period) ? req.body.period : 'monthly';
   const amount = Math.max(0, Math.round(Number(req.body?.amount) || 0));
   const lead = /^[0-9A-F]{10}$/.test(gid) ? await GuestLead.findOne({ gid }) : null;
   if (!lead) throw new AppError('Lead सापडला नाही', 404);
@@ -717,7 +717,7 @@ exports.adminBotBackfill = asyncHandler(async (_req, res) => {
 exports.checkout = asyncHandler(async (req, res) => {
   const lead = await _leadByTokenOrGid(req);
   const period = String(req.body?.period || '').trim();
-  if (!['monthly', 'yearly'].includes(period)) throw new AppError('Plan निवडा', 400);
+  if (!require('../utils/plans').isPeriod(period)) throw new AppError('Plan निवडा', 400);
   const pin = String(req.body?.pin || '').trim();
   if (!lead.converted_code && !/^\d{4}$/.test(pin)) throw new AppError('PIN 4 अंकी असावा', 400);
 
@@ -745,8 +745,8 @@ exports.checkout = asyncHandler(async (req, res) => {
   // the same child's older account (maybe another class): the class paid for is this family's
   const batchDoc = await Batch.findOne({ name: (reused && lead.batch) || student.assigned_batches[0] || lead.batch });
   if (!batchDoc) throw new AppError('Batch not found', 404);
-  const price = period === 'yearly' ? batchDoc.yearly_price : batchDoc.monthly_price;
-  if (!price || price <= 0) throw new AppError(`या class ची ${period === 'yearly' ? 'yearly' : 'monthly'} किंमत अजून ठरलेली नाही`, 400);
+  const price = require('../utils/plans').priceOf(batchDoc, period);
+  if (!price || price <= 0) throw new AppError(`या class ची ${require('../utils/plans').planOf(period)?.mr || period} ची किंमत अजून ठरलेली नाही`, 400);
 
   const priorPaid = await StudentSubscription.exists({ student_user_id: student.user_id, payment_verified: true, is_trial: false });
   // Owner's choice 2026-11-01: the offer is on the first payment, monthly or yearly.
