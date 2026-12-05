@@ -100,7 +100,7 @@ studentSubscriptionSchema.statics.computeExpiry = function (period, from = new D
   const plan = require('../utils/plans').planOf(period);
   if (plan) d.setDate(d.getDate() + plan.days);
 
-  if (plan) {
+  if (plan && plan.cap !== false) {   // 3 / 6 months: the full 90 / 180 days (owner 2026-12-06)
     const cap = _nextAprilThirty(from);
     if (d > cap) return cap;
   }
