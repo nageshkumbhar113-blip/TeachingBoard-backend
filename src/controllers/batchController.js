@@ -282,6 +282,10 @@ exports.deleteBatch = asyncHandler(async (req, res) => {
   // Find FeeConfig IDs for this batch so we can delete their FeeRecords
   const feeConfigs = await FeeConfig.find({ batch: name }, { fee_config_id: 1 }).lean();
   const feeConfigIds = feeConfigs.map(f => f.fee_config_id);
+  // an engine course (4थी / 7वी …, owner 2026-12-06): its old server questions / tests / notes are deleted with it,
+  // not kept unlinked — the engine makes everything (साठा and the महा-Test engine questions are kept)
+  const engineCourse = !!require('../utils/engineCourses').keyOf(name);
+  const chapterIds = engineCourse ? ((await Batch.findOne({ name }, 'subjects.chapters._id').lean())?.subjects || []).flatMap(s => (s.chapters || []).map(c => String(c._id))) : [];
 
   await Promise.all([
     Batch.deleteOne({ name }),
@@ -303,9 +307,12 @@ exports.deleteBatch = asyncHandler(async (req, res) => {
     // getBatches()'s question/quiz-derived aggregation resurrect a "ghost"
     // entry for it (and the admin app's local syncHierarchyFromExisting()
     // would do the same from its cached copy on next login).
-    Question.updateMany({ batch: name }, { $set: { batch: '' } }),
-    Quiz.updateMany({ batch: name }, { $set: { batch: '' } }),
+    engineCourse ? Question.deleteMany({ batch: name }) : Question.updateMany({ batch: name }, { $set: { batch: '' } }),
+    engineCourse ? Quiz.deleteMany({ batch: name }) : Quiz.updateMany({ batch: name }, { $set: { batch: '' } }),
+    ...(engineCourse ? [require('../models/SLSQuestion').deleteMany({ batchId: name }), require('../models/PassageBlock').deleteMany({ batchId: name }),
+      chapterIds.length ? require('../models/Concept').deleteMany({ chapterId: { $in: chapterIds } }) : Promise.resolve()] : []),
   ]);
+  if (engineCourse) await require('../utils/engineCourses').refresh();
 
   res.json({ success: true, message: 'Batch deleted' });
 });
