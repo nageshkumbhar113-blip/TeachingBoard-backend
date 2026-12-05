@@ -51,4 +51,4 @@ async function courseFacts() {
   return out;
 }
 
-module.exports = { courseFacts };
+module.exports = { courseFacts, resetCourseFacts: () => { _cache = null; } };

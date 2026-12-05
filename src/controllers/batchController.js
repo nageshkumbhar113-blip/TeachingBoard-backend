@@ -990,7 +990,7 @@ exports.saveEngineCourse = asyncHandler(async (req, res) => {
     for (const ch of s.chapters) if (!sd.chapters.some(x => x.name === ch)) { sd.chapters.push({ name: ch, order: sd.chapters.length }); added++; }
   }
   await batch.save();
-  await EC.refresh(); require('./guestController').resetFreeTestCounts();
+  await EC.refresh(); require('./guestController').resetFreeTestCounts(); require('../utils/courseFacts').resetCourseFacts?.();
   res.json({ success: true, data: { name: batch.name, key: c.key, added } });
 });
 
@@ -1038,6 +1038,6 @@ exports.cleanEngineCourse = asyncHandler(async (req, res) => {
     const st = await User.countDocuments({ role: 'student', assigned_batches: n });
     if (st) kept.push(`${n} (${st} students)`); else { await Batch.deleteOne({ name: n }); removed.push(n); }
   }
-  await EC.refresh(); require('./guestController').resetFreeTestCounts();
+  await EC.refresh(); require('./guestController').resetFreeTestCounts(); require('../utils/courseFacts').resetCourseFacts?.();
   res.json({ success: true, data: { name: linked.name, key: c.key, deleted: del, moved, old_removed: removed, old_kept: kept } });
 });
