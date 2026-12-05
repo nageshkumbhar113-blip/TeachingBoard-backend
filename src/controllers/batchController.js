@@ -1000,6 +1000,11 @@ exports.saveEngineCourse = asyncHandler(async (req, res) => {
 // subjects and lessons, and an old course with no student is deleted (its name keeps working: engineCourses.resolveName).
 // Never touched: साठा (SchStock), the महा-Test engine questions, teachers' papers, results, payments.
 exports.cleanEngineCourse = asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await engineClean(req.body || {}) });
+});
+// the cleaning itself (also run by the server when it makes an engine course by itself — utils/engineCourses.ensureCourses)
+async function engineClean(body) {
+  const req = { body };
   const EC = require('../utils/engineCourses'), c = EC.courseOf(String(req.body.key || ''));
   if (!c) throw new AppError('Unknown engine course', 400);
   await EC.refresh();
@@ -1039,5 +1044,6 @@ exports.cleanEngineCourse = asyncHandler(async (req, res) => {
     if (st) kept.push(`${n} (${st} students)`); else { await Batch.deleteOne({ name: n }); removed.push(n); }
   }
   await EC.refresh(); require('./guestController').resetFreeTestCounts(); require('../utils/courseFacts').resetCourseFacts?.();
-  res.json({ success: true, data: { name: linked.name, key: c.key, deleted: del, moved, old_removed: removed, old_kept: kept } });
-});
+  return { name: linked.name, key: c.key, deleted: del, moved, old_removed: removed, old_kept: kept };
+}
+exports.engineClean = engineClean;

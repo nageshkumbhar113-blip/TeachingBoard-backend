@@ -105,7 +105,8 @@ async function start() {
   await seedAdmin();
 
   await require('./src/utils/offerConfig').refresh();
-  await require('./src/utils/engineCourses').refresh(); require('./src/utils/engineCourses').start();   // 🎓 engine courses (name → key)   // 🎁 the admin's offer settings in memory
+  await require('./src/utils/engineCourses').refresh(); require('./src/utils/engineCourses').start();
+  require('./src/utils/engineCourses').ensureCourses().catch(e => console.warn('engine courses', e.message));   // the engine makes its courses   // 🎓 engine courses (name → key)   // 🎁 the admin's offer settings in memory
   require('./src/jobs/notificationScheduler').start();
   require('./src/utils/adsAwake').start();   // ⏰ the bot keeps this server awake only while ads run
 

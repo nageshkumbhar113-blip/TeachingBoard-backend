@@ -22,6 +22,46 @@ async function refresh() {
   return _map;
 }
 function start() { refresh(); setInterval(refresh, 5 * 60e3).unref?.(); }
+
+// 🎓 the server makes the engine courses by itself (owner 2026-12-06: "the engine makes the courses, the Admin only
+// edits"). src/data/engine-courses.json is written from the engine by tools/engine-pack/courses.cjs (every pack build).
+// On start: a course that is missing is made (or a class with exactly its name gets the key), with the starting price,
+// and its old server data is cleaned once (old questions / tests / notes; an old same-key class with no student goes);
+// every course gets the engine's new subjects / lessons (never removes or renames what the Admin changed), its kinds
+// and website samples. Making it again never makes a second course: one key = one course.
+async function ensureCourses() {
+  let data; try { data = require('../data/engine-courses.json'); } catch { return { skipped: 'no engine-courses.json' }; }
+  const Batch = require('../models/Batch'), out = [];
+  for (const d of data.courses || []) {
+    const c = courseOf(d.key); if (!c || !Array.isArray(d.subjects) || !d.subjects.length) continue;
+    try {
+      let batch = await Batch.findOne({ engine_key: c.key }), fresh = false;
+      if (!batch) {
+        batch = await Batch.findOne({ name: c.name, $or: [{ engine_key: '' }, { engine_key: { $exists: false } }] });
+        if (!batch) batch = new Batch({ name: c.name, icon: '🎓', kind: 'exam', standard: c.standard, medium: c.medium, board: 'Maharashtra', pricing_type: 'paid', ...START_PRICES });
+        batch.engine_key = c.key; fresh = true;
+      }
+      if (!batch.kind) batch.kind = 'exam';
+      if (!require('./plans').PLANS.some(p => Number(batch[p.field]) > 0)) Object.assign(batch, START_PRICES);
+      let added = 0;
+      for (const s of d.subjects) {
+        const al = (s.aliases || []).map(x => String(x).toLowerCase());
+        let sd = batch.subjects.find(x => x.name === s.name) || batch.subjects.find(x => al.includes(String(x.name).toLowerCase()));
+        if (!sd) { batch.subjects.push({ name: s.name, chapters: [] }); sd = batch.subjects[batch.subjects.length - 1]; added++; }
+        for (const ch of s.chapters || []) if (!sd.chapters.some(x => x.name === ch)) { sd.chapters.push({ name: ch, order: sd.chapters.length }); added++; }
+      }
+      if (d.kinds > 0) batch.engine_kinds = d.kinds;
+      if (Array.isArray(d.samples) && d.samples.length) batch.engine_samples = d.samples;
+      await batch.save(); await refresh();
+      let cleaned = null;
+      if (fresh) cleaned = await require('../controllers/batchController').engineClean({ key: c.key, subjects: d.subjects, samples: d.samples, kinds: d.kinds }).catch(e => ({ error: e.message }));
+      out.push({ key: c.key, name: batch.name, made: fresh, added, cleaned: cleaned && !cleaned.error ? Object.values(cleaned.deleted || {}).reduce((a, b) => a + b, 0) : cleaned?.error || 0 });
+    } catch (e) { out.push({ key: c.key, error: e.message }); }
+  }
+  try { require('../controllers/guestController').resetFreeTestCounts(); require('./courseFacts').resetCourseFacts?.(); } catch { /* fine */ }
+  if (out.some(x => x.made || x.added || x.error)) console.log('🎓 engine courses:', JSON.stringify(out));
+  return { courses: out };
+}
 // the key of a course: its own key, else (older courses) guessed from the name like before
 function keyOf(name) {
   const n = String(name || '');
@@ -48,4 +88,4 @@ function resolveName(name) {
 }
 // { course name: key } for the app (only the courses that really carry a key)
 const mapObject = () => Object.fromEntries(_map);
-module.exports = { COURSES, KEYS, START_PRICES, refresh, start, keyOf, courseOf, mapObject, linkedName, resolveName, isEngineStudent, engineTests, LESSON_TESTS };
+module.exports = { ensureCourses, COURSES, KEYS, START_PRICES, refresh, start, keyOf, courseOf, mapObject, linkedName, resolveName, isEngineStudent, engineTests, LESSON_TESTS };

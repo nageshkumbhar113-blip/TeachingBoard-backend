@@ -34,6 +34,7 @@ router.get('/student/free-chapters',                                    requireS
 router.get('/orphaned-chapter-ids',                                    requireAdmin, listOrphanedChapterIds);
 router.get('/pricing/all',                                             getAllBatchesPricing);
 router.get('/engine-courses',                                          requireAdmin, require('../controllers/batchController').listEngineCourses);
+router.post('/engine-courses/ensure',                                  requireAdmin, async (req, res, next) => { try { res.json({ success: true, data: await require('../utils/engineCourses').ensureCourses() }); } catch (e) { next(e); } });
 router.post('/engine-courses/clean',                                   requireAdmin, require('../controllers/batchController').cleanEngineCourse);
 router.post('/engine-courses',                                         requireAdmin, require('../controllers/batchController').saveEngineCourse);
 router.post('/',                                                       requireAdmin, createBatch);
