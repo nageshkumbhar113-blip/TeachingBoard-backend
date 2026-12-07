@@ -10,6 +10,10 @@ const COURSES = [
   { key: 'sch7-en', exam: '7', lang: 'en', name: '7th Scholarship Exam (English Medium)', standard: '7th', medium: 'English' },
   { key: 'tet1-mr', exam: 'tet1', lang: 'mr', name: 'MAHATET पेपर 1 (1ली–5वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi' },
   { key: 'tet1-en', exam: 'tet1', lang: 'en', name: 'MAHATET Paper 1 (Classes 1–5, English Medium)', standard: 'TET', medium: 'English' },
+  { key: 'tet2ms-mr', exam: 'tet2ms', lang: 'mr', name: 'MAHATET पेपर 2 गणित-विज्ञान (6वी–8वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi' },
+  { key: 'tet2ms-en', exam: 'tet2ms', lang: 'en', name: 'MAHATET Paper 2 Maths-Science (Classes 6–8, English Medium)', standard: 'TET', medium: 'English' },
+  { key: 'tet2ss-mr', exam: 'tet2ss', lang: 'mr', name: 'MAHATET पेपर 2 सामाजिक शास्त्रे (6वी–8वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi' },
+  { key: 'tet2ss-en', exam: 'tet2ss', lang: 'en', name: 'MAHATET Paper 2 Social Science (Classes 6–8, English Medium)', standard: 'TET', medium: 'English' },
 ];
 const KEYS = COURSES.map(c => c.key);
 // the price a new engine course starts with (owner 2026-12-06: the owner sets the real price later in Pricing)
