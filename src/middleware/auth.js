@@ -103,7 +103,7 @@ async function _resolveUser(req) {
   // not the existing User model) — look it up by _id, not user_id.
   const userDoc = payload.role === 'youtube_teacher'
     ? await YoutubeTeacherPartner.findById(payload.id).lean().catch(() => null)
-    : await User.findOne({ user_id: payload.id }).lean().catch(() => null);
+    : await User.findOne({ user_id: payload.id }).lean().catch(() => { req.userLookupFailed = true; return null; });
 
   if (userDoc) {
     req.userDoc = userDoc;
@@ -117,8 +117,17 @@ async function _resolveUser(req) {
   return payload;
 }
 
+// The database did not answer (slow / reconnecting) for a logged-in student: say "try again" (503) instead of
+// going on without the account — an empty class list made the phone delete every saved test ("0 tests", owner 2026-12-08).
+function _lookupFailed(req, res) {
+  if (!req.userLookupFailed || req.userDoc) return false;
+  res.status(503).json({ success: false, code: 'TRY_AGAIN', message: 'Server busy, please try again' });
+  return true;
+}
+
 async function attachUserIfPresent(req, res, next) {
   await _attachResolvedUser(req);
+  if (_lookupFailed(req, res)) return;
   if (_guestDenied(req, res)) return;
   req.authDenied = _studentDenial(req.userDoc);
   next();
@@ -126,6 +135,7 @@ async function attachUserIfPresent(req, res, next) {
 
 async function requireAuth(req, res, next) {
   const payload = await _attachResolvedUser(req);
+  if (_lookupFailed(req, res)) return;
   if (!payload) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
@@ -142,6 +152,7 @@ async function requireAdmin(req, res, next) {
 
 async function requireStudent(req, res, next) {
   const payload = await _attachResolvedUser(req);
+  if (_lookupFailed(req, res)) return;
   if (!payload || payload.role !== 'student') {
     return res.status(401).json({ success: false, message: 'Student login required' });
   }
