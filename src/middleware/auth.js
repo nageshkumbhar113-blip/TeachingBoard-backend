@@ -6,6 +6,18 @@ const { isExpiredDate } = require('../utils/accountStatus');
 // 60-second in-memory cache — avoids DB hit on every API request.
 // Max 200 entries; stale entries evicted lazily on insert.
 const _userCache = new Map();
+
+// Database trouble (owner 2026-12-08): for 3 minutes after the database failed or dropped, a student-app call that comes
+// WITHOUT a login token (its quiet re-login just failed because of that same trouble) gets 503 "try again" instead of
+// 401 — a 401 sends the phone to the login screen ("auto logout"). Outside such a window a missing token is 401 as before.
+let _dbTroubleUntil = 0;
+function markDbTrouble() { _dbTroubleUntil = Date.now() + 3 * 60_000; }
+try { const mg = require('mongoose'); mg.connection.on('disconnected', markDbTrouble); mg.connection.on('error', markDbTrouble); } catch { /* no mongoose */ }
+function noTokenDuringDbTrouble(req, res) {
+  if (req.headers.authorization || Date.now() >= _dbTroubleUntil) return false;
+  res.status(503).json({ success: false, code: 'TRY_AGAIN', message: 'Server busy, please try again' });
+  return true;
+}
 const _CACHE_TTL = 60_000;
 
 function _studentDenial(userDoc) {
@@ -103,7 +115,7 @@ async function _resolveUser(req) {
   // not the existing User model) — look it up by _id, not user_id.
   const userDoc = payload.role === 'youtube_teacher'
     ? await YoutubeTeacherPartner.findById(payload.id).lean().catch(() => null)
-    : await User.findOne({ user_id: payload.id }).lean().catch(() => { req.userLookupFailed = true; return null; });
+    : await User.findOne({ user_id: payload.id }).lean().catch(() => { req.userLookupFailed = true; markDbTrouble(); return null; });
 
   if (userDoc) {
     req.userDoc = userDoc;
@@ -136,6 +148,7 @@ async function attachUserIfPresent(req, res, next) {
 async function requireAuth(req, res, next) {
   const payload = await _attachResolvedUser(req);
   if (_lookupFailed(req, res)) return;
+  if (!payload && noTokenDuringDbTrouble(req, res)) return;
   if (!payload) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
@@ -153,6 +166,7 @@ async function requireAdmin(req, res, next) {
 async function requireStudent(req, res, next) {
   const payload = await _attachResolvedUser(req);
   if (_lookupFailed(req, res)) return;
+  if (!payload && noTokenDuringDbTrouble(req, res)) return;
   if (!payload || payload.role !== 'student') {
     return res.status(401).json({ success: false, message: 'Student login required' });
   }
@@ -251,6 +265,8 @@ async function requireYoutubeTeacher(req, res, next) {
 }
 
 module.exports = {
+  markDbTrouble,
+  noTokenDuringDbTrouble,
   invalidateUserCache,
   attachUserIfPresent,
   requireAuth,
