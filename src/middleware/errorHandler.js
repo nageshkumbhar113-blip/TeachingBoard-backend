@@ -38,6 +38,10 @@ function normalizeError(error) {
 
 function errorHandler(error, req, res, next) {
   const normalized = normalizeError(error);
+  // a database failure starts the 3-minute "try again, don't log out" window (middleware/auth.js)
+  if (/Mongo|Mongoose/i.test(error?.name || '') || /buffering timed out|ECONNRESET|ETIMEDOUT|topology|server selection/i.test(error?.message || '')) {
+    try { require('./auth').markDbTrouble(); } catch { /* ignore */ }
+  }
 
   if (process.env.NODE_ENV !== "test") {
     console.error(error);

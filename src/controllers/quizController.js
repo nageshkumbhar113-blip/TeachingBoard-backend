@@ -63,6 +63,7 @@ function serializeLockedQuiz(quiz) {
 }
 
 function requireLogin(req, res) {
+  if (!req.user && require('../middleware/auth').noTokenDuringDbTrouble(req, res)) return false;   // DB trouble: "try again", not "log in"
   if (!req.user) {
     res.status(401).json({ success: false, message: "Login required" });
     return false;
