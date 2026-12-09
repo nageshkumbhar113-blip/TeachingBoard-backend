@@ -60,7 +60,7 @@ const comingSoon = () => ({ ...Object.fromEntries(GROUPS.map(g => [g, COMING_SOO
 const START_PRICES = { monthly_price: 199, quarterly_price: 399, halfyearly_price: 699, yearly_price: 499 };
 // 🎯 an exam-group course starts as a "Test Series" (owner sets the real prices in Pricing): 1 / 3 / 6 months / a year.
 // Its plans run their full days (no 30 April cap: an exam course has no school year — StudentSubscription.computeExpiry).
-const EXAM_START_PRICES = { monthly_price: 149, quarterly_price: 349, halfyearly_price: 549, yearly_price: 899 };
+const EXAM_START_PRICES = { monthly_price: 199, quarterly_price: 399, halfyearly_price: 699, yearly_price: 999 };   // owner 2026-12-09
 const startPrices = key => (groupOf(key) === 'exam' ? EXAM_START_PRICES : START_PRICES);
 let _map = new Map();   // course name → key (from the database)
 async function refresh() {
