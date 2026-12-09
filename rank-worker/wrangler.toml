@@ -1,0 +1,17 @@
+# 🏆 महा-Test rank + 🙋 "लवकरच" course interest for NKs EduOrbit (Cloudflare Workers + D1, free plan).
+# Owner 2026-12-09: the phone makes and marks the exam-group महा-Test itself; this tiny worker only keeps one score per
+# person per महा-Test and answers rank + top 10, and counts the "मला हा course हवा" taps. Render and Atlas are never touched.
+# LOCAL ONLY for now (wrangler dev). Before a deploy: `wrangler d1 create nks-rank`, put its id below, run schema.sql
+# remotely, set ADMIN_KEY (wrangler secret put ADMIN_KEY), then set the URL in the app (env.js RANK_URL).
+name = "nks-rank"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+TOP_N = "10"            # how many names the top list carries
+ALLOW_ORIGIN = "*"      # the app (https://localhost, capacitor://localhost) and the website
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nks-rank"
+database_id = "00000000-0000-0000-0000-000000000000"   # placeholder: local only until `wrangler d1 create nks-rank`

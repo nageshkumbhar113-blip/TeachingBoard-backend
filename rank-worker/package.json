@@ -1,0 +1,14 @@
+{
+  "name": "nks-rank",
+  "version": "1.0.0",
+  "private": true,
+  "description": "महा-Test rank + 'लवकरच' course interest (Cloudflare Worker + D1). Local only until the owner deploys it.",
+  "scripts": {
+    "db:local": "wrangler d1 execute nks-rank --local --file=schema.sql",
+    "dev": "wrangler dev --local --port 8788",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.151.1"
+  }
+}
