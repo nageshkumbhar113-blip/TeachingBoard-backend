@@ -181,7 +181,7 @@ async function claimAndActivate(orderId, paymentId, { studentUserId = '', amount
   const base = (student.expiry_date && student.expiry_date > new Date()) ? student.expiry_date : new Date();
   sub.prev_expiry = student.expiry_date || null;
   sub.prev_free_tier = student.free_tier === true;
-  sub.expiry_date = StudentSubscription.computeExpiry(sub.period, base);
+  sub.expiry_date = StudentSubscription.computeExpiry(sub.period, base, 1, sub.batch);
   await sub.save();
   await activateStudentForBatch(student, sub.batch, sub.expiry_date);
   await recordCommissionForPayment(sub, student);

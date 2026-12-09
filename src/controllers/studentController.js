@@ -352,7 +352,9 @@ exports.selfRegister = asyncHandler(async (req, res) => {
   const pin         = normalizePin(req.body.pin);
 
   if (!name)                          throw new AppError('Name is required', 400);
-  if (!school_name)                   throw new AppError('School name is required', 400);
+  // 🎯 an exam-group course (an adult signs up alone): no school — the field holds the district, and may be empty
+  const EC0 = require('../utils/engineCourses'), examGroup = EC0.groupOfName(EC0.resolveName(String(req.body.batch || '').trim())) === 'exam';
+  if (!school_name && !examGroup)     throw new AppError('School name is required', 400);
   if (!pin || !/^\d{4}$/.test(pin))   throw new AppError('PIN must be 4 digits', 400);
   if (isWeakPin(pin))                 throw new AppError('PIN is too weak (avoid 0000, 1234, repeating patterns)', 400);
   if (!mobile)                        throw new AppError('Mobile number is required', 400);

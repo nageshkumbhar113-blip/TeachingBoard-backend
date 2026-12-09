@@ -149,9 +149,13 @@ function freeUntil(userDoc) {
   if (exempt.includes(String(userDoc.student_code || '').toUpperCase())) return null;
   const created = userDoc.created_at ? new Date(userDoc.created_at).getTime() : NaN;
   if (!Number.isFinite(created)) return null;
-  const days = isEngineClass((userDoc.assigned_batches || [])[0])
-    ? (Number(process.env.FREE_DAYS_ENGINE) > 0 ? Number(process.env.FREE_DAYS_ENGINE) : 2)
-    : (Number(process.env.FREE_DAYS) > 0 ? Number(process.env.FREE_DAYS) : 5);
+  const b0 = (userDoc.assigned_batches || [])[0];
+  // 🎯 an exam-group course (MAHATET …, owner 2026-12-09): FREE_DAYS_EXAM (2) — read from the course registry's group
+  const days = require('./engineCourses').groupOfName(b0) === 'exam'
+    ? (Number(process.env.FREE_DAYS_EXAM) > 0 ? Number(process.env.FREE_DAYS_EXAM) : 2)
+    : isEngineClass(b0)
+      ? (Number(process.env.FREE_DAYS_ENGINE) > 0 ? Number(process.env.FREE_DAYS_ENGINE) : 2)
+      : (Number(process.env.FREE_DAYS) > 0 ? Number(process.env.FREE_DAYS) : 5);
   const start = new Date(process.env.FREE_LOCK_START || '2026-11-15T22:00:00+05:30').getTime();
   const grace = Number(process.env.FREE_GRACE_DAYS) >= 0 && process.env.FREE_GRACE_DAYS !== undefined && process.env.FREE_GRACE_DAYS !== '' ? Number(process.env.FREE_GRACE_DAYS) : 2;
   return new Date(Math.max(created + days * DAY, start + grace * DAY));

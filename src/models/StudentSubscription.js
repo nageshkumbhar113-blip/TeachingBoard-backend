@@ -94,13 +94,15 @@ function _nextAprilThirty(from) {
 }
 
 // Compute expiry from a start date + period.
-studentSubscriptionSchema.statics.computeExpiry = function (period, from = new Date(), trialDays = 1) {
+// batch (optional): an exam-group course (MAHATET …) has no school year → no 30 April cap (owner 2026-12-09)
+studentSubscriptionSchema.statics.computeExpiry = function (period, from = new Date(), trialDays = 1, batch = '') {
   const d = new Date(from);
   if (period === 'trial')   d.setDate(d.getDate() + (Number(trialDays) || 1));
   const plan = require('../utils/plans').planOf(period);
   if (plan) d.setDate(d.getDate() + plan.days);
 
-  if (plan && plan.cap !== false) {   // 3 / 6 months: the full 90 / 180 days (owner 2026-12-06)
+  const examGroup = !!batch && require('../utils/engineCourses').groupOfName(batch) === 'exam';
+  if (plan && plan.cap !== false && !examGroup) {   // 3 / 6 months: the full 90 / 180 days (owner 2026-12-06)
     const cap = _nextAprilThirty(from);
     if (d > cap) return cap;
   }
