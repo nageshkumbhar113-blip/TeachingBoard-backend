@@ -30,11 +30,11 @@ CHANNELS = '{"tet1-mr":"@NksTETpaper1","tet2ms-mr":"@NKsMahaTET2MS","tet2ss-mr":
 [[d1_databases]]
 binding = "DB"
 database_name = "nks-tg"
-database_id = "00000000-0000-0000-0000-000000000000"   # placeholder: `wrangler d1 create nks-tg`, then put its id here
+database_id = "1dcd1f39-41fd-4cc2-9104-8663ec732b3a"   # placeholder: `wrangler d1 create nks-tg`, then put its id here
 
 [[kv_namespaces]]
 binding = "CARDS"            # the PNG cards (tools/engine-pack/tg-week.cjs --upload)
-id = "00000000000000000000000000000000"                 # placeholder: `wrangler kv namespace create CARDS`
+id = "3bcec8cb3e6449b0b4be46065b166e07"                 # placeholder: `wrangler kv namespace create CARDS`
 
 [triggers]
 crons = ["* * * * *"]        # every minute: plans each IST hour once, then sends a few from the queue
