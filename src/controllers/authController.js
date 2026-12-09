@@ -31,6 +31,7 @@ function serializeStudent(student) {
     free_until: freeUntil(student)?.toISOString() || '',
     server_time: new Date().toISOString(),
     engine_courses: require('../utils/engineCourses').mapObject(),   // 🎓 course name → engine key (the app reads the key)
+    engine_groups: require('../utils/engineCourses').groupsObject(),   // 🎒 / 🎯 course key → section
   };
 }
 
@@ -364,6 +365,7 @@ exports.me = asyncHandler(async (req, res) => {
         free_until: freeUntil(userDoc)?.toISOString() || '',
         server_time: new Date().toISOString(),
         engine_courses: require('../utils/engineCourses').mapObject(),
+        engine_groups: require('../utils/engineCourses').groupsObject(),
       },
     });
   }

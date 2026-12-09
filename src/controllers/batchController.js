@@ -921,6 +921,7 @@ exports.getAllBatchesPricing = asyncHandler(async (req, res) => {
     // the course card (core/courseCard.js) is drawn from these: the type and the subjects there are now
     kind: kindOf(b),
     engine_key: b.engine_key || require('../utils/engineCourses').keyOf(b.name) || '',
+    engine_group: require('../utils/engineCourses').groupOfName(b.name),   // 🎒 school / 🎯 exam: the app's two sections
     subjects: (b.subjects || []).map(s => s.name).filter(Boolean),
     // what the course holds (subjects, chapters, Notes, answers, free part) for the card's moving line
     facts: facts[b.name] || null,
@@ -931,8 +932,9 @@ exports.getAllBatchesPricing = asyncHandler(async (req, res) => {
     series_name: series[b.name]?.name || '',
     series_lines: series[b.name]?.lines || [],
   }));
-
-  res.json({ success: true, data });
+  // 🎒 / 🎯 sections: every course key's group + the "लवकरच" lists (the phone keeps them; no extra call)
+  const EC = require('../utils/engineCourses');
+  res.json({ success: true, data, engine: { groups: EC.groupsObject(), coming_soon: EC.comingSoon() } });
 });
 
 

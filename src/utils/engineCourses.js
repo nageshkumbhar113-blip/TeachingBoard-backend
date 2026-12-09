@@ -2,22 +2,57 @@
 // (Batch.engine_key) — the app, the free days and the papers read the key, never the course's name. The Admin only
 // handles price, offers, cover and on/off. Courses without a key are still recognised by their name (older courses).
 const COURSES = [
-  { key: 'sch4-mr', exam: '4', lang: 'mr', name: '4थी शिष्यवृत्ती परीक्षा (मराठी माध्यम)', standard: '4th', medium: 'Marathi' },
-  { key: 'sch4-semi', exam: '4', lang: 'semi', name: '4थी शिष्यवृत्ती परीक्षा (सेमी इंग्रजी माध्यम)', standard: '4th', medium: 'Semi-English' },
-  { key: 'sch4-en', exam: '4', lang: 'en', name: '4th Scholarship Exam (English Medium)', standard: '4th', medium: 'English' },
-  { key: 'sch7-mr', exam: '7', lang: 'mr', name: '7वी शिष्यवृत्ती परीक्षा (मराठी माध्यम)', standard: '7th', medium: 'Marathi' },
-  { key: 'sch7-semi', exam: '7', lang: 'semi', name: '7वी शिष्यवृत्ती परीक्षा (सेमी इंग्रजी माध्यम)', standard: '7th', medium: 'Semi-English' },
-  { key: 'sch7-en', exam: '7', lang: 'en', name: '7th Scholarship Exam (English Medium)', standard: '7th', medium: 'English' },
-  { key: 'tet1-mr', exam: 'tet1', lang: 'mr', name: 'MAHATET पेपर 1 (1ली–5वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi' },
-  { key: 'tet1-en', exam: 'tet1', lang: 'en', name: 'MAHATET Paper 1 (Classes 1–5, English Medium)', standard: 'TET', medium: 'English' },
-  { key: 'tet2ms-mr', exam: 'tet2ms', lang: 'mr', name: 'MAHATET पेपर 2 गणित-विज्ञान (6वी–8वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi' },
-  { key: 'tet2ms-en', exam: 'tet2ms', lang: 'en', name: 'MAHATET Paper 2 Maths-Science (Classes 6–8, English Medium)', standard: 'TET', medium: 'English' },
-  { key: 'tet2ss-mr', exam: 'tet2ss', lang: 'mr', name: 'MAHATET पेपर 2 सामाजिक शास्त्रे (6वी–8वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi' },
-  { key: 'tet2ss-en', exam: 'tet2ss', lang: 'en', name: 'MAHATET Paper 2 Social Science (Classes 6–8, English Medium)', standard: 'TET', medium: 'English' },
+  { key: 'sch4-mr', exam: '4', lang: 'mr', name: '4थी शिष्यवृत्ती परीक्षा (मराठी माध्यम)', standard: '4th', medium: 'Marathi', group: 'school' },
+  { key: 'sch4-semi', exam: '4', lang: 'semi', name: '4थी शिष्यवृत्ती परीक्षा (सेमी इंग्रजी माध्यम)', standard: '4th', medium: 'Semi-English', group: 'school' },
+  { key: 'sch4-en', exam: '4', lang: 'en', name: '4th Scholarship Exam (English Medium)', standard: '4th', medium: 'English', group: 'school' },
+  { key: 'sch7-mr', exam: '7', lang: 'mr', name: '7वी शिष्यवृत्ती परीक्षा (मराठी माध्यम)', standard: '7th', medium: 'Marathi', group: 'school' },
+  { key: 'sch7-semi', exam: '7', lang: 'semi', name: '7वी शिष्यवृत्ती परीक्षा (सेमी इंग्रजी माध्यम)', standard: '7th', medium: 'Semi-English', group: 'school' },
+  { key: 'sch7-en', exam: '7', lang: 'en', name: '7th Scholarship Exam (English Medium)', standard: '7th', medium: 'English', group: 'school' },
+  { key: 'tet1-mr', exam: 'tet1', lang: 'mr', name: 'MAHATET पेपर 1 (1ली–5वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi', group: 'exam' },
+  { key: 'tet1-en', exam: 'tet1', lang: 'en', name: 'MAHATET Paper 1 (Classes 1–5, English Medium)', standard: 'TET', medium: 'English', group: 'exam' },
+  { key: 'tet2ms-mr', exam: 'tet2ms', lang: 'mr', name: 'MAHATET पेपर 2 गणित-विज्ञान (6वी–8वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi', group: 'exam' },
+  { key: 'tet2ms-en', exam: 'tet2ms', lang: 'en', name: 'MAHATET Paper 2 Maths-Science (Classes 6–8, English Medium)', standard: 'TET', medium: 'English', group: 'exam' },
+  { key: 'tet2ss-mr', exam: 'tet2ss', lang: 'mr', name: 'MAHATET पेपर 2 सामाजिक शास्त्रे (6वी–8वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi', group: 'exam' },
+  { key: 'tet2ss-en', exam: 'tet2ss', lang: 'en', name: 'MAHATET Paper 2 Social Science (Classes 6–8, English Medium)', standard: 'TET', medium: 'English', group: 'exam' },
 ];
 const KEYS = COURSES.map(c => c.key);
+// 🎒 / 🎯 the app's two sections (owner 2026-12-09): every course line above carries its group — 'school' (4थी, 7वी, …:
+// a child uses it, the parents and the teacher see it) or 'exam' (MAHATET, later TAIT, police …: an adult who signs up
+// alone, no parent / teacher parts, 2 free days, the Sunday महा-Test on the phone). Every feature asks groupOf / groupOfName,
+// never a course name, so a new exam = one line in COURSES. A class with no engine key (8th NMMS …) is 'school'.
+const GROUPS = ['school', 'exam'];
+const groupOf = key => COURSES.find(c => c.key === key)?.group || 'school';
+function groupOfName(name) { const n = String(name || '').trim(), k = keyOf(n) || COURSES.find(c => c.name === n)?.key; return k ? groupOf(k) : 'school'; }
+// "लवकरच" courses (owner 2026-12-09): the interest poll in each section — the owner edits these two lists. key = the
+// course key it will get in COURSES later (the phone never shows an item whose key is already a course, and tells the
+// people who asked for it once it comes).
+const COMING_SOON = {
+  school: [
+    { id: 'jnv6', key: 'jnv6', mr: 'नवोदय JNVST (6वी प्रवेश)', en: 'Navodaya JNVST (Class 6)' },
+    { id: 'jnv9', key: 'jnv9', mr: 'नवोदय (9वी प्रवेश)', en: 'Navodaya (Class 9)' },
+    { id: 'aissee', key: 'aissee', mr: 'सैनिक स्कूल AISSEE (6वी / 9वी)', en: 'Sainik School AISSEE (Class 6 / 9)' },
+    { id: 'rms', key: 'rms', mr: 'राष्ट्रीय मिलिटरी स्कूल (RMS)', en: 'Rashtriya Military School (RMS)' },
+    { id: 'rimc', key: 'rimc', mr: 'RIMC डेहराडून', en: 'RIMC Dehradun' },
+  ],
+  exam: [
+    { id: 'tait', key: 'tait', mr: 'TAIT (शिक्षक अभियोग्यता)', en: 'TAIT (Teacher Aptitude)' },
+    { id: 'ctet', key: 'ctet', mr: 'CTET', en: 'CTET' },
+    { id: 'police', key: 'police', mr: 'पोलीस भरती', en: 'Police Bharti' },
+    { id: 'talathi', key: 'talathi', mr: 'तलाठी भरती', en: 'Talathi Bharti' },
+    { id: 'zp', key: 'zp', mr: 'जिल्हा परिषद भरती', en: 'Zilla Parishad Bharti' },
+    { id: 'arogya', key: 'arogya', mr: 'आरोग्य भरती', en: 'Health Dept. Bharti' },
+    { id: 'mpscc', key: 'mpscc', mr: 'MPSC गट क', en: 'MPSC Group C' },
+  ],
+};
+// the course keys that exist (a "लवकरच" item whose key is here is a course now) — first part of the key: tet1-mr → tet1
+const KEY_BASES = [...new Set(COURSES.map(c => c.key.split('-')[0]))];
+const comingSoon = () => Object.fromEntries(GROUPS.map(g => [g, COMING_SOON[g].filter(x => !KEY_BASES.includes(x.key))]));
 // the price a new engine course starts with (owner 2026-12-06: the owner sets the real price later in Pricing)
 const START_PRICES = { monthly_price: 199, quarterly_price: 399, halfyearly_price: 699, yearly_price: 499 };
+// 🎯 an exam-group course starts as a "Test Series" (owner sets the real prices in Pricing): 1 / 3 / 6 months / a year.
+// Its plans run their full days (no 30 April cap: an exam course has no school year — StudentSubscription.computeExpiry).
+const EXAM_START_PRICES = { monthly_price: 149, quarterly_price: 349, halfyearly_price: 549, yearly_price: 899 };
+const startPrices = key => (groupOf(key) === 'exam' ? EXAM_START_PRICES : START_PRICES);
 let _map = new Map();   // course name → key (from the database)
 async function refresh() {
   try {
@@ -44,11 +79,11 @@ async function ensureCourses() {
       let batch = await Batch.findOne({ engine_key: c.key }), fresh = false;
       if (!batch) {
         batch = await Batch.findOne({ name: c.name, $or: [{ engine_key: '' }, { engine_key: { $exists: false } }] });
-        if (!batch) batch = new Batch({ name: c.name, icon: '🎓', kind: 'exam', standard: c.standard, medium: c.medium, board: 'Maharashtra', pricing_type: 'paid', ...START_PRICES });
+        if (!batch) batch = new Batch({ name: c.name, icon: '🎓', kind: 'exam', standard: c.standard, medium: c.medium, board: 'Maharashtra', pricing_type: 'paid', ...startPrices(c.key) });
         batch.engine_key = c.key; fresh = true;
       }
       if (!batch.kind) batch.kind = 'exam';
-      if (!require('./plans').PLANS.some(p => Number(batch[p.field]) > 0)) Object.assign(batch, START_PRICES);
+      if (!require('./plans').PLANS.some(p => Number(batch[p.field]) > 0)) Object.assign(batch, startPrices(c.key));
       let added = 0;
       for (const s of d.subjects) {
         const al = (s.aliases || []).map(x => String(x).toLowerCase());
@@ -94,4 +129,6 @@ function resolveName(name) {
 }
 // { course name: key } for the app (only the courses that really carry a key)
 const mapObject = () => Object.fromEntries(_map);
-module.exports = { ensureCourses, COURSES, KEYS, START_PRICES, refresh, start, keyOf, courseOf, mapObject, linkedName, resolveName, isEngineStudent, engineTests, LESSON_TESTS };
+// { key: group } for the app (every course line, also the ones not made yet)
+const groupsObject = () => Object.fromEntries(COURSES.map(c => [c.key, c.group || 'school']));
+module.exports = { ensureCourses, COURSES, KEYS, START_PRICES, EXAM_START_PRICES, startPrices, GROUPS, groupOf, groupOfName, groupsObject, COMING_SOON, comingSoon, refresh, start, keyOf, courseOf, mapObject, linkedName, resolveName, isEngineStudent, engineTests, LESSON_TESTS };

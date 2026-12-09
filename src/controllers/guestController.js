@@ -147,6 +147,7 @@ exports.listBatches = asyncHandler(async (_req, res) => {
       subjects: (b.subjects || []).map(s => s.name),
       free_tests: free[b.name] || 0,
       engine_key: require('../utils/engineCourses').keyOf(b.name) || undefined,
+      engine_group: require('../utils/engineCourses').groupOfName(b.name),
     })),
   });
 });
@@ -580,7 +581,7 @@ exports.adminLeadPaid = asyncHandler(async (req, res) => {
   const student = await User.findOne({ role: 'student', student_code: acct.code });
   if (!student) throw new AppError('Account सापडलं नाही', 404);
   const base = student.expiry_date && student.expiry_date > new Date() && student.free_tier !== true ? student.expiry_date : new Date();
-  const expiry = StudentSubscription.computeExpiry(period, base);
+  const expiry = StudentSubscription.computeExpiry(period, base, 1, lead.batch);
   const id = 'manual_' + Date.now();
   await StudentSubscription.create({
     student_user_id: student.user_id, student_code: student.student_code, batch: lead.batch, period, amount, currency: 'INR',
