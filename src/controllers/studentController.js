@@ -58,6 +58,7 @@ function serializeStudent(student) {
     access_level: hasFullAccess(student) ? 'full' : 'free',
     // free plan: the day its free days end (Admin shows 🔒 बंद / ⏳ बाकी); '' = no such limit
     free_until: freeUntil(student)?.toISOString() || '',
+    maha_free_n: student.maha_free_n || 0,
   };
 }
 
@@ -405,6 +406,18 @@ exports.selfRegister = asyncHandler(async (req, res) => {
     if (friend && friend.mobile !== mobile) friendCode = friend.student_code;
   }
 
+  // 📨 a signed Telegram link (utils/tgLink.js): keep the Telegram id; a friend brought by someone (r) on an exam course
+  // gets one free day more (3 instead of FREE_DAYS_EXAM 2). An unsigned or wrong link is ignored quietly.
+  const tgFields = {};
+  const tgl = require('../utils/tgLink').check(req.body.tg_id, req.body.tg_r, req.body.tg_k);
+  if (tgl) {
+    tgFields.tg_id = tgl.tg;
+    if (tgl.r && require('../utils/engineCourses').groupOfName(assignedBatches[0]) === 'exam') {
+      const d = (Number(process.env.FREE_DAYS_EXAM) > 0 ? Number(process.env.FREE_DAYS_EXAM) : 2) + 1;
+      tgFields.free_extra_until = new Date(Date.now() + d * 864e5);
+    }
+  }
+
   // Auto-generate unique student_code from name
   const prefix = name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'STU';
   let student_code, attempts = 0;
@@ -435,6 +448,7 @@ exports.selfRegister = asyncHandler(async (req, res) => {
     request_source: 'self',
     referred_by_teacher: teacherDoc ? (teacherDoc.teacher_code || '') : '',
     referred_by_student: friendCode,
+    ...tgFields,
     pin_hash:       User.hashPin(pin),
   });
   });

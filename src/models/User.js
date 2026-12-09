@@ -51,6 +51,11 @@ const userSchema = new mongoose.Schema(
     // free chapters (utils/contentAccess.js). Cleared when a payment activates
     // them. Existing students default to false, i.e. nothing changes for them.
     free_tier:        { type: Boolean, default: false },
+    // 📨 Telegram funnel (owner 2026-12-09, utils/tgLink.js): the signed Telegram id from the Play link, the end of free
+    // days given on top (a referred friend's 3rd day, the Telegram rewards) and the extra free महा-Tests earned (every 5 friends)
+    tg_id:            { type: String, default: '' },
+    free_extra_until: { type: Date, default: null },
+    maha_free_n:      { type: Number, default: 0 },
     // 🎁 the free days are over (4थी / 7वी): the Digital Teacher's first-payment offer — utils/freeEndOffer.js
     free_end_offer:   { at: { type: Date, default: null }, percent: { type: Number, default: 0 }, ends: { type: Date, default: null } },
     // 📦 a free child's test numbers from the phone (day packet, owner 2026-12-05): n tests, best/of, last, ls lessons,

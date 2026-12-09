@@ -158,7 +158,9 @@ function freeUntil(userDoc) {
       : (Number(process.env.FREE_DAYS) > 0 ? Number(process.env.FREE_DAYS) : 5);
   const start = new Date(process.env.FREE_LOCK_START || '2026-11-15T22:00:00+05:30').getTime();
   const grace = Number(process.env.FREE_GRACE_DAYS) >= 0 && process.env.FREE_GRACE_DAYS !== undefined && process.env.FREE_GRACE_DAYS !== '' ? Number(process.env.FREE_GRACE_DAYS) : 2;
-  return new Date(Math.max(created + days * DAY, start + grace * DAY));
+  // 📨 free days given on top (a Telegram friend's 3rd day, Telegram rewards — controllers/tgController.js)
+  const extra = userDoc.free_extra_until ? new Date(userDoc.free_extra_until).getTime() : 0;
+  return new Date(Math.max(created + days * DAY, start + grace * DAY, Number.isFinite(extra) ? extra : 0));
 }
 function freeWindowOver(userDoc) {
   const t = freeUntil(userDoc);
