@@ -290,6 +290,22 @@ async function addGroup(env, chat, from, now, welcome = true) {
     .bind(String(chat.id), clean(chat.title, 60), from?.id || 0, course, now).run();
   if (welcome) await say(env, chat.id, T(langOf(course)).gWelcome(bot(env)));
 }
+// 📢 a group's own invite link to its course's channel: joins through it are counted for that group (chat_member)
+async function groupInvite(env, g) {
+  if (g.inv) return g.inv;
+  const ch = Object.fromEntries(channels(env))[g.course]; if (!ch) return '';
+  const j = await tg(env, 'createChatInviteLink', { chat_id: ch, name: ('g' + g.chat).slice(0, 32) });
+  const link = j?.result?.invite_link || '';
+  if (link) await env.DB.prepare('UPDATE groups SET inv = ? WHERE chat = ?').bind(link, g.chat).run();
+  return link;
+}
+async function onChannelJoin(env, cm, now) {
+  const chat = cm.chat, was = cm.old_chat_member?.status, is = cm.new_chat_member?.status;
+  if (chat?.type !== 'channel' || !['left', 'kicked'].includes(was) || !['member', 'restricted'].includes(is)) return;
+  await env.DB.prepare("INSERT INTO groups (chat, kind, title, active, added_at, ch_joins) VALUES (?, 'channel', ?, 1, ?, 1) ON CONFLICT(chat) DO UPDATE SET ch_joins = ch_joins + 1").bind(String(chat.id), clean(chat.title, 60), now).run();
+  const name = String(cm.invite_link?.name || '');
+  if (/^g-?\d{3,20}$/.test(name)) await env.DB.prepare("UPDATE groups SET ch_joins = ch_joins + 1 WHERE chat = ? AND kind = 'group'").bind(name.slice(1)).run();
+}
 async function onMember(env, mc, now) {
   const chat = mc.chat, st = mc.new_chat_member?.status;
   if (chat.type === 'channel') {   // a channel the bot was made admin of: kept so the owner can read its id (GET /admin/channels)
@@ -501,6 +517,8 @@ async function deliver(env, row, now) {
     if (!g || !g.active || g.last_day === ist(now).day) return 'skip';
     const c = await content(env, g.course, ist(now).day); if (!c) return 'skip';
     const link = deep(env, 'g_' + g.chat), lt = T(langOf(g.course)), mk = { inline_keyboard: [[{ text: lt.dailyBtn, url: link }]] };
+    const inv = await groupInvite(env, g).catch(() => '');
+    if (inv) mk.inline_keyboard.push([{ text: lt.chJoin, url: inv }]);
     j = (await sendCard(env, g.chat, `grp:${g.course}:${c.day}`, lt.gCap(bot(env), link), mk)) || await say(env, g.chat, `${lt.dailyHead}\n\n${questionsText(c.qs)}\n\n${lt.gCap(bot(env), link)}`, mk);
     if (j?.ok) await env.DB.prepare('UPDATE groups SET posts = posts + 1, last_day = ? WHERE chat = ?').bind(ist(now).day, g.chat).run();
   } else if (row.kind === 'ch_polls') {
@@ -552,9 +570,10 @@ async function funnel(env) {
   const all = q => env.DB.prepare(q).all().then(r => r.results || []);
   const F = "COUNT(u.tg) AS starts, SUM(u.intro_i = 5) AS intro, SUM(u.installed_at > 0) AS installs, SUM(u.test_at > 0) AS tests, SUM(u.maha_at > 0) AS maha, SUM(u.paid_at > 0) AS paid";
   return {
-    totals: (await all(`SELECT ${F}, (SELECT COALESCE(SUM(posts), 0) FROM groups WHERE kind = 'group') AS cards FROM users u WHERE u.tg > 0`))[0] || {},
+    totals: (await all(`SELECT ${F}, (SELECT COALESCE(SUM(posts), 0) FROM groups WHERE kind = 'group') AS cards, (SELECT COALESCE(SUM(ch_joins), 0) FROM groups WHERE kind = 'channel') AS ch_joins FROM users u WHERE u.tg > 0`))[0] || {},
+    channels: await all("SELECT chat, title, ch_joins FROM groups WHERE kind = 'channel'"),
     by_src: await all(`SELECT u.src AS src, ${F} FROM users u WHERE u.tg > 0 GROUP BY u.src ORDER BY starts DESC`),
-    by_group: await all(`SELECT g.chat AS chat, g.title AS title, g.posts AS cards, g.active AS active, ${F} FROM groups g LEFT JOIN users u ON u.grp = g.chat WHERE g.kind = 'group' GROUP BY g.chat ORDER BY starts DESC, cards DESC LIMIT 100`),
+    by_group: await all(`SELECT g.chat AS chat, g.title AS title, g.posts AS cards, g.ch_joins AS ch_joins, g.active AS active, ${F} FROM groups g LEFT JOIN users u ON u.grp = g.chat WHERE g.kind = 'group' GROUP BY g.chat ORDER BY starts DESC, cards DESC LIMIT 100`),
     by_ref: await all(`SELECT r.name AS name, r.ref_code AS ref_code, r.code AS code, ${F}, (SELECT COUNT(*) FROM rewards w WHERE w.ben_tg = r.tg AND w.status = 'granted') AS rewards FROM users r JOIN users u ON u.ref_by = r.tg GROUP BY r.tg ORDER BY tests DESC, starts DESC LIMIT 20`),
     rewards: await all("SELECT why, status, COUNT(*) AS n FROM rewards GROUP BY why, status"),
   };
@@ -579,6 +598,7 @@ export default {
           else if (up.callback_query) await onCallback(env, up.callback_query, now);
           else if (up.inline_query) await onInline(env, up.inline_query, now);
           else if (up.my_chat_member) await onMember(env, up.my_chat_member, now);
+          else if (up.chat_member) await onChannelJoin(env, up.chat_member, now);
         } catch (e) { console.log('update', e?.message); }
         return new Response('ok');   // always 200: Telegram would send the same update again and again
       }
@@ -598,7 +618,7 @@ export default {
       }
       if (path === '/admin/setup' && req.method === 'POST') {
         if (!adminOk(env, req)) return json(env, { error: 'forbidden' }, 403);
-        const j = await tg(env, 'setWebhook', { url: `${url.origin}/webhook`, secret_token: env.TG_WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query', 'inline_query', 'my_chat_member'], drop_pending_updates: true });
+        const j = await tg(env, 'setWebhook', { url: `${url.origin}/webhook`, secret_token: env.TG_WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query', 'inline_query', 'my_chat_member', 'chat_member'], drop_pending_updates: true });
         return json(env, { ok: !!j.ok, description: j.description || '' });
       }
       if (path === '/admin/channels' && req.method === 'GET') {

@@ -38,6 +38,7 @@ const tgSrv = http.createServer(async (req, res) => {
   const method = m[2]; calls.push({ method, body });
   if (body.chat_id != null && blocked.has(String(body.chat_id))) { res.statusCode = 403; return res.end(JSON.stringify({ ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' })); }
   if (method === 'getChatMember') return res.end(JSON.stringify({ ok: true, result: { status: admins.has(String(body.user_id)) ? 'administrator' : 'member' } }));
+  if (method === 'createChatInviteLink') return res.end(JSON.stringify({ ok: true, result: { invite_link: 'https://t.me/+inv' + body.name, name: body.name } }));
   if (method === 'sendPhoto') return res.end(JSON.stringify({ ok: true, result: { message_id: ++mid, photo: [{ file_id: 'small' }, { file_id: 'FILE' + (++fid) }] } }));
   res.end(JSON.stringify({ ok: true, result: { message_id: ++mid } }));
 }).listen(TGP);
@@ -256,6 +257,9 @@ try {
   const gp = s.find(c => String(c.body.chat_id) === '-5001' && c.method === 'sendPhoto');
   ok(gp && gp.body.photo?.file && textOf(gp).includes('@NKsEduOrbitBot') && btns(gp)[0]?.url === 'https://t.me/NKsEduOrbitBot?start=g_-5001', 'group card at 8 am: picture, "उत्तरे आणि कारण 👉 @bot", its own g_ link', JSON.stringify(t));
   ok(!week.daily['tet1-mr'][D1].some(q => textOf(gp).includes(q.why.slice(0, 15))), 'group card has no answers');
+  const invc = s.find(c => c.method === 'createChatInviteLink');
+  ok(invc && invc.body.chat_id === '@ch_tet1' && invc.body.name === 'g-5001' && btns(gp).some(b => b.url === 'https://t.me/+invg-5001'), "group card: the group's own channel invite link (createChatInviteLink, name g<chat>)");
+  for (const nm of ['g-5001', 'g-5001', '']) await hook({ chat_member: { chat: { id: -100777, type: 'channel', title: 'MAHATET पेपर 1' }, from: user(2000 + upd, 'X'), date: 0, old_chat_member: { status: 'left', user: user(2000 + upd, 'X') }, new_chat_member: { status: 'member', user: user(2000 + upd, 'X') }, ...(nm ? { invite_link: { invite_link: 'https://t.me/+inv' + nm, name: nm } } : {}) } });
   const polls = s.filter(c => c.method === 'sendPoll' && c.body.chat_id === '@ch_tet1');
   ok(polls.length === 3 && polls.every(p => p.body.type === 'quiz' && !p.body.explanation && p.body.options.length === 4) && polls[0].body.question === week.daily['tet1-mr'][D1][0].q, 'channel 8 am: 3 quiz polls (no explanation) from the day\'s engine questions');
   ok(s.some(c => c.body.chat_id === '@ch_tet1' && /start=c_tet1-mr/.test(JSON.stringify(c.body.reply_markup || ''))), 'channel: a button to the bot (c_<course>)');
@@ -314,7 +318,8 @@ try {
   const g1 = (f.by_group || []).find(g => g.chat === '-5001');
   const rA = (f.by_ref || []).find(r => r.ref_code === aRef);
   ok(f.totals?.starts >= 10 && f.totals.installs >= 8 && f.totals.cards >= 1 && f.totals.maha >= 1 && f.totals.paid >= 1, 'funnel totals: starts → intro → installs → tests → महा-Test → paid', JSON.stringify(f.totals));
-  ok(g1 && g1.cards >= 1 && g1.starts === 1 && g1.tests === 1, 'funnel by group: card → start → test', JSON.stringify(g1));
+  ok(g1 && g1.cards >= 1 && g1.ch_joins === 2 && g1.starts === 1 && g1.tests === 1, 'funnel by group: card → channel joins (its invite link) → start → test', JSON.stringify(g1));
+  ok(f.totals.ch_joins === 3 && (f.channels || []).some(c => c.chat === '-100777' && c.ch_joins === 3), 'funnel: all channel joins counted', JSON.stringify(f.channels));
   ok(rA && rA.tests >= 5 && rA.paid >= 1, 'funnel by referrer (top referrers)', JSON.stringify(rA));
   void zRow;
 } catch (e) {

@@ -20,8 +20,8 @@ BOT_OFF = "0"            # "1" = nothing is sent (updates still saved)
 WEEK_CAP = "3"           # non-daily messages to one person in 7 days
 SEND_PER_RUN = "40"      # messages a cron run sends (free plan: 50 calls a run)
 # one channel per exam course: "@channel_username" or "-100…" id; "" = that channel is off.
-# The 3 Marathi channels (owner 2026-12-09) wait for their links; English channels are ready but off.
-CHANNELS = '{"tet1-mr":"","tet2ms-mr":"","tet2ss-mr":"","tet1-en":"","tet2ms-en":"","tet2ss-en":""}'
+# The 3 Marathi channels (owner 2026-12-09, the bot is admin there); English channels are ready but off ("").
+CHANNELS = '{"tet1-mr":"@NksTETpaper1","tet2ms-mr":"@NKsMahaTET2MS","tet2ss-mr":"@NKsTET2SS","tet1-en":"","tet2ms-en":"","tet2ss-en":""}'
 
 [[d1_databases]]
 binding = "DB"

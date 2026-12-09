@@ -36,7 +36,9 @@ CREATE INDEX IF NOT EXISTS users_grp ON users (grp);
 CREATE TABLE IF NOT EXISTS groups (
   chat TEXT PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'group', title TEXT NOT NULL DEFAULT '',
   admin_tg INTEGER NOT NULL DEFAULT 0, course TEXT NOT NULL DEFAULT 'tet1-mr', hour INTEGER NOT NULL DEFAULT 8,
-  active INTEGER NOT NULL DEFAULT 1, added_at INTEGER NOT NULL DEFAULT 0, posts INTEGER NOT NULL DEFAULT 0, last_day TEXT NOT NULL DEFAULT ''
+  active INTEGER NOT NULL DEFAULT 1, added_at INTEGER NOT NULL DEFAULT 0, posts INTEGER NOT NULL DEFAULT 0, last_day TEXT NOT NULL DEFAULT '',
+  inv TEXT NOT NULL DEFAULT '',            -- a group: its own invite link to its course's channel (createChatInviteLink, name g<chat>)
+  ch_joins INTEGER NOT NULL DEFAULT 0      -- a group: channel joins through its link · a channel: all joins seen
 );
 
 -- the courses the bot offers (from the server's course registry, written by tools/engine-pack/tg-week.cjs --upload)
