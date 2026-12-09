@@ -1,0 +1,36 @@
+# 📨 Telegram funnel bot for the exam courses (owner 2026-12-09) — one bot (@NKsEduOrbitBot) for every exam, one channel
+# per exam course. Cloudflare Workers + D1 + KV, free plan. Render is called ONLY when a reward is earned (POST
+# /api/tg/reward); payment stays in the app. LOCAL ONLY until the owner deploys it (scratchpad/agents/tg-owner-kit.md).
+# Secrets (typed by the owner in the terminal — never in chat or git):
+#   TG_TOKEN           the bot token from BotFather
+#   TG_WEBHOOK_SECRET  any long random text; Telegram sends it back on every update (setup sets it)
+#   TG_SHARED_SECRET   the same long random text as TG_SHARED_SECRET on Render (rewards + signed Play links)
+#   ADMIN_KEY          the Admin box / setup / tick key
+name = "nks-tg-bot"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+TG_API = "https://api.telegram.org"
+BOT_USERNAME = "NKsEduOrbitBot"
+PLAY_ID = "com.nkseduorbit.student"
+BACKEND_URL = "https://teachingboard-backend.onrender.com"
+RANK_URL = ""            # the rank worker (rank-worker/) for the Monday top 10; "" = no top 10
+BOT_OFF = "0"            # "1" = nothing is sent (updates still saved)
+WEEK_CAP = "3"           # non-daily messages to one person in 7 days
+SEND_PER_RUN = "40"      # messages a cron run sends (free plan: 50 calls a run)
+# one channel per exam course: "@channel_username" or "-100…" id; "" = that channel is off.
+# The 3 Marathi channels (owner 2026-12-09) wait for their links; English channels are ready but off.
+CHANNELS = '{"tet1-mr":"","tet2ms-mr":"","tet2ss-mr":"","tet1-en":"","tet2ms-en":"","tet2ss-en":""}'
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nks-tg"
+database_id = "00000000-0000-0000-0000-000000000000"   # placeholder: `wrangler d1 create nks-tg`, then put its id here
+
+[[kv_namespaces]]
+binding = "CARDS"            # the PNG cards (tools/engine-pack/tg-week.cjs --upload)
+id = "00000000000000000000000000000000"                 # placeholder: `wrangler kv namespace create CARDS`
+
+[triggers]
+crons = ["* * * * *"]        # every minute: plans each IST hour once, then sends a few from the queue

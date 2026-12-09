@@ -1,0 +1,326 @@
+// End-to-end test of the Telegram funnel bot on this computer: wrangler dev (local D1 + KV) + a fake Telegram Bot API +
+// a fake rank worker + the REAL local backend (127.0.0.1:4999, local mongod, started with TG_SHARED_SECRET) for rewards.
+// The content is made by tools/engine-pack/tg-week.cjs from the engine pack and uploaded with its --upload (local).
+//   node test/run.mjs            (needs: local mongod 27999 + backend 4999 with TG_SHARED_SECRET=test-tg-shared-secret-1234567890)
+import { spawn, execFileSync } from 'node:child_process';
+import http from 'node:http';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), ROOT = path.resolve(DIR, '../..');
+const require = createRequire(import.meta.url);
+const STATE = path.join(DIR, '.wrangler', 'test-state-' + Date.now());
+const PORT = 8790, TGP = 4811, RANKP = 4812, BE = 'http://127.0.0.1:4999';
+const SHARED = 'test-tg-shared-secret-1234567890', WH = 'test-webhook-secret', ADMIN = 'test-admin-key';
+const W = `http://127.0.0.1:${PORT}`, IST = 19800000, DAY = 864e5, HOUR = 36e5;
+const TET = 'MAHATET पेपर 1 (1ली–5वी, मराठी माध्यम)';
+const DEV = /[ऀ-ॿ]/;
+let pass = 0, fail = 0;
+const ok = (c, m, extra = '') => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : '  ' + String(extra).slice(0, 300))); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ── fake Telegram: records every call ──
+const calls = [], blocked = new Set(), admins = new Set();
+let mid = 0, fid = 0;
+const tgSrv = http.createServer(async (req, res) => {
+  let raw = Buffer.alloc(0); for await (const c of req) raw = Buffer.concat([raw, c]);
+  const m = req.url.match(/^\/bot([^/]+)\/(\w+)$/); res.setHeader('content-type', 'application/json');
+  if (!m || m[1] !== 'test-tg-token') { res.statusCode = 401; return res.end('{"ok":false}'); }
+  let body = {};
+  if (/multipart/.test(req.headers['content-type'] || '')) {
+    const fd = await new Request('http://x', { method: 'POST', headers: { 'content-type': req.headers['content-type'] }, body: raw }).formData();
+    for (const [k, v] of fd) body[k] = typeof v === 'string' ? v : { file: v.name, size: v.size };
+    if (body.reply_markup) body.reply_markup = JSON.parse(body.reply_markup);
+  } else body = raw.length ? JSON.parse(raw.toString()) : {};
+  const method = m[2]; calls.push({ method, body });
+  if (body.chat_id != null && blocked.has(String(body.chat_id))) { res.statusCode = 403; return res.end(JSON.stringify({ ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' })); }
+  if (method === 'getChatMember') return res.end(JSON.stringify({ ok: true, result: { status: admins.has(String(body.user_id)) ? 'administrator' : 'member' } }));
+  if (method === 'sendPhoto') return res.end(JSON.stringify({ ok: true, result: { message_id: ++mid, photo: [{ file_id: 'small' }, { file_id: 'FILE' + (++fid) }] } }));
+  res.end(JSON.stringify({ ok: true, result: { message_id: ++mid } }));
+}).listen(TGP);
+// ── fake rank worker: the महा-Test top 10 ──
+const rankSrv = http.createServer((req, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ rank: 0, of: 40, top: [{ name: 'प्रिया', district: 'सातारा', score: 141, total: 150 }, { name: 'Amol', district: 'Latur', score: 139, total: 150 }] })); }).listen(RANKP);
+
+// ── time (IST) ──
+const istDay = ms => new Date(ms + IST).toISOString().slice(0, 10);
+const at = (day, h) => Date.parse(day + 'T00:00:00Z') - IST + h * HOUR;
+const addDays = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
+const dowOf = day => new Date(day + 'T00:00:00Z').getUTCDay();
+const D0 = istDay(Date.now());
+const nextDow = (dow, from = D0) => { for (let i = 1; i < 8; i++) { const d = addDays(from, i); if (dowOf(d) === dow) return d; } };
+const SAT = nextDow(6), SUN = addDays(SAT, 1), MON = addDays(SAT, 2);
+
+// ── content from the engine pack (the builder) and the worker ──
+const OUT = path.join(STATE, 'content');
+console.log('building a week of content from the engine pack…');
+execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs'), '--from', D0, '--days', '8', '--out', OUT], { stdio: 'inherit' });
+fs.writeFileSync(path.join(DIR, '.dev.vars'), `TG_TOKEN=test-tg-token\nTG_WEBHOOK_SECRET=${WH}\nTG_SHARED_SECRET=${SHARED}\nADMIN_KEY=${ADMIN}\n`);
+const WR = [path.join(ROOT, 'TeachingBoard-backend/wa-worker/node_modules/wrangler/bin/wrangler.js')];
+execFileSync(process.execPath, [...WR, 'd1', 'execute', 'nks-tg', '--local', '--persist-to', STATE, '--file=schema.sql'], { cwd: DIR, stdio: 'ignore' });
+execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs'), '--upload', '--out', OUT, '--persist-to', STATE, '--match', `^(share:|sat:mr|feat:mr:|grp:tet1-mr:${D0}|grp:tet1-mr:${addDays(D0, 1)})`], { stdio: 'inherit' });
+const week = JSON.parse(fs.readFileSync(path.join(OUT, 'week.json'), 'utf8'));
+const CH = JSON.stringify({ 'tet1-mr': '@ch_tet1', 'tet1-en': '', 'tet2ms-mr': '', 'tet2ss-mr': '' });
+const wr = spawn(process.execPath, [...WR, 'dev', '--local', '--port', String(PORT), '--persist-to', STATE, '--var', `TG_API:http://127.0.0.1:${TGP}`, '--var', `BACKEND_URL:${BE}`, '--var', `RANK_URL:http://127.0.0.1:${RANKP}`, '--var', `CHANNELS:${CH}`], { cwd: DIR, stdio: ['ignore', 'pipe', 'pipe'] });
+let wlog = ''; wr.stdout.on('data', d => { wlog += d; }); wr.stderr.on('data', d => { wlog += d; });
+const cleanup = () => { try { wr.kill(); } catch { /* gone */ } tgSrv.close(); rankSrv.close(); try { fs.unlinkSync(path.join(DIR, '.dev.vars')); } catch { /* none */ } };
+for (let i = 0; i < 60; i++) { try { if ((await fetch(W + '/')).ok) break; } catch { /* not yet */ } await sleep(500); }
+
+// ── helpers ──
+let upd = 0;
+const hook = (u, secret = WH) => fetch(W + '/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': secret }, body: JSON.stringify({ update_id: ++upd, ...u }) });
+const user = (id, name) => ({ id, is_bot: false, first_name: name });
+const pm = (id, name, text) => hook({ message: { message_id: ++upd, from: user(id, name), chat: { id, type: 'private' }, date: 0, text } });
+const cb = (id, name, data) => hook({ callback_query: { id: 'cq' + (++upd), from: user(id, name), message: { message_id: 1, chat: { id, type: 'private' } }, data } });
+const gm = (chat, id, name, text) => hook({ message: { message_id: ++upd, from: user(id, name), chat: { id: chat, type: 'group', title: 'TET Group' }, date: 0, text } });
+const tick = now => fetch(W + '/tick', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN }, body: JSON.stringify({ now }) }).then(r => r.json());
+const app = b => fetch(W + '/app', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(async r => ({ s: r.status, j: await r.json() }));
+const sig = (tg, r) => crypto.createHmac('sha256', SHARED).update(`link|${tg}|${r}`).digest('hex').slice(0, 16);
+const to = chat => calls.filter(c => String(c.body.chat_id) === String(chat));
+const textOf = c => c.body.text || c.body.caption || '';
+const since = n => calls.slice(n);
+const last = chat => to(chat).slice(-1)[0];
+const btns = c => (c?.body?.reply_markup?.inline_keyboard || []).flat();
+const refFrom = url => new URLSearchParams(decodeURIComponent(new URL(url).searchParams.get('referrer') || ''));
+
+const mongoose = require(path.join(ROOT, 'TeachingBoard-backend/node_modules/mongoose'));
+await mongoose.connect('mongodb://127.0.0.1:27999/tbfig');
+const Users = mongoose.connection.db.collection('users');
+const RUN = String(Date.now()).slice(-5), mob = n => '97' + RUN + String(n).padStart(3, '0');
+async function register(name, n, tgId, r, k) {
+  const res = await fetch(BE + '/api/students/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, mobile: mob(n), pin: '5827', batch: TET, tg_id: tgId == null ? undefined : String(tgId), tg_r: r, tg_k: k }) });
+  return res.json();
+}
+async function direct(name, n, tgId) {   // an account made straight in the local DB (the server's 5-an-hour sign-up limit)
+  const code = ('T' + RUN + n).toUpperCase();
+  await Users.insertOne({ user_id: 'student-' + crypto.randomUUID(), name, role: 'student', student_code: code, mobile: mob(n), status: 'active', free_tier: true, assigned_batches: [TET], tg_id: String(tgId), created_at: new Date(), updated_at: new Date(), approved_by: 'auto', request_source: 'self' });
+  return code;
+}
+// the reward ids of this test's Telegram ids are used again on every run: clear them in the LOCAL DB first
+await mongoose.connection.db.collection("tgrewards").deleteMany({ rid: { $regex: "^(join|paid|five|top)_" } });
+const stu = code => Users.findOne({ student_code: code });
+const near = (d, ms, tol = 5 * 60e3) => d && Math.abs(new Date(d).getTime() - ms) < tol;
+
+try {
+  ok((await (await fetch(BE + '/api/tg/reward', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).json()).message === 'bad key', 'backend: /api/tg/reward refuses a call without the key');
+  ok((await hook({ message: { from: user(1, 'x'), chat: { id: 1, type: 'private' }, text: '/start' } }, 'wrong')).status === 401, 'webhook refuses a wrong secret');
+
+  // ── A: /start with no payload → today's 3 answers with reasons → the paper ──
+  let n0 = calls.length;
+  await pm(1001, 'Asha', '/start');
+  const aMsgs = since(n0).filter(c => String(c.body.chat_id) === '1001');
+  const today = week.daily['tet1-mr'][D0];
+  ok(aMsgs[0] && today.every(q => textOf(aMsgs[0]).includes(q.why.slice(0, 20).replace(/&/g, '&amp;').replace(/</g, '&lt;'))), "/start: today's 3 answers with their reasons", textOf(aMsgs[0]).slice(0, 200));
+  const pick = btns(aMsgs[1]).map(b => b.callback_data);
+  ok(pick.length === 6 && pick.includes('p:tet1-mr') && pick.includes('p:tet2ss-en'), 'paper picker lists the registry exam courses (6, generic)', pick.join(','));
+  await cb(1001, 'Asha', 'p:tet1-mr');
+  ok(btns(last(1001)).some(b => b.callback_data === 'it'), 'after the paper: the 5-question test is offered');
+  // intro: answer 1 right, the rest wrong
+  await cb(1001, 'Asha', 'it');
+  const iq = JSON.parse(week.intro['tet1-mr'] ? JSON.stringify(week.intro['tet1-mr']) : '[]');
+  ok(iq.length === 5 && /प्रश्न 1\/5/.test(textOf(last(1001))), 'intro test: question 1/5 asked');
+  for (let i = 0; i < 5; i++) await cb(1001, 'Asha', `ia:${i}:${i === 0 ? iq[i].a : (iq[i].a + 1) % 4}`);
+  const done = to(1001).find(c => /तुमचे गुण: 1\/5/.test(textOf(c)));
+  ok(!!done, 'intro test: score 1/5', to(1001).slice(-3).map(textOf).join(' | ').slice(0, 300));
+  ok(done && /कमकुवत भाग/.test(textOf(done)) && textOf(done).includes(iq[1].s), 'intro test: the weak part is named (subject — lesson)', textOf(done).slice(0, 200));
+  const aApp = btns(done).find(b => /app/.test(b.text))?.url || '';
+  const ra = refFrom(aApp);
+  ok(/play\.google\.com/.test(aApp) && ra.get('utm_source') === 'telegram' && ra.get('course') === 'tet1-mr' && ra.get('tg') === '1001' && ra.get('r') === '' && ra.get('k') === sig('1001', ''), '▶ app घ्या: Play link with utm_source=telegram&course&tg&r&k (signed)', aApp);
+  ok(btns(done).some(b => b.switch_inline_query === ''), '📤 मित्रांना पाठवा button (inline share)');
+  n0 = calls.length; await cb(1001, 'Asha', 'it');
+  ok(/एकदाच/.test(textOf(since(n0)[since(n0).length - 1])), 'intro test is once only');
+  await cb(1001, 'Asha', 'do:1');
+  ok(/रोज सकाळी 8/.test(textOf(last(1001))), 'daily questions: opt-in');
+
+  // A registers in the app (signed link, nobody brought her) → 2 days, tg_id kept
+  const ar = await register('Asha Tg', 1, 1001, '', sig('1001', ''));
+  const A = ar.student_code; ok(!!A, 'A registers in the app', JSON.stringify(ar));
+  const aDoc = await stu(A);
+  ok(aDoc.tg_id === '1001' && !aDoc.free_extra_until, 'backend keeps the signed Telegram id; no extra day without a referrer');
+  ok((await app({ event: 'install', tg: '1001', r: '', k: 'bad', code: A })).s === 403, 'app report with a forged signature is refused');
+  const ai = await app({ event: 'install', tg: '1001', r: '', k: sig('1001', ''), code: A, course: 'tet1-mr' });
+  ok(ai.s === 200 && ai.j.ref_code, 'app reports install (phone → worker)', JSON.stringify(ai));
+  const aRef = ai.j.ref_code;
+
+  // ── group: A adds the bot ──
+  await hook({ my_chat_member: { chat: { id: -5001, type: 'group', title: 'TET Group' }, from: user(1001, 'Asha'), date: 0, old_chat_member: { status: 'left', user: { id: 9 } }, new_chat_member: { status: 'member', user: { id: 9 } } } });
+  ok(/settime/.test(textOf(last(-5001))), 'bot added to a group: welcome with /settime');
+  await gm(-5001, 1999, 'Other', '/settime 9');
+  ok(/admin/.test(textOf(last(-5001))), '/settime by a non-admin is refused');
+  await gm(-5001, 1001, 'Asha', '/settime 8');
+  ok(/8:00/.test(textOf(last(-5001))), '/settime 8 by the admin');
+
+  // ── B: /start r_<A> (a new id) ──
+  n0 = calls.length;
+  await pm(1002, 'Bala', '/start r_' + aRef);
+  ok(since(n0).some(c => String(c.body.chat_id) === '1002' && /आजची 3 उत्तरे/.test(textOf(c))), '/start r_<code>: answers shown');
+  await cb(1002, 'Bala', 'p:tet1-mr'); await cb(1002, 'Bala', 'it');
+  for (let i = 0; i < 5; i++) await cb(1002, 'Bala', `ia:${i}:${iq[i].a}`);
+  const bDone = to(1002).find(c => /गुण: 5\/5/.test(textOf(c)));
+  const rb = refFrom(btns(bDone).find(b => /app/.test(b.text))?.url || 'https://x/?referrer=');
+  ok(rb.get('r') === aRef && rb.get('k') === sig('1002', aRef) && /3 दिवस/.test(textOf(bDone)), 'referred friend: link carries r=<A> and says 3 free days', textOf(bDone).slice(0, 160));
+  const br = await register('Bala Tg', 2, 1002, aRef, sig('1002', aRef)); const B = br.student_code; if (!B) console.log("B register", JSON.stringify(br));
+  ok(near((await stu(B)).free_extra_until, Date.now() + 3 * DAY), 'backend: the referred friend gets 3 free days (free_extra_until)');
+  // the install report closes the reminder; the first test earns A +2 days
+  await app({ event: 'install', tg: '1002', r: aRef, k: sig('1002', aRef), code: B, course: 'tet1-mr' });
+  ok(!(await stu(A)).free_extra_until, 'install alone earns nothing');
+  n0 = calls.length;
+  await app({ event: 'test', tg: '1002', r: aRef, k: sig('1002', aRef), code: B });
+  const aAfter = await stu(A);
+  ok(near(aAfter.free_extra_until, aDoc.created_at.getTime() + 4 * DAY, 10 * 60e3), 'friend joined + 1 test → A +2 days (2 own + 2)', String(aAfter.free_extra_until));
+  ok(since(n0).some(c => String(c.body.chat_id) === '1001' && /\+2 मोफत दिवस/.test(textOf(c))), 'A is told in the bot (+2 मोफत दिवस)');
+  await app({ event: 'test', tg: '1002', r: aRef, k: sig('1002', aRef), code: B });
+  ok(String((await stu(A)).free_extra_until) === String(aAfter.free_extra_until), 'idempotent: the same test report again adds nothing');
+  const dup = await fetch(BE + '/api/tg/reward', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Tg-Key': SHARED }, body: JSON.stringify({ rid: 'join_1002', code: A, kind: 'days', days: 2, why: 'join', friend_code: B, friend_tg: '1002' }) }).then(r => r.json());
+  ok(dup.dup === true && String((await stu(A)).free_extra_until) === String(aAfter.free_extra_until), 'idempotent on Render: the same reward id → dup, no new days');
+
+  // ── fake-account guards ──
+  await pm(1003, 'Chetan', '/start'); await cb(1003, 'Chetan', 'p:tet1-mr');
+  await pm(1003, 'Chetan', '/start r_' + aRef);   // not a new id any more
+  const cCode = await direct('Chetan Tg', 3, 1003);
+  await app({ event: 'install', tg: '1003', r: '', k: sig('1003', ''), code: cCode });
+  await app({ event: 'test', tg: '1003', r: '', k: sig('1003', ''), code: cCode });
+  ok(String((await stu(A)).free_extra_until) === String(aAfter.free_extra_until), 'guard: an old Telegram id opening a friend link earns nothing');
+  await pm(1004, 'Dev', '/start r_' + aRef);
+  ok((await app({ event: 'install', tg: '1004', r: aRef, k: sig('1004', aRef), code: A })).s === 409, "guard: a friend reporting A's own account is refused (one code = one Telegram id)");
+  await pm(1005, 'Esha', '/start r_' + aRef);
+  const er = await register('Esha NoTg', 5); const E = er.student_code;   // registered without the signed link
+  await app({ event: 'install', tg: '1005', r: aRef, k: sig('1005', aRef), code: E });
+  await app({ event: 'test', tg: '1005', r: aRef, k: sig('1005', aRef), code: E });
+  ok(String((await stu(A)).free_extra_until) === String(aAfter.free_extra_until), 'guard: an account not made from the Telegram link is refused on Render');
+  n0 = calls.length; await pm(1001, 'Asha', '/invite');
+  const inv = since(n0).find(c => c.method === 'sendPhoto' && String(c.body.chat_id) === '1001');
+  ok(inv && /आलेले मित्र: <b>1<\/b>/.test(textOf(inv)) && textOf(inv).includes('t.me/NKsEduOrbitBot?start=r_' + aRef) && inv.body.photo?.file, '/invite: share card (picture) with the link and the reward count (1 friend)', textOf(inv).slice(-200));
+
+  // 5 friends → the next महा-Test free; a friend pays → +1 month
+  for (let i = 0; i < 4; i++) {
+    const id = 1011 + i; await pm(id, 'F' + i, '/start r_' + aRef);
+    const code = await direct('Friend ' + i, 11 + i, id);
+    await app({ event: 'install', tg: String(id), r: aRef, k: sig(String(id), aRef), code });
+    await app({ event: 'test', tg: String(id), r: aRef, k: sig(String(id), aRef), code });
+  }
+  ok(((await stu(A)).maha_free_n || 0) === 1, 'every 5 friends → 1 free महा-Test (maha_free_n = 1)', (await stu(A)).maha_free_n);
+  const before = (await stu(A)).free_extra_until;
+  await app({ event: 'paid', tg: '1011', r: aRef, k: sig('1011', aRef), code: ('T' + RUN + 11).toUpperCase() });
+  ok(String((await stu(A)).free_extra_until) === String(before), 'guard: a "paid" report for a friend who has not paid gives nothing');
+  await Users.updateOne({ student_code: B }, { $set: { free_tier: false, expiry_date: new Date(Date.now() + 30 * DAY) } });
+  await app({ event: 'paid', tg: '1002', r: aRef, k: sig('1002', aRef), code: B });
+  ok(near((await stu(A)).free_extra_until, new Date(before).getTime() + 30 * DAY, 10 * 60e3), 'friend bought the Test Series → A +1 month');
+
+  // ── group link: the admin earns the same; a pending reward waits for the admin's app account ──
+  await pm(1020, 'Hari', '/start g_-5001');
+  const hCode = await direct('Hari', 20, 1020);
+  await app({ event: 'install', tg: '1020', r: 'g' + (5001).toString(36), k: sig('1020', 'g' + (5001).toString(36)), code: hCode });
+  n0 = calls.length;
+  await app({ event: 'test', tg: '1020', r: 'g' + (5001).toString(36), k: sig('1020', 'g' + (5001).toString(36)), code: hCode });
+  ok(since(n0).some(c => String(c.body.chat_id) === '1001' && /group मधून/.test(textOf(c)) && !/commission/i.test(textOf(c))), 'g_<group> friend → the group admin gets "मोफत दिवस" (no "commission")');
+  await hook({ my_chat_member: { chat: { id: -5002, type: 'supergroup', title: 'Zeta' }, from: user(1030, 'Zed'), date: 0, old_chat_member: { status: 'left', user: { id: 9 } }, new_chat_member: { status: 'administrator', user: { id: 9 } } } });
+  await pm(1031, 'Ira', '/start g_-5002');
+  const iCode = await direct('Ira', 31, 1031), rg2 = 'g' + (5002).toString(36);
+  await app({ event: 'install', tg: '1031', r: rg2, k: sig('1031', rg2), code: iCode });
+  await app({ event: 'test', tg: '1031', r: rg2, k: sig('1031', rg2), code: iCode });
+  await pm(1030, 'Zed', '/start'); await cb(1030, 'Zed', 'p:tet1-mr');
+  const zCode = await direct('Zed', 30, 1030);
+  await app({ event: 'install', tg: '1030', r: '', k: sig('1030', ''), code: zCode });
+  ok(near((await stu(zCode)).free_extra_until, Date.now() + 4 * DAY, 10 * 60e3), 'a reward waits (pending) until the admin has an app account, then it is given');
+
+  // ── inline share ──
+  n0 = calls.length;
+  await hook({ inline_query: { id: 'iq1', from: user(1001, 'Asha'), query: '', offset: '' } });
+  const ans = since(n0).find(c => c.method === 'answerInlineQuery');
+  const r0 = ans?.body.results?.[0];
+  ok(r0 && r0.type === 'photo' && r0.photo_file_id && r0.caption.includes('start=r_' + aRef) && r0.reply_markup.inline_keyboard[0][0].url.includes('r_' + aRef), 'inline share: the share card (cached picture) with r_<code> and ▶ सुरू करा', JSON.stringify(r0).slice(0, 200));
+
+  // ── English medium: no Marathi anywhere ──
+  await pm(1050, 'John', '/start c_tet1-en');
+  await cb(1050, 'John', 'it');
+  const ie = week.intro['tet1-en'];
+  for (let i = 0; i < 5; i++) await cb(1050, 'John', `ia:${i}:${ie[i].a}`);
+  await cb(1050, 'John', 'do:1');
+  const en = to(1050);
+  ok(en.length >= 8 && en.every(c => !DEV.test(textOf(c) + JSON.stringify(c.body.reply_markup || {}))), `English medium: ${en.length} bot messages, no Devanagari`, en.map(textOf).find(t => DEV.test(t)));
+
+  // ── stop, 403 ──
+  await pm(1002, 'Bala', 'थांबवा');
+  ok(/एकही संदेश/.test(textOf(last(1002))), '"थांबवा" stops all messages');
+  await pm(1040, 'Kiran', '/start'); await cb(1040, 'Kiran', 'p:tet1-mr');
+  blocked.add('1040');
+  await app({ event: 'maha', tg: '1001', r: '', k: sig('1001', ''), code: A, week: SUN.replace(/-/g, ''), score: 120, total: 150, rank: 3, of: 40 });
+
+  // ── cron with time travel ──
+  const D1 = addDays(D0, 1);
+  n0 = calls.length; let t = await tick(at(D1, 8) + 60e3);
+  let s = since(n0);
+  const gp = s.find(c => String(c.body.chat_id) === '-5001' && c.method === 'sendPhoto');
+  ok(gp && gp.body.photo?.file && textOf(gp).includes('@NKsEduOrbitBot') && btns(gp)[0]?.url === 'https://t.me/NKsEduOrbitBot?start=g_-5001', 'group card at 8 am: picture, "उत्तरे आणि कारण 👉 @bot", its own g_ link', JSON.stringify(t));
+  ok(!week.daily['tet1-mr'][D1].some(q => textOf(gp).includes(q.why.slice(0, 15))), 'group card has no answers');
+  const polls = s.filter(c => c.method === 'sendPoll' && c.body.chat_id === '@ch_tet1');
+  ok(polls.length === 3 && polls.every(p => p.body.type === 'quiz' && !p.body.explanation && p.body.options.length === 4) && polls[0].body.question === week.daily['tet1-mr'][D1][0].q, 'channel 8 am: 3 quiz polls (no explanation) from the day\'s engine questions');
+  ok(s.some(c => c.body.chat_id === '@ch_tet1' && /start=c_tet1-mr/.test(JSON.stringify(c.body.reply_markup || ''))), 'channel: a button to the bot (c_<course>)');
+  ok(!s.some(c => /^@/.test(String(c.body.chat_id)) && c.body.chat_id !== '@ch_tet1'), 'English / other channels are off (no posts)');
+  const dA = s.find(c => String(c.body.chat_id) === '1001' && /आजचे 3 प्रश्न/.test(textOf(c)));
+  ok(dA && btns(dA)[0]?.callback_data === 'da:' + D1 && !s.some(c => String(c.body.chat_id) === '1003' && /आजचे 3 प्रश्न/.test(textOf(c))), 'daily 3 questions only to those who opted in');
+  n0 = calls.length; await cb(1001, 'Asha', 'da:' + D1);
+  ok(week.daily['tet1-mr'][D1].every(q => textOf(last(1001)).includes(String(q.o[q.a]).slice(0, 12).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))), 'daily: the answers button gives the answers with reasons');
+  n0 = calls.length; await tick(at(D1, 8) + 120e3);
+  ok(!since(n0).some(c => String(c.body.chat_id) === '-5001'), 'the same hour again: nothing twice');
+  n0 = calls.length; await tick(at(D1, 18) + 60e3);
+  ok(since(n0).some(c => c.body.chat_id === '@ch_tet1' && c.method === 'sendPhoto'), 'channel 6 pm: the day\'s feature card');
+
+  // reminders: not installed after 24 h → once, naming the weak lesson; installed → none
+  n0 = calls.length; await tick(at(addDays(D0, 2), 9) + 60e3); s = since(n0);
+  ok(s.some(c => String(c.body.chat_id) === '1050') && !s.some(c => ['1001', '1002', '1003'].includes(String(c.body.chat_id))), 'not installed after 24 h: one reminder (installed / stopped people get none)', s.map(c => c.body.chat_id).join(','));
+  const kAsk = s.find(c => String(c.body.chat_id) === '1050');
+  ok(kAsk && !DEV.test(textOf(kAsk)), 'English reminder in English');
+  n0 = calls.length; await tick(at(addDays(D0, 2), 10) + 60e3);
+  ok(!since(n0).some(c => String(c.body.chat_id) === '1050'), 'the reminder is sent once only');
+
+  // Saturday / Sunday / Monday + the weekly cap + 403
+  n0 = calls.length; await tick(at(SAT, 19) + 60e3); s = since(n0);
+  ok(s.some(c => String(c.body.chat_id) === '1001' && /महा-Test/.test(textOf(c))) && s.some(c => c.body.chat_id === '@ch_tet1' && /महा-Test/.test(textOf(c))), 'Saturday 7 pm: महा-Test invite (people + channel)');
+  const zRow = await fetch(W + '/funnel', { headers: { 'x-admin-key': ADMIN } }).then(r => r.json());
+  ok(!s.some(c => String(c.body.chat_id) === '1002'), 'stopped user gets nothing');
+  n0 = calls.length; await tick(at(SUN, 10) + 60e3);
+  ok(since(n0).some(c => String(c.body.chat_id) === '1001' && /11/.test(textOf(c))), 'Sunday 10 am: reminder');
+  n0 = calls.length; await tick(at(MON, 10) + 60e3); s = since(n0);
+  const mA = s.find(c => String(c.body.chat_id) === '1001');
+  ok(mA && /#3/.test(textOf(mA)) && /48 तास/.test(textOf(mA)), 'Monday: your rank (#3) + the 48 h Test Series offer', textOf(mA));
+  ok(s.some(c => String(c.body.chat_id) === '1003') && !s.some(c => String(c.body.chat_id) === '1050'), 'weekly cap: reminder + Saturday + Sunday = 3 → no Monday message');
+  const chMon = s.find(c => c.body.chat_id === '@ch_tet1' && c.method === 'sendMessage');
+  ok(chMon && /प्रिया/.test(textOf(chMon)) && /Asha — \d/.test(textOf(chMon)), 'Monday channel post: महा-Test top 10 (rank worker) + top 5 who brought friends', textOf(chMon).slice(0, 300));
+  const kRow = (await fetch(W + '/funnel', { headers: { 'x-admin-key': ADMIN } }).then(r => r.json()));
+  ok(calls.some(c => String(c.body.chat_id) === '1040'), 'a message was tried to the user who blocked the bot');
+  const n40 = calls.filter(c => String(c.body.chat_id) === '1040').length;
+  await tick(at(addDays(MON, 5), 19) + 60e3);   // next Saturday
+  ok(calls.filter(c => String(c.body.chat_id) === '1040').length === n40, '403 → marked inactive, nothing more is tried');
+
+  // win-back after 7 days, once; the month's number 1
+  n0 = calls.length; await tick(at(addDays(MON, 7), 12) + 60e3);
+  ok(since(n0).some(c => String(c.body.chat_id) === '1001' && /खूप दिवस/.test(textOf(c))), 'win-back after 7 quiet days');
+  n0 = calls.length; await tick(at(addDays(MON, 8), 12) + 60e3);
+  ok(!since(n0).some(c => /खूप दिवस/.test(textOf(c))), 'win-back is sent once only');
+  const firstNext = (() => { const d = new Date(D0 + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + 1, 1); return d.toISOString().slice(0, 10); })();
+  const pre = (await stu(A)).free_extra_until;
+  await tick(at(firstNext, 10) + 60e3);
+  ok(near((await stu(A)).free_extra_until, new Date(pre).getTime() + 30 * DAY, 10 * 60e3), "the month's number 1 (most friends) → 1 month free");
+
+  // ── app-only sharer, funnel ──
+  const ref = await app({ event: 'ref', code: E });
+  ok(ref.s === 200 && /start=r_/.test(ref.j.link), 'app-only sharer gets a personal link (event ref)');
+  ok((await fetch(W + '/funnel')).status === 403, 'funnel needs the admin key');
+  const f = kRow;
+  const g1 = (f.by_group || []).find(g => g.chat === '-5001');
+  const rA = (f.by_ref || []).find(r => r.ref_code === aRef);
+  ok(f.totals?.starts >= 10 && f.totals.installs >= 8 && f.totals.cards >= 1 && f.totals.maha >= 1 && f.totals.paid >= 1, 'funnel totals: starts → intro → installs → tests → महा-Test → paid', JSON.stringify(f.totals));
+  ok(g1 && g1.cards >= 1 && g1.starts === 1 && g1.tests === 1, 'funnel by group: card → start → test', JSON.stringify(g1));
+  ok(rA && rA.tests >= 5 && rA.paid >= 1, 'funnel by referrer (top referrers)', JSON.stringify(rA));
+  void zRow;
+} catch (e) {
+  fail++; console.log('FAIL (error)', e.stack); console.log(wlog.slice(-2000));
+} finally {
+  await mongoose.disconnect(); cleanup();
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+}

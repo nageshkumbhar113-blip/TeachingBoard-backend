@@ -1,0 +1,17 @@
+{
+  "name": "nks-tg-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Telegram funnel bot for the exam courses (MAHATET …): Cloudflare Worker + D1 + KV. Local only until the owner deploys it.",
+  "scripts": {
+    "db:local": "wrangler d1 execute nks-tg --local --file=schema.sql",
+    "db:remote": "wrangler d1 execute nks-tg --remote --file=schema.sql",
+    "dev": "wrangler dev --local --port 8789",
+    "deploy": "wrangler deploy",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.151.1"
+  },
+  "type": "module"
+}
