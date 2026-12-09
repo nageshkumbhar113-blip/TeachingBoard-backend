@@ -425,7 +425,7 @@ async function enqueueUsers(env, kind, prio, where, binds, now, mark) {
 // test mode: every channel post goes to TEST_CHANNEL only (no TEST_CHANNEL = no channel posts at all); the real channels get nothing
 function channels(env) {
   let list = []; try { list = Object.entries(JSON.parse(env.CHANNELS || '{}')).filter(([k, v]) => KEY_RX.test(k) && v); } catch { list = []; }
-  if (testIds(env).length) return env.TEST_CHANNEL ? list.map(([k]) => [k, env.TEST_CHANNEL]) : [];
+  if (testIds(env).length) return env.TEST_CHANNEL ? list.slice(0, 1).map(([k]) => [k, env.TEST_CHANNEL]) : [];   // test channel: the first course only (no copies)
   return list;
 }
 async function plan(env, now) {

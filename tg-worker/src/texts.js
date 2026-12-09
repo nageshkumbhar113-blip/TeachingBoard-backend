@@ -80,7 +80,7 @@ const MR = {
   chMaha: '📝 महा-Test टॉप 10',
   chRefs: '🤝 सर्वात जास्त मित्र आणणारे (टॉप 5)',
   chNone: 'अजून यादी नाही.',
-  freeCard: ['📖 Notes: शिक्षकासारखे शिकवणारे notes', '🧾 पेपर पॅटर्न: खऱ्या पेपरसारखे प्रश्न', '♾ Unlimited सराव: प्रत्येक धड्यावर', '🎯 अचूकता: प्रत्येक उत्तराचे कारण', '📉 कमकुवत धडा: app स्वतः शोधते', '🏆 रविवारचा महा-Test: 150 प्रश्न', '🥇 Rank: नावासह क्रमांक'],
+  freeCard: ['🎓 Digital Teacher शिक्षकासारखा शिकवतो: नियम, उदाहरण, ट्रिक आणि सापळे — धडा धडा, मग चाचणी', '🧾 पेपर पॅटर्न: खऱ्या पेपरसारखे प्रश्न', '♾ Unlimited सराव: Digital Teacher प्रत्येक धड्यावर नवे प्रश्न देतो', '🎯 प्रत्येक उत्तराचे कारण: चूक झाली की Digital Teacher लगेच समजावतो', '📉 कमकुवत धडा: Digital Teacher स्वतः शोधतो आणि पुन्हा शिकवतो', '🏆 रविवारचा महा-Test: 150 प्रश्न', '🥇 Rank: नावासह क्रमांक'],
   appOnly: 'आधी /start करा.',
 };
 
@@ -160,7 +160,7 @@ const EN = {
   chMaha: '📝 Maha-Test top 10',
   chRefs: '🤝 Brought the most friends (top 5)',
   chNone: 'No list yet.',
-  freeCard: ['📖 Notes that teach like a teacher', '🧾 Paper pattern: questions like the real paper', '♾ Unlimited practice on every lesson', '🎯 Accuracy: a reason for every answer', '📉 Weak lesson: the app finds it for you', '🏆 The Sunday Maha-Test: 150 questions', '🥇 Rank: your place, with names'],
+  freeCard: ['🎓 The Digital Teacher teaches like a teacher: the rule, an example, a trick and the traps, lesson by lesson, then a test', '🧾 Paper pattern: questions like the real paper', '♾ Unlimited practice: the Digital Teacher gives new questions on every lesson', '🎯 A reason for every answer: the Digital Teacher explains a mistake at once', '📉 Your weak lesson: the Digital Teacher finds it and teaches it again', '🏆 The Sunday Maha-Test: 150 questions', '🥇 Rank: your place, with names'],
   appOnly: 'Please send /start first.',
 };
 export const T = lang => (lang === 'en' ? EN : MR);

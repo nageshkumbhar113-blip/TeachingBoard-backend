@@ -60,7 +60,7 @@ try {
   // /testpost
   let n = calls.length; await pm(OWNER, '/testpost morning');
   let s = calls.slice(n);
-  ok(!s.some(c => c.method === 'sendPoll') && s.filter(c => String(c.body.chat_id) === String(TESTCH)).length === 3, '/testpost morning: 3 courses × 1 daily test card, all to the test channel', s.map(c => c.method + '>' + c.body.chat_id).join(' '));
+  ok(!s.some(c => c.method === 'sendPoll') && s.filter(c => String(c.body.chat_id) === String(TESTCH)).length === 1, '/testpost morning: one daily test card (the first course only), to the test channel', s.map(c => c.method + '>' + c.body.chat_id).join(' '));
   ok(!calls.some(c => REAL.includes(c.body.chat_id)), 'the 3 real channels get nothing');
   ok(s.some(c => String(c.body.chat_id) === String(OWNER) && /20 गुणांची मोफत चाचणी तयार/.test(c.body.text || '')), '/testpost morning: the daily test card to the owner too');
   for (const k of ['card', 'saturday', 'monday']) { n = calls.length; await pm(OWNER, '/testpost ' + k); s = calls.slice(n); ok(s.some(c => String(c.body.chat_id) === String(TESTCH)) && !s.some(c => REAL.includes(c.body.chat_id)) && /sent [1-9]/.test(s.slice(-1)[0]?.body.text || ''), `/testpost ${k}: to the test channel only`, s.map(c => c.method + '>' + c.body.chat_id).join(' ')); }
