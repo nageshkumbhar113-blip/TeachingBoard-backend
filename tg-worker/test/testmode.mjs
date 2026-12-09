@@ -28,8 +28,8 @@ const CONTENT = process.argv[2] || path.join(DIR, '.wrangler', 'testmode-content
 if (!fs.existsSync(path.join(CONTENT, 'content.sql'))) execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs'), '--days', '8', '--out', CONTENT], { stdio: 'inherit' });
 fs.writeFileSync(path.join(DIR, '.dev.vars'), `TG_TOKEN=t\nTG_WEBHOOK_SECRET=${WH}\nTG_SHARED_SECRET=${SHARED}\nADMIN_KEY=adm\n`);
 execFileSync(process.execPath, [...WR, 'd1', 'execute', 'nks-tg', '--local', '--persist-to', STATE, '--file=schema.sql'], { cwd: DIR, stdio: 'ignore' });
-execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs'), '--upload', '--out', CONTENT, '--persist-to', STATE, '--match', '^(feat:mr:|sat:mr)'], { stdio: 'ignore' });
-const wr = spawn(process.execPath, [...WR, 'dev', '--local', '--port', String(PORT), '--persist-to', STATE, '--var', `TG_API:http://127.0.0.1:${TGP}`, '--var', `BACKEND_URL:http://127.0.0.1:${BEP}`,
+execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs'), '--upload', '--out', CONTENT, '--persist-to', STATE, '--match', '^(feat:mr:|sat:mr|test:)'], { stdio: 'ignore' });
+const wr = spawn(process.execPath, [...WR, 'dev', '--local', '--var', 'PUBLIC_URL:', '--port', String(PORT), '--persist-to', STATE, '--var', `TG_API:http://127.0.0.1:${TGP}`, '--var', `BACKEND_URL:http://127.0.0.1:${BEP}`,
   '--var', `TEST_IDS:${OWNER},${FRIEND}`, '--var', `TEST_CHANNEL:${TESTCH}`, '--var', 'REWARD_GRANT:off'], { cwd: DIR, stdio: 'ignore' });   // CHANNELS = the real ones from wrangler.toml
 for (let i = 0; i < 60; i++) { try { if ((await fetch(W + '/')).ok) break; } catch { /* not yet */ } await sleep(500); }
 const hook = u => fetch(W + '/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': WH }, body: JSON.stringify(u) });
@@ -60,9 +60,9 @@ try {
   // /testpost
   let n = calls.length; await pm(OWNER, '/testpost morning');
   let s = calls.slice(n);
-  ok(s.filter(c => c.method === 'sendPoll').length === 9 && s.filter(c => c.method === 'sendPoll').every(c => String(c.body.chat_id) === String(TESTCH)), '/testpost morning: 3 courses × 3 quiz polls, all to the test channel', s.map(c => c.method + '>' + c.body.chat_id).join(' '));
+  ok(!s.some(c => c.method === 'sendPoll') && s.filter(c => String(c.body.chat_id) === String(TESTCH)).length === 3, '/testpost morning: 3 courses × 1 daily test card, all to the test channel', s.map(c => c.method + '>' + c.body.chat_id).join(' '));
   ok(!calls.some(c => REAL.includes(c.body.chat_id)), 'the 3 real channels get nothing');
-  ok(s.some(c => String(c.body.chat_id) === String(OWNER) && /आजचे 3 प्रश्न/.test(c.body.text || '')), '/testpost morning: the daily 3 questions to the owner too');
+  ok(s.some(c => String(c.body.chat_id) === String(OWNER) && /20 गुणांची मोफत चाचणी तयार/.test(c.body.text || '')), '/testpost morning: the daily test card to the owner too');
   for (const k of ['card', 'saturday', 'monday']) { n = calls.length; await pm(OWNER, '/testpost ' + k); s = calls.slice(n); ok(s.some(c => String(c.body.chat_id) === String(TESTCH)) && !s.some(c => REAL.includes(c.body.chat_id)) && /sent [1-9]/.test(s.slice(-1)[0]?.body.text || ''), `/testpost ${k}: to the test channel only`, s.map(c => c.method + '>' + c.body.chat_id).join(' ')); }
   n = calls.length; await pm(OWNER, '/testpost group'); await pm(OWNER, '/testpost group');
   ok(calls.slice(n).filter(c => String(c.body.chat_id) === '-4242' && /sendPhoto|sendMessage/.test(c.method)).length === 2, '/testpost group: the card in the owner group now (again on request)');

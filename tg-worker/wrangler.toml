@@ -16,6 +16,7 @@ globs = ["**/*.html"]
 fallthrough = true
 
 [vars]
+PUBLIC_URL = "https://nks-tg-bot.nageshkumbhar113.workers.dev"   # this worker (the cron's Mini App buttons, card pictures)
 WEBAPP_URL = ""          # the test page elsewhere (release: "https://nkseduorbit.in/tg-test"); "" = this worker's /t
 TG_API = "https://api.telegram.org"
 BOT_USERNAME = "NKsEduOrbitBot"

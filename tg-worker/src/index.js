@@ -7,7 +7,7 @@
 //   POST /admin/setup    sets the webhook with the token kept here (x-admin-key)
 //   POST /tick {now}     one cron run at a chosen time (x-admin-key) — the tests' time travel
 //   cron every minute    plans each IST hour once (groups, channels, follow-ups), then sends a few from the queue
-import { T, langOf, LETTERS } from './texts.js';
+import { T, langOf } from './texts.js';
 import PAGE from '../web/test.html';   // 📝 the free 20-mark test (Mini App + plain web page), wrangler [[rules]] Text
 
 const IST = 19800000, DAY = 864e5, HOUR = 36e5;
@@ -90,20 +90,6 @@ async function makeUser(env, tgId, name, now, fields = {}) {
 const set = (env, tgId, f) => { const k = Object.keys(f); return env.DB.prepare(`UPDATE users SET ${k.map(x => `${x} = ?`).join(', ')} WHERE tg = ?`).bind(...k.map(x => f[x]), tgId).run(); };
 async function courses(env) { return (await env.DB.prepare('SELECT key, label, lang FROM courses WHERE active = 1 ORDER BY ord, key').all()).results || []; }
 async function courseLabel(env, key) { return (await env.DB.prepare('SELECT label FROM courses WHERE key = ?').bind(key).first())?.label || key; }
-async function content(env, course, day) {
-  const r = await env.DB.prepare('SELECT day, qs FROM daily WHERE course = ? AND day <= ? ORDER BY day DESC LIMIT 1').bind(course, day).first();
-  if (!r) return null;
-  try { return { day: r.day, qs: JSON.parse(r.qs) }; } catch { return null; }
-}
-async function introQs(env, course, day) {
-  const r = await env.DB.prepare('SELECT qs FROM intro WHERE course = ? AND week <= ? ORDER BY week DESC LIMIT 1').bind(course, day).first();
-  if (r) { try { const q = JSON.parse(r.qs); if (q.length) return q.slice(0, 5); } catch { /* bad row */ } }
-  // no intro set: the latest days' questions
-  const rows = (await env.DB.prepare('SELECT qs FROM daily WHERE course = ? AND day <= ? ORDER BY day DESC LIMIT 2').bind(course, day).all()).results || [];
-  return rows.flatMap(x => { try { return JSON.parse(x.qs); } catch { return []; } }).slice(0, 5);
-}
-const answersText = (t, qs) => qs.map((q, i) => `<b>${i + 1}. ${esc(q.q)}</b>\n✔ ${t.ans}: <b>${LETTERS[q.a]}) ${esc(q.o[q.a])}</b>\n💡 ${t.why}: ${esc(q.why)}`).join('\n\n');
-const questionsText = qs => qs.map((q, i) => `<b>${i + 1}. ${esc(q.q)}</b>\n${q.o.map((o, j) => `${LETTERS[j]}) ${esc(o)}`).join('\n')}`).join('\n\n');
 
 // ── the private chat ──
 // 📝 the Mini App: the worker's own /t, or WEBAPP_URL (nkseduorbit.in/tg-test at release) with ?api= this worker
@@ -146,20 +132,6 @@ async function start(env, from, payload, now) {
   if (!u.course) return say(env, u.tg, `${t.hello(esc(clean(from.first_name, 30)))}\n\n${t.welcome}\n\n${t.pick}`, { inline_keyboard: (await courses(env)).map(c => [{ text: c.label, callback_data: 'p:' + c.key }]) });
   return menu(env, u, `${t.hello(esc(clean(from.first_name, 30)))}\n${t.welcome}`);
 }
-async function askIntro(env, u, qs, i) {
-  const t = T(langOf(u.course)), q = qs[i];
-  return say(env, u.tg, `${t.qHead(i + 1, qs.length, esc(q.s || ''))}\n\n${esc(q.q)}\n\n${q.o.map((o, j) => `${LETTERS[j]}) ${esc(o)}`).join('\n')}`,
-    { inline_keyboard: [q.o.map((_, j) => ({ text: LETTERS[j], callback_data: `ia:${i}:${j}` }))] });
-}
-// the weak part: the subject with the most wrong answers (a tie: the first wrong), named with that question's lesson
-function weakOf(qs, res) {
-  const n = {}; let first = -1;
-  res.forEach((ok, i) => { if (!ok) { const s = qs[i].s || ''; n[s] = (n[s] || 0) + 1; if (first < 0) first = i; } });
-  if (first < 0) return '';
-  const top = Object.keys(n).sort((a, b) => n[b] - n[a] || qs.findIndex((q, i) => !res[i] && q.s === a) - qs.findIndex((q, i) => !res[i] && q.s === b))[0];
-  const q = qs.find((x, i) => !res[i] && x.s === top) || qs[first];
-  return clean(`${q.s || ''}${q.l ? ' — ' + q.l : ''}`, 90);
-}
 async function onCallback(env, cq, now) {
   const data = String(cq.data || ''), from = cq.from;
   const ack = text => tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, ...(text ? { text } : {}) });
@@ -177,43 +149,9 @@ async function onCallback(env, cq, now) {
     await ack();
     return menu(env, u, t.picked(esc(c.label)));
   }
-  if (data === 'it') {
-    await ack();
-    if (!u.course) return picker(env, u.tg, 'mr');
-    if (u.intro_i >= 5) return menu(env, u, t.introUsed(esc(u.weak)));
-    if (u.intro_i >= 0) { const qs = JSON.parse(u.intro_q || '[]'); if (qs[u.intro_i]) return askIntro(env, u, qs, u.intro_i); }
-    const qs = await introQs(env, u.course, ist(now).day);
-    if (!qs.length) return say(env, u.tg, t.introNone);
-    await set(env, u.tg, { intro_q: JSON.stringify(qs), intro_i: 0, intro_res: '[]' });
-    return askIntro(env, u, qs, 0);
-  }
-  if (data.startsWith('ia:')) {
-    const [, si, sj] = data.split(':'), i = +si, j = +sj;
-    if (u.intro_i !== i) return ack();   // an old button
-    const qs = JSON.parse(u.intro_q || '[]'), res = JSON.parse(u.intro_res || '[]'), q = qs[i];
-    if (!q || !(j >= 0 && j < q.o.length)) return ack();
-    res[i] = j === q.a ? 1 : 0;
-    const next = i + 1 >= qs.length ? 5 : i + 1;
-    await set(env, u.tg, { intro_res: JSON.stringify(res), intro_i: next });
-    await ack();
-    await say(env, u.tg, `${res[i] ? t.right : t.wrong(`${LETTERS[q.a]}) ${esc(q.o[q.a])}`)}\n💡 ${esc(q.why)}`);
-    if (next < 5) return askIntro(env, { ...u, intro_i: next }, qs, next);
-    const score = res.reduce((a, b) => a + b, 0), weak = weakOf(qs, res);
-    await set(env, u.tg, { weak });
-    const a = await appLink(env, u);
-    await say(env, u.tg, `${t.done(score, qs.length)}\n${weak ? t.weak(esc(weak)) : t.allRight}\n\n${t.appLine(a.days)}`,
-      { inline_keyboard: [[{ text: t.appBtn, url: a.url }], [{ text: t.shareBtn, switch_inline_query: '' }]] });
-    if (!u.daily_opt) return say(env, u.tg, t.dailyAsk, { inline_keyboard: [[{ text: t.dailyYes, callback_data: 'do:1' }, { text: t.dailyNo, callback_data: 'do:0' }]] });
-    return;
-  }
   if (data === 'do:1' || data === 'do:0') {
     await set(env, u.tg, { daily_opt: data === 'do:1' ? 1 : 0 }); await ack();
     return say(env, u.tg, data === 'do:1' ? t.dailyOn : t.dailyOff);
-  }
-  if (data.startsWith('da:')) {
-    await ack();
-    const c = await content(env, u.course, data.slice(3));
-    return say(env, u.tg, c ? `${t.todayHead}\n\n${answersText(t, c.qs)}` : t.noToday);
   }
   return ack();
 }
@@ -367,13 +305,18 @@ async function onMember(env, mc, now) {
 async function onInline(env, iq, now) {
   let u = await getUser(env, iq.from.id);
   if (!u) u = await makeUser(env, iq.from.id, iq.from.first_name || '', now, {});   // a sharer, not a new friend
-  const lang = langOf(u.course), t = T(lang), link = deep(env, 'r_' + u.ref_code), label = u.course ? await courseLabel(env, u.course) : 'MAHATET';
-  const mk = { inline_keyboard: [[{ text: t.startBtn, url: link }]] }, cap = t.shareCap(link, esc(label));
-  const fid = (await env.DB.prepare('SELECT file_id FROM card_ids WHERE key = ?').bind('share:' + lang).first())?.file_id;
+  // 📤 my latest score as a challenge (that paper's rank card picture), else the share card — always a picture
+  const take = await env.DB.prepare('SELECT course, score, total FROM takes WHERE tg = ? ORDER BY at DESC LIMIT 1').bind(u.tg).first();
+  const course = take?.course || u.course, lang = langOf(course), t = T(lang), link = deep(env, 'r_' + u.ref_code), label = course ? await courseLabel(env, course) : 'MAHATET';
+  const key = take ? `rank:${take.course}:${take.score}` : 'share:' + lang;
+  const cap = take ? t.challenge(esc(label), take.score, take.total, link) : t.shareCap(link, esc(label));
+  const mk = { inline_keyboard: [[{ text: t.takeBtn, url: link }]] };
+  const fid = (await env.DB.prepare('SELECT file_id FROM card_ids WHERE key = ?').bind(key).first())?.file_id;
+  const pic = `${env.PUBLIC_URL || _origin}/card/${encodeURIComponent(key)}.jpg`;   // a JPEG from KV when Telegram has no copy yet
   const result = fid
-    ? { type: 'photo', id: 's' + lang, photo_file_id: fid, caption: cap, parse_mode: 'HTML', reply_markup: mk }
-    : { type: 'article', id: 's' + lang, title: t.shareTitle, description: label, input_message_content: { message_text: cap, parse_mode: 'HTML', disable_web_page_preview: true }, reply_markup: mk };
-  return tg(env, 'answerInlineQuery', { inline_query_id: iq.id, results: [result], cache_time: 300, is_personal: true });
+    ? { type: 'photo', id: 'c' + key.replace(/[^a-z0-9]/gi, ''), photo_file_id: fid, title: t.shareTitle, caption: cap, parse_mode: 'HTML', reply_markup: mk }
+    : { type: 'photo', id: 'u' + key.replace(/[^a-z0-9]/gi, ''), photo_url: pic, thumbnail_url: pic, photo_width: 1080, photo_height: key.startsWith('share') ? 1080 : 1080, title: t.shareTitle, caption: cap, parse_mode: 'HTML', reply_markup: mk };
+  return tg(env, 'answerInlineQuery', { inline_query_id: iq.id, results: [result], cache_time: 10, is_personal: true });
 }
 
 // ── 🎁 rewards (counted only for a new Telegram id that also gave a test in the app) ──
@@ -530,7 +473,8 @@ async function weekTops(env, course, now) {
   if (env.RANK_URL) {
     try { const j = await fetch(`${env.RANK_URL.replace(/\/+$/, '')}/rank?week=${ymdOf(now - DAY)}&course=${course}`).then(x => x.json()); _calls++; maha = Array.isArray(j.top) ? j.top.slice(0, 10) : []; } catch { maha = []; }
   }
-  return { refs, maha };
+  const tests = (await env.DB.prepare('SELECT u.name AS name, SUM(t.score) AS s, COUNT(*) AS n FROM takes t JOIN users u ON u.tg = t.tg WHERE t.course = ? AND t.at >= ? GROUP BY t.tg ORDER BY s DESC, SUM(t.sec) ASC LIMIT 10').bind(course, now - 7 * DAY).all()).results || [];
+  return { refs, maha, tests };
 }
 async function deliver(env, row, now) {
   const data = JSON.parse(row.data || '{}');
@@ -545,9 +489,10 @@ async function deliver(env, row, now) {
     if (row.kind === 'freeend' && u.paid_at) return 'skip';
     const t = T(langOf(u.course)), a = await appLink(env, u), app = { inline_keyboard: [[{ text: t.appBtn, url: a.url }]] };
     let j;
-    if (row.kind === 'daily') {
-      const c = await content(env, u.course, ist(now).day); if (!c) return 'skip';
-      j = await say(env, u.tg, `${t.dailyHead}\n\n${questionsText(c.qs)}`, { inline_keyboard: [[{ text: t.dailyBtn, callback_data: 'da:' + c.day }]] });
+    if (row.kind === 'daily') {   // 🗓 the morning reminder: today's new 20-mark test (no questions in the chat)
+      if (!(await paperRow(env, u.course, ist(now).day))) return 'skip';
+      const url = webAppUrl(env, u.course);
+      j = await say(env, u.tg, t.dailyCard, { inline_keyboard: [[/^https:/.test(url) || /127\.0\.0\.1|localhost/.test(url) ? { text: t.testBtn, web_app: { url } } : { text: t.testBtn, url: deep(env, 'c_' + u.course) }]] });
     } else if (row.kind === 'remind') j = await say(env, u.tg, t.remind(esc(u.weak)), app);
     else if (row.kind === 'freeend') j = await say(env, u.tg, t.freeEnd, app);
     else if (row.kind === 'winback') j = await say(env, u.tg, t.winback(esc(u.weak)), app);
@@ -568,19 +513,16 @@ async function deliver(env, row, now) {
   if (row.kind === 'grp') {
     const g = await env.DB.prepare('SELECT * FROM groups WHERE chat = ?').bind(row.chat).first();
     if (!g || !g.active || (g.last_day === ist(now).day && !data.force)) return 'skip';
-    const c = await content(env, g.course, ist(now).day); if (!c) return 'skip';
+    if (!(await paperRow(env, g.course, ist(now).day))) return 'skip';
     const link = deep(env, 'g_' + g.chat), lt = T(langOf(g.course)), mk = { inline_keyboard: [[{ text: lt.testBtn, url: link }]] };
     const inv = await groupInvite(env, g).catch(() => '');
     if (inv) mk.inline_keyboard.push([{ text: lt.chJoin, url: inv }]);
-    j = (await sendCard(env, g.chat, `grp:${g.course}:${c.day}`, lt.gCap(bot(env), link), mk)) || await say(env, g.chat, `${lt.dailyHead}\n\n${questionsText(c.qs)}\n\n${lt.gCap(bot(env), link)}`, mk);
+    j = (await sendCard(env, g.chat, `test:${g.course}`, lt.gCap(bot(env), esc(await courseLabel(env, g.course))), mk)) || await say(env, g.chat, lt.gCap(bot(env), esc(await courseLabel(env, g.course))), mk);
     if (j?.ok) await env.DB.prepare('UPDATE groups SET posts = posts + 1, last_day = ? WHERE chat = ?').bind(ist(now).day, g.chat).run();
   } else if (row.kind === 'ch_polls') {
-    const c = await content(env, course, ist(now).day); if (!c) return 'skip';
-    for (const q of c.qs) {
-      j = await tg(env, 'sendPoll', { chat_id: row.chat, question: q.q.slice(0, 300), options: q.o.map(o => ({ text: String(o).slice(0, 100) })), type: 'quiz', correct_option_id: q.a, is_anonymous: true });
-      if (!j?.ok) break;
-    }
-    if (j?.ok) j = await say(env, row.chat, t.chPollsHead, { inline_keyboard: [[{ text: t.testBtn, url: deep(env, 'c_' + course) }]] });
+    if (!(await paperRow(env, course, ist(now).day))) return 'skip';
+    const mk = { inline_keyboard: [[{ text: t.chTake, url: deep(env, 'c_' + course) }]] };
+    j = (await sendCard(env, row.chat, `test:${course}`, t.chDaily(esc(label)), mk)) || await say(env, row.chat, t.chDaily(esc(label)), mk);
   } else if (row.kind === 'ch_card') {
     const n = Math.floor((now + IST) / DAY) % 7, mk = { inline_keyboard: [[{ text: t.testBtn, url: deep(env, 'c_' + course) }]] };
     j = (await sendCard(env, row.chat, `feat:${lang}:${n + 1}`, t.freeCard[n], mk)) || await say(env, row.chat, t.freeCard[n], mk);
@@ -591,7 +533,7 @@ async function deliver(env, row, now) {
     j = await say(env, row.chat, t.chSun, { inline_keyboard: [[{ text: t.appBtn, url: channelApp(env, course) }]] });
   } else if (row.kind === 'ch_mon') {
     const w = await weekTops(env, course, now);
-    const text = `${t.chMonHead} · ${esc(label)}\n\n<b>${t.chMaha}</b>\n${w.maha.length ? w.maha.map((p, i) => `${i + 1}. ${esc(clean(p.name, 24))}${p.district ? ', ' + esc(clean(p.district, 20)) : ''} — ${p.score}/${p.total}`).join('\n') : t.chNone}\n\n<b>${t.chRefs}</b>\n${w.refs.length ? w.refs.map((p, i) => `${i + 1}. ${esc(clean(p.name, 24))} — ${p.n}`).join('\n') : t.chNone}`;
+    const text = `${t.chMonHead} · ${esc(label)}\n\n<b>${t.chTests}</b>\n${w.tests.length ? w.tests.map((p, i) => `${i + 1}. ${esc(clean(p.name, 24))} — ${p.s} (${p.n} ${t.chTestsN})`).join('\n') : t.chNone}\n\n<b>${t.chMaha}</b>\n${w.maha.length ? w.maha.map((p, i) => `${i + 1}. ${esc(clean(p.name, 24))}${p.district ? ', ' + esc(clean(p.district, 20)) : ''} — ${p.score}/${p.total}`).join('\n') : t.chNone}\n\n<b>${t.chRefs}</b>\n${w.refs.length ? w.refs.map((p, i) => `${i + 1}. ${esc(clean(p.name, 24))} — ${p.n}`).join('\n') : t.chNone}`;
     const mk = { inline_keyboard: [[{ text: t.shareBtn.replace(/^📤 /, '🤝 '), url: deep(env, 'c_' + course) }]] };
     const card = await sendCard(env, row.chat, `top:${course}:${ymdOf(now - DAY)}`, `${t.chMonHead} · ${esc(label)}`, null);
     j = await say(env, row.chat, text, mk);
@@ -742,6 +684,12 @@ export default {
       }
       if ((path === '/t' || path === '/tg-test') && req.method === 'GET') return new Response(PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
       if (path === '/t/courses' && req.method === 'GET') return json(env, await courses(env));
+      if (path.startsWith('/card/') && req.method === 'GET') {   // a card picture for Telegram's photo_url (inline share)
+        const k = decodeURIComponent(path.slice(6)).replace(/\.jpg$/, '');
+        if (!/^(rank|share|feat|sat|test|top):[a-z0-9:-]{1,40}$/.test(k)) return json(env, { error: 'not found' }, 404);
+        const buf = env.CARDS ? await env.CARDS.get(k, 'arrayBuffer') : null;
+        return buf ? new Response(buf, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' } }) : json(env, { error: 'not found' }, 404);
+      }
       if (path === '/t/paper' && req.method === 'GET') {
         const c = url.searchParams.get('c') || '', d = url.searchParams.get('d') || ist(now).day;
         if (!KEY_RX.test(c) || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return json(env, { error: 'bad request' }, 400);

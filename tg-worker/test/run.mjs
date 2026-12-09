@@ -61,10 +61,10 @@ execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs')
 fs.writeFileSync(path.join(DIR, '.dev.vars'), `TG_TOKEN=test-tg-token\nTG_WEBHOOK_SECRET=${WH}\nTG_SHARED_SECRET=${SHARED}\nADMIN_KEY=${ADMIN}\n`);
 const WR = [path.join(ROOT, 'TeachingBoard-backend/wa-worker/node_modules/wrangler/bin/wrangler.js')];
 execFileSync(process.execPath, [...WR, 'd1', 'execute', 'nks-tg', '--local', '--persist-to', STATE, '--file=schema.sql'], { cwd: DIR, stdio: 'ignore' });
-execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs'), '--upload', '--out', OUT, '--persist-to', STATE, '--match', `^(share:|sat:mr|feat:mr:|grp:tet1-mr:${D0}|grp:tet1-mr:${addDays(D0, 1)}|rank:tet1-(mr|en):)`], { stdio: 'inherit' });
+execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs'), '--upload', '--out', OUT, '--persist-to', STATE, '--match', `^(share:|sat:mr|feat:mr:|test:tet1-mr|rank:tet1-(mr|en):)`], { stdio: 'inherit' });
 const week = JSON.parse(fs.readFileSync(path.join(OUT, 'week.json'), 'utf8'));
 const CH = JSON.stringify({ 'tet1-mr': '@ch_tet1', 'tet1-en': '', 'tet2ms-mr': '', 'tet2ss-mr': '' });
-const wr = spawn(process.execPath, [...WR, 'dev', '--local', '--port', String(PORT), '--persist-to', STATE, '--var', `TG_API:http://127.0.0.1:${TGP}`, '--var', `BACKEND_URL:${BE}`, '--var', `RANK_URL:http://127.0.0.1:${RANKP}`, '--var', `CHANNELS:${CH}`, '--var', 'TEST_IDS:', '--var', 'REWARD_GRANT:on'], { cwd: DIR, stdio: ['ignore', 'pipe', 'pipe'] });
+const wr = spawn(process.execPath, [...WR, 'dev', '--local', '--var', 'PUBLIC_URL:', '--port', String(PORT), '--persist-to', STATE, '--var', `TG_API:http://127.0.0.1:${TGP}`, '--var', `BACKEND_URL:${BE}`, '--var', `RANK_URL:http://127.0.0.1:${RANKP}`, '--var', `CHANNELS:${CH}`, '--var', 'TEST_IDS:', '--var', 'REWARD_GRANT:on'], { cwd: DIR, stdio: ['ignore', 'pipe', 'pipe'] });
 let wlog = ''; wr.stdout.on('data', d => { wlog += d; }); wr.stderr.on('data', d => { wlog += d; });
 const cleanup = () => { try { wr.kill(); } catch { /* gone */ } tgSrv.close(); rankSrv.close(); try { fs.unlinkSync(path.join(DIR, '.dev.vars')); } catch { /* none */ } };
 for (let i = 0; i < 60; i++) { try { if ((await fetch(W + '/')).ok) break; } catch { /* not yet */ } await sleep(500); }
@@ -151,7 +151,7 @@ try {
   const card = since(n0).find(c => c.method === 'sendPhoto' && String(c.body.chat_id) === '1001');
   ok(card && card.body.photo?.file === 'rank-tet1-mr-5.jpg' && /Asha/.test(textOf(card)) && /5\/20/.test(textOf(card)) && /आज #1 \/ 1/.test(textOf(card)) && /12:34/.test(textOf(card)) && /कमकुवत भाग/.test(textOf(card)), 'the bot sends the rank card (KV template rank:tet1-mr:5 + name, score, time, rank, weak part)', textOf(card));
   ok(card && btns(card).some(b => b.switch_inline_query === '') && btns(card).some(b => b.url === sa.j.play && /2 दिवस मोफत/.test(b.text)) && btns(card).some(b => b.web_app), 'rank card buttons: 📤 share (inline), 📲 app (signed link, 2 days), 📖 answers');
-  ok(/रोज सकाळी 8/.test(textOf(last(1001))), 'after the first test: the daily-questions offer');
+  ok(/रोज सकाळी नवी 20 गुणांची चाचणी/.test(textOf(last(1001))), 'after the first test: the daily-test reminder offer');
   await cb(1001, 'Asha', 'do:1');
   ok(/रोज सकाळी 8/.test(textOf(last(1001))), 'daily questions: opt-in');
   n0 = calls.length;
@@ -258,8 +258,13 @@ try {
   await hook({ inline_query: { id: 'iq1', from: user(1001, 'Asha'), query: '', offset: '' } });
   const ans = since(n0).find(c => c.method === 'answerInlineQuery');
   const r0 = ans?.body.results?.[0];
-  ok(r0 && r0.type === 'photo' && r0.photo_file_id && r0.caption.includes('start=r_' + aRef) && r0.reply_markup.inline_keyboard[0][0].url.includes('r_' + aRef), 'inline share: the share card (cached picture) with r_<code> and ▶ सुरू करा', JSON.stringify(r0).slice(0, 200));
+  ok(r0 && r0.type === 'photo' && r0.photo_file_id && /मी MAHATET पेपर 1 · मराठी च्या मोफत चाचणीत <b>5\/20<\/b>/.test(r0.caption) && r0.caption.includes('start=r_' + aRef) && r0.reply_markup.inline_keyboard[0][0].text === '📝 चाचणी द्या' && r0.reply_markup.inline_keyboard[0][0].url.includes('r_' + aRef) && r0.title === 'माझा score मित्राला पाठवा', 'inline share: my score as a challenge — the rank card picture (rank:tet1-mr:5), r_ link, "📝 चाचणी द्या"', JSON.stringify(r0).slice(0, 260));
+  n0 = calls.length; await hook({ inline_query: { id: 'iq2', from: user(1040, 'Kiran'), query: '', offset: '' } });
+  const r1 = since(n0).find(c => c.method === 'answerInlineQuery')?.body.results?.[0];
+  ok(r1 && r1.type === 'photo' && (r1.photo_file_id || /\/card\/share%3Amr\.jpg$/.test(r1.photo_url)) && /20 गुणांची मोफत चाचणी/.test(r1.caption), 'inline share with no test yet: the share card picture + the 20-mark-test caption', JSON.stringify(r1).slice(0, 200));
 
+  const cr = await fetch(W + '/card/' + encodeURIComponent('rank:tet1-mr:5') + '.jpg');
+  ok(cr.status === 200 && cr.headers.get('content-type') === 'image/jpeg' && (await fetch(W + '/card/x:..%2F.jpg')).status === 404, 'GET /card/<key>.jpg serves a KV card (for photo_url); other keys refused');
   // ── English medium: no Marathi anywhere ──
   await pm(1050, 'John', '/start c_tet1-en');
   const PE = week.papers['tet1-en'][D0];
@@ -281,26 +286,24 @@ try {
   n0 = calls.length; let t = await tick(at(D1, 8) + 60e3);
   let s = since(n0);
   const gp = s.find(c => String(c.body.chat_id) === '-5001' && c.method === 'sendPhoto');
-  ok(gp && gp.body.photo?.file && textOf(gp).includes('@NKsEduOrbitBot') && btns(gp)[0]?.url === 'https://t.me/NKsEduOrbitBot?start=g_-5001', 'group card at 8 am: picture, "उत्तरे आणि कारण 👉 @bot", its own g_ link', JSON.stringify(t));
-  ok(!week.daily['tet1-mr'][D1].some(q => textOf(gp).includes(q.why.slice(0, 15))), 'group card has no answers');
+  ok(gp && gp.body.photo?.file === 'test-tet1-mr.jpg' && /आजची 20 गुणांची मोफत चाचणी/.test(textOf(gp)) && textOf(gp).includes('@NKsEduOrbitBot') && btns(gp)[0]?.url === 'https://t.me/NKsEduOrbitBot?start=g_-5001', 'group card at 8 am: the test card picture, "आजची 20 गुणांची मोफत चाचणी", its own g_ link', JSON.stringify(t));
+  ok(!week.papers['tet1-mr'][D1].some(q => textOf(gp).includes(q.q.slice(0, 20)) || textOf(gp).includes(q.why.slice(0, 15))), 'group card has no questions and no answers');
   const invc = s.find(c => c.method === 'createChatInviteLink');
   ok(invc && invc.body.chat_id === '@ch_tet1' && invc.body.name === 'g-5001' && btns(gp).some(b => b.url === 'https://t.me/+invg-5001'), "group card: the group's own channel invite link (createChatInviteLink, name g<chat>)");
   for (const nm of ['g-5001', 'g-5001', '']) await hook({ chat_member: { chat: { id: -100777, type: 'channel', title: 'MAHATET पेपर 1' }, from: user(2000 + upd, 'X'), date: 0, old_chat_member: { status: 'left', user: user(2000 + upd, 'X') }, new_chat_member: { status: 'member', user: user(2000 + upd, 'X') }, ...(nm ? { invite_link: { invite_link: 'https://t.me/+inv' + nm, name: nm } } : {}) } });
-  const polls = s.filter(c => c.method === 'sendPoll' && c.body.chat_id === '@ch_tet1');
-  ok(polls.length === 3 && polls.every(p => p.body.type === 'quiz' && !p.body.explanation && p.body.options.length === 4) && polls[0].body.question === week.daily['tet1-mr'][D1][0].q, 'channel 8 am: 3 quiz polls (no explanation) from the day\'s engine questions');
+  const chp = s.filter(c => c.body.chat_id === '@ch_tet1' && c.method !== 'createChatInviteLink');
+  ok(!s.some(c => c.method === 'sendPoll') && chp.length === 1 && chp[0].method === 'sendPhoto' && (chp[0].body.photo?.file === 'test-tet1-mr.jpg' || /^FILE/.test(chp[0].body.photo)) && /आजची 20 गुणांची मोफत चाचणी/.test(textOf(chp[0])) && btns(chp[0])[0]?.text === '📝 आजची चाचणी द्या', 'channel 8 am: one daily test card, no polls', chp.map(c => c.method + ':' + textOf(c).slice(0, 40)).join(' | '));
   ok(s.some(c => c.body.chat_id === '@ch_tet1' && /start=c_tet1-mr/.test(JSON.stringify(c.body.reply_markup || ''))), 'channel: a button to the bot (c_<course>)');
   ok(!s.some(c => /^@/.test(String(c.body.chat_id)) && c.body.chat_id !== '@ch_tet1'), 'English / other channels are off (no posts)');
-  const dA = s.find(c => String(c.body.chat_id) === '1001' && /आजचे 3 प्रश्न/.test(textOf(c)));
-  ok(dA && btns(dA)[0]?.callback_data === 'da:' + D1 && !s.some(c => String(c.body.chat_id) === '1003' && /आजचे 3 प्रश्न/.test(textOf(c))), 'daily 3 questions only to those who opted in');
-  n0 = calls.length; await cb(1001, 'Asha', 'da:' + D1);
-  ok(week.daily['tet1-mr'][D1].every(q => textOf(last(1001)).includes(String(q.o[q.a]).slice(0, 12).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))), 'daily: the answers button gives the answers with reasons');
+  const dA = s.find(c => String(c.body.chat_id) === '1001' && /आजची 20 गुणांची मोफत चाचणी तयार/.test(textOf(c)));
+  ok(dA && btns(dA)[0]?.web_app?.url && !week.papers['tet1-mr'][D1].some(q => textOf(dA).includes(q.q.slice(0, 20))) && !s.some(c => String(c.body.chat_id) === '1003' && /चाचणी तयार/.test(textOf(c))), 'daily 8 am: a short test card with the Mini App button (no questions), only to those who opted in', textOf(dA));
   n0 = calls.length; await tick(at(D1, 8) + 120e3);
   ok(!since(n0).some(c => String(c.body.chat_id) === '-5001'), 'the same hour again: nothing twice');
-  n0 = calls.length; await tick(at(D1, 18) + 60e3);
+  const n18 = calls.length; n0 = n18; await tick(at(D1, 18) + 60e3);   // (the 24 h reminder may already go at this tick, by the clock)
   ok(since(n0).some(c => c.body.chat_id === '@ch_tet1' && c.method === 'sendPhoto'), 'channel 6 pm: the day\'s feature card');
 
   // reminders: not installed after 24 h → once, naming the weak lesson; installed → none
-  n0 = calls.length; await tick(at(addDays(D0, 2), 9) + 60e3); s = since(n0);
+  await tick(at(addDays(D0, 2), 9) + 60e3); s = since(n18).filter(c => !/^@/.test(String(c.body.chat_id)));
   ok(s.some(c => String(c.body.chat_id) === '1050') && !s.some(c => ['1001', '1002', '1003'].includes(String(c.body.chat_id))), 'not installed after 24 h: one reminder (installed / stopped people get none)', s.map(c => c.body.chat_id).join(','));
   const kAsk = s.find(c => String(c.body.chat_id) === '1050');
   ok(kAsk && !DEV.test(textOf(kAsk)), 'English reminder in English');
