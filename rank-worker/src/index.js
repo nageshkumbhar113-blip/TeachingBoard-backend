@@ -3,7 +3,8 @@
 //                   once per महा-Test: a second send keeps the first score (and still answers the rank)
 //   GET  /rank?week=&course=&code=                                             → the same answer (no write)
 //   POST /interest  { group, course, device, code? }                           → { ok, n }   (one per phone per course)
-//   GET  /interest/summary                                                     → { rows: [{ group, course, n }] }
+//   POST /interest  { group, custom: 'text', device, code? }                   → { ok }      (a typed course, 60 chars, 3 a day a phone)
+//   GET  /interest/summary                                                     → { rows: [{ group, course, n }], custom: [{ group, text, n, last }] }
 //                   (ADMIN_KEY set → needs the header x-admin-key)
 const WEEK = /^\d{8}$/, KEY = /^[a-z0-9]{2,12}(-[a-z]{2,5})?$/, CODE = /^[A-Z0-9]{3,20}$/, ID = /^[a-z0-9]{2,20}$/;
 const clean = (s, n) => String(s ?? '').replace(/[<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -46,6 +47,15 @@ export default {
       if (path === '/interest' && req.method === 'POST') {
         const b = await req.json().catch(() => ({}));
         const grp = String(b.group || ''), course = String(b.course || ''), device = String(b.device || '').toLowerCase(), code = String(b.code || '').toUpperCase();
+        if (b.custom != null) {   // ✍ a course typed by the user
+          const text = clean(b.custom, 60), norm = text.toLowerCase();
+          if (!['school', 'exam'].includes(grp) || !text || /^\d+$/.test(text.replace(/\s/g, '')) || !/^[a-z0-9]{8,40}$/.test(device) || (code && !CODE.test(code))) return json(env, { error: 'bad request' }, 400);
+          const day = new Date().toISOString().slice(0, 10);
+          const used = (await env.DB.prepare('SELECT COUNT(*) AS n FROM interest_custom WHERE device = ? AND day = ?').bind(device, day).first())?.n || 0;
+          if (used >= 3) return json(env, { error: 'limit' }, 429);
+          await env.DB.prepare('INSERT INTO interest_custom (grp, norm, text, device, code, day, at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(grp, norm, text, device, code, day, Date.now()).run();
+          return json(env, { ok: true });
+        }
         if (!['school', 'exam'].includes(grp) || !ID.test(course) || !/^[a-z0-9]{8,40}$/.test(device) || (code && !CODE.test(code))) return json(env, { error: 'bad request' }, 400);
         await env.DB.prepare('INSERT OR IGNORE INTO interest (grp, course, device, code, at) VALUES (?, ?, ?, ?, ?)').bind(grp, course, device, code, Date.now()).run();
         const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM interest WHERE grp = ? AND course = ?').bind(grp, course).first())?.n || 0;
@@ -54,7 +64,9 @@ export default {
       if (path === '/interest/summary' && req.method === 'GET') {
         if (env.ADMIN_KEY && req.headers.get('x-admin-key') !== env.ADMIN_KEY) return json(env, { error: 'forbidden' }, 403);
         const rows = (await env.DB.prepare('SELECT grp AS "group", course, COUNT(*) AS n FROM interest GROUP BY grp, course ORDER BY n DESC').all()).results || [];
-        return json(env, { rows });
+        // typed requests: one line per normalised text (the latest wording), the newest demand first
+        const custom = (await env.DB.prepare('SELECT c.grp AS "group", c.norm, COUNT(*) AS n, MAX(c.at) AS last, (SELECT text FROM interest_custom x WHERE x.grp = c.grp AND x.norm = c.norm ORDER BY x.at DESC LIMIT 1) AS text FROM interest_custom c GROUP BY c.grp, c.norm ORDER BY last DESC LIMIT 200').all()).results || [];
+        return json(env, { rows, custom });
       }
       if (path === '/') return json(env, { ok: true, name: 'nks-rank' });
       return json(env, { error: 'not found' }, 404);

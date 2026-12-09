@@ -34,19 +34,28 @@ const COMING_SOON = {
     { id: 'rms', key: 'rms', mr: 'राष्ट्रीय मिलिटरी स्कूल (RMS)', en: 'Rashtriya Military School (RMS)' },
     { id: 'rimc', key: 'rimc', mr: 'RIMC डेहराडून', en: 'RIMC Dehradun' },
   ],
+  // the competitive list is shown in groups (sub): भरती / MPSC / UPSC / शिक्षक; top: true = marked ⭐ first in its group
   exam: [
-    { id: 'tait', key: 'tait', mr: 'TAIT (शिक्षक अभियोग्यता)', en: 'TAIT (Teacher Aptitude)' },
-    { id: 'ctet', key: 'ctet', mr: 'CTET', en: 'CTET' },
-    { id: 'police', key: 'police', mr: 'पोलीस भरती', en: 'Police Bharti' },
-    { id: 'talathi', key: 'talathi', mr: 'तलाठी भरती', en: 'Talathi Bharti' },
-    { id: 'zp', key: 'zp', mr: 'जिल्हा परिषद भरती', en: 'Zilla Parishad Bharti' },
-    { id: 'arogya', key: 'arogya', mr: 'आरोग्य भरती', en: 'Health Dept. Bharti' },
-    { id: 'mpscc', key: 'mpscc', mr: 'MPSC गट क', en: 'MPSC Group C' },
+    { id: 'police', key: 'police', sub: 'भरती', mr: 'पोलीस भरती', en: 'Police Bharti' },
+    { id: 'talathi', key: 'talathi', sub: 'भरती', mr: 'तलाठी भरती', en: 'Talathi Bharti' },
+    { id: 'zp', key: 'zp', sub: 'भरती', mr: 'जिल्हा परिषद भरती', en: 'Zilla Parishad Bharti' },
+    { id: 'arogya', key: 'arogya', sub: 'भरती', mr: 'आरोग्य भरती', en: 'Health Dept. Bharti' },
+    { id: 'mpscrajya', key: 'mpscrajya', sub: 'MPSC', top: true, mr: 'MPSC राज्यसेवा (पूर्व CSAT)', en: 'MPSC State Services (Prelims CSAT)' },
+    { id: 'mpscb', key: 'mpscb', sub: 'MPSC', top: true, mr: 'MPSC गट ब संयुक्त (PSI / STI / ASO)', en: 'MPSC Group B Combined (PSI / STI / ASO)' },
+    { id: 'mpscc', key: 'mpscc', sub: 'MPSC', mr: 'MPSC गट क संयुक्त (Excise SI, Tax Assistant, Clerk-Typist, Technical Assistant, Industry Inspector)', en: 'MPSC Group C Combined (Excise SI, Tax Assistant, Clerk-Typist, Technical Assistant, Industry Inspector)' },
+    { id: 'mpsctech', key: 'mpsctech', sub: 'MPSC', mr: 'MPSC Technical Service', en: 'MPSC Technical Service' },
+    { id: 'vansewa', key: 'vansewa', sub: 'MPSC', mr: 'वनसेवा (Forest)', en: 'Forest Service' },
+    { id: 'rtoamvi', key: 'rtoamvi', sub: 'MPSC', mr: 'RTO AMVI', en: 'RTO AMVI' },
+    { id: 'upsccsat', key: 'upsccsat', sub: 'UPSC', mr: 'UPSC CSAT', en: 'UPSC CSAT' },
+    { id: 'tait', key: 'tait', sub: 'शिक्षक', mr: 'TAIT (शिक्षक अभियोग्यता)', en: 'TAIT (Teacher Aptitude)' },
+    { id: 'ctet', key: 'ctet', sub: 'शिक्षक', mr: 'CTET', en: 'CTET' },
   ],
 };
 // the course keys that exist (a "लवकरच" item whose key is here is a course now) — first part of the key: tet1-mr → tet1
+// the groups of the competitive list, in this order (label in English for English medium)
+const SOON_SUBS = [{ id: 'भरती', en: 'Recruitment' }, { id: 'MPSC', en: 'MPSC' }, { id: 'UPSC', en: 'UPSC' }, { id: 'शिक्षक', en: 'Teacher exams' }];
 const KEY_BASES = [...new Set(COURSES.map(c => c.key.split('-')[0]))];
-const comingSoon = () => Object.fromEntries(GROUPS.map(g => [g, COMING_SOON[g].filter(x => !KEY_BASES.includes(x.key))]));
+const comingSoon = () => ({ ...Object.fromEntries(GROUPS.map(g => [g, COMING_SOON[g].filter(x => !KEY_BASES.includes(x.key)).map(x => ({ ...x, group: g }))])), subs: SOON_SUBS });
 // the price a new engine course starts with (owner 2026-12-06: the owner sets the real price later in Pricing)
 const START_PRICES = { monthly_price: 199, quarterly_price: 399, halfyearly_price: 699, yearly_price: 499 };
 // 🎯 an exam-group course starts as a "Test Series" (owner sets the real prices in Pricing): 1 / 3 / 6 months / a year.

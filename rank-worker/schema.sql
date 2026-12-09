@@ -22,3 +22,16 @@ CREATE TABLE IF NOT EXISTS interest (
   at INTEGER NOT NULL,
   PRIMARY KEY (grp, course, device)
 );
+
+-- ✍ "इतर कोणता course हवा?": one row per typed request (the app keeps at most 3 a day per phone)
+CREATE TABLE IF NOT EXISTS interest_custom (
+  grp TEXT NOT NULL,
+  norm TEXT NOT NULL,          -- lower case, spaces collapsed (the Admin groups by it)
+  text TEXT NOT NULL,          -- as typed (trimmed, 60 characters)
+  device TEXT NOT NULL,
+  code TEXT NOT NULL DEFAULT '',
+  day TEXT NOT NULL,           -- YYYY-MM-DD (UTC), for the per-phone day limit
+  at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS interest_custom_norm ON interest_custom (grp, norm);
+CREATE INDEX IF NOT EXISTS interest_custom_dev ON interest_custom (device, day);
