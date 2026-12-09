@@ -64,7 +64,7 @@ execFileSync(process.execPath, [...WR, 'd1', 'execute', 'nks-tg', '--local', '--
 execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs'), '--upload', '--out', OUT, '--persist-to', STATE, '--match', `^(share:|sat:mr|feat:mr:|grp:tet1-mr:${D0}|grp:tet1-mr:${addDays(D0, 1)})`], { stdio: 'inherit' });
 const week = JSON.parse(fs.readFileSync(path.join(OUT, 'week.json'), 'utf8'));
 const CH = JSON.stringify({ 'tet1-mr': '@ch_tet1', 'tet1-en': '', 'tet2ms-mr': '', 'tet2ss-mr': '' });
-const wr = spawn(process.execPath, [...WR, 'dev', '--local', '--port', String(PORT), '--persist-to', STATE, '--var', `TG_API:http://127.0.0.1:${TGP}`, '--var', `BACKEND_URL:${BE}`, '--var', `RANK_URL:http://127.0.0.1:${RANKP}`, '--var', `CHANNELS:${CH}`], { cwd: DIR, stdio: ['ignore', 'pipe', 'pipe'] });
+const wr = spawn(process.execPath, [...WR, 'dev', '--local', '--port', String(PORT), '--persist-to', STATE, '--var', `TG_API:http://127.0.0.1:${TGP}`, '--var', `BACKEND_URL:${BE}`, '--var', `RANK_URL:http://127.0.0.1:${RANKP}`, '--var', `CHANNELS:${CH}`, '--var', 'TEST_IDS:', '--var', 'REWARD_GRANT:on'], { cwd: DIR, stdio: ['ignore', 'pipe', 'pipe'] });
 let wlog = ''; wr.stdout.on('data', d => { wlog += d; }); wr.stderr.on('data', d => { wlog += d; });
 const cleanup = () => { try { wr.kill(); } catch { /* gone */ } tgSrv.close(); rankSrv.close(); try { fs.unlinkSync(path.join(DIR, '.dev.vars')); } catch { /* none */ } };
 for (let i = 0; i < 60; i++) { try { if ((await fetch(W + '/')).ok) break; } catch { /* not yet */ } await sleep(500); }

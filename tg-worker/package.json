@@ -8,7 +8,7 @@
     "db:remote": "wrangler d1 execute nks-tg --remote --file=schema.sql",
     "dev": "wrangler dev --local --port 8789",
     "deploy": "wrangler deploy",
-    "test": "node test/run.mjs"
+    "test": "node test/run.mjs && node test/testmode.mjs"
   },
   "devDependencies": {
     "wrangler": "4.151.1"

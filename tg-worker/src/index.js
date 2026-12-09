@@ -241,10 +241,57 @@ async function onPrivate(env, m, now) {
     return say(env, u.tg, t.stopped);
   }
   if (/^\/invite/.test(text)) return invite(env, u);
+  if (testIds(env).includes(String(u.tg)) && /^\/(whereami|testpost)/.test(text)) return testCommand(env, u, text, now);
   if (/^\/daily/.test(text)) return say(env, u.tg, t.dailyAsk, { inline_keyboard: [[{ text: t.dailyYes, callback_data: 'do:1' }, { text: t.dailyNo, callback_data: 'do:0' }]] });
   if (/^\/paper/.test(text)) return picker(env, u.tg, langOf(u.course));
   if (!u.course) return picker(env, u.tg, 'mr');
   return menu(env, u, t.help);
+}
+
+// ── 🧪 TEST MODE (owner's live test, env): TEST_IDS = the only Telegram ids the bot answers (private chat) and whose
+// groups it acts in; TEST_CHANNEL = the only channel it posts to; REWARD_GRANT=off = rewards counted here, never sent to
+// Render. Channels are noted whenever the bot sees them (my_chat_member / channel_post) so /whereami can show their ids.
+const testIds = env => String(env.TEST_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+const rewardsOff = env => String(env.REWARD_GRANT || '').toLowerCase() === 'off';
+async function seeChannel(env, chat, now) {
+  if (!chat || chat.type !== 'channel') return;
+  await env.DB.prepare("INSERT INTO groups (chat, kind, title, active, added_at) VALUES (?, 'channel', ?, 1, ?) ON CONFLICT(chat) DO UPDATE SET title = excluded.title").bind(String(chat.id), clean(chat.title, 60), now).run();
+}
+async function testGate(env, up, now) {
+  const ids = testIds(env); if (!ids.length) return true;
+  const ok = id => ids.includes(String(id));
+  if (up.channel_post || up.chat_member) return true;   // only notes the channel / counts a join; nothing is sent
+  if (up.my_chat_member) {
+    if (up.my_chat_member.chat?.type === 'channel') return true;   // the channel id is noted (for /whereami)
+    if (ok(up.my_chat_member.from?.id)) return true;              // a group the owner added the bot to
+    return false;
+  }
+  if (up.message) {
+    const c = up.message.chat;
+    if (c?.type === 'private') return ok(up.message.from?.id);
+    const g = await env.DB.prepare("SELECT admin_tg FROM groups WHERE chat = ? AND kind = 'group'").bind(String(c?.id)).first();
+    return !!g && ok(g.admin_tg);
+  }
+  if (up.callback_query) return ok(up.callback_query.from?.id);
+  if (up.inline_query) return ok(up.inline_query.from?.id);
+  return false;
+}
+async function testCommand(env, u, text, now) {
+  if (/^\/whereami/.test(text)) {
+    const rows = (await env.DB.prepare('SELECT chat, kind, title, active FROM groups ORDER BY kind, added_at').all()).results || [];
+    return say(env, u.tg, `🧪 TEST MODE\nतुमचा id: <code>${u.tg}</code>\nTEST_CHANNEL: <code>${esc(env.TEST_CHANNEL || '-')}</code> · REWARD_GRANT: ${rewardsOff(env) ? 'off' : 'on'}\n\n${rows.map(r => `${r.kind === 'channel' ? '📢' : '👥'} <code>${esc(r.chat)}</code> ${esc(r.title)}${r.active ? '' : ' (off)'}`).join('\n') || 'अजून कोणताही channel / group दिसला नाही — channel मध्ये एक post टाका.'}`);
+  }
+  const kind = (text.split(/\s+/)[1] || '').toLowerCase();
+  const map = { morning: ['ch_polls', 'daily'], card: ['ch_card'], saturday: ['ch_sat', 'sat'], monday: ['ch_mon', 'mon'], group: ['grp'] }[kind];
+  if (!map) return say(env, u.tg, '/testpost morning | card | saturday | monday | group');
+  const q = (chat, tg, k, data) => env.DB.prepare('INSERT INTO outbox (chat, tg, kind, capped, prio, data, due) VALUES (?, ?, ?, 0, 0, ?, ?)').bind(String(chat), tg, k, JSON.stringify(data), now).run();
+  for (const k of map) {
+    if (k.startsWith('ch_')) for (const [key, ch] of channels(env)) await q(ch, 0, k, { course: key });
+    else if (k === 'grp') for (const g of (await env.DB.prepare("SELECT chat, course FROM groups WHERE kind = 'group' AND active = 1 AND admin_tg = ?").bind(u.tg).all()).results || []) await q(g.chat, 0, 'grp', { course: g.course, force: 1 });
+    else await q(u.tg, u.tg, k, {});
+  }
+  const r = await drain(env, now);
+  return say(env, u.tg, `🧪 /testpost ${kind}: sent ${r.sent || 0}, skipped ${r.skip || 0}, failed ${(r.fail || 0) + (r.blocked || 0)}${channels(env).length ? '' : ' · (TEST_CHANNEL नाही: channel posts बंद)'}`);
 }
 
 // ── groups (an admin adds the bot) ──
@@ -337,8 +384,9 @@ async function benOf(env, f) {   // who earns for this friend: the person who br
   return null;
 }
 async function addReward(env, r, now) {
-  return env.DB.prepare('INSERT OR IGNORE INTO rewards (rid, ben_tg, kind, days, why, via, friend_tg, friend_code, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(r.rid, r.ben, r.kind, r.days || 0, r.why, r.via || 'r', r.friend_tg || 0, r.friend_code || '', now).run();
+  // REWARD_GRANT=off (live test): counted here as 'test', never sent to Render (not even later)
+  return env.DB.prepare('INSERT OR IGNORE INTO rewards (rid, ben_tg, kind, days, why, via, friend_tg, friend_code, at, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(r.rid, r.ben, r.kind, r.days || 0, r.why, r.via || 'r', r.friend_tg || 0, r.friend_code || '', now, rewardsOff(env) ? 'test' : 'pending').run();
 }
 async function friendEarned(env, f, why, now) {
   if (!f.is_new || !f.code) return;
@@ -356,7 +404,7 @@ async function friendEarned(env, f, why, now) {
 // sends the person's waiting rewards to Render (only now is Render touched) and tells them in the bot
 async function grant(env, benTg, now, limit = 5) {
   const ben = await getUser(env, benTg);
-  if (!ben?.code || !env.BACKEND_URL || !env.TG_SHARED_SECRET) return 0;
+  if (rewardsOff(env) || !ben?.code || !env.BACKEND_URL || !env.TG_SHARED_SECRET) return 0;
   const list = (await env.DB.prepare("SELECT * FROM rewards WHERE ben_tg = ? AND status = 'pending' ORDER BY at LIMIT ?").bind(benTg, limit).all()).results || [];
   let n = 0;
   for (const r of list) {
@@ -431,7 +479,12 @@ async function enqueueUsers(env, kind, prio, where, binds, now, mark) {
   await env.DB.prepare(`INSERT INTO outbox (chat, tg, kind, capped, prio, due) SELECT CAST(tg AS TEXT), tg, ?, 1, ?, ? FROM users WHERE ${ACTIVE} AND course <> '' AND ${where}`).bind(kind, prio, now, ...binds).run();
   if (mark) await env.DB.prepare(`UPDATE users SET ${mark} = ? WHERE ${ACTIVE} AND course <> '' AND ${where}`).bind(now, ...binds).run();
 }
-function channels(env) { try { return Object.entries(JSON.parse(env.CHANNELS || '{}')).filter(([k, v]) => KEY_RX.test(k) && v); } catch { return []; } }
+// test mode: every channel post goes to TEST_CHANNEL only (no TEST_CHANNEL = no channel posts at all); the real channels get nothing
+function channels(env) {
+  let list = []; try { list = Object.entries(JSON.parse(env.CHANNELS || '{}')).filter(([k, v]) => KEY_RX.test(k) && v); } catch { list = []; }
+  if (testIds(env).length) return env.TEST_CHANNEL ? list.map(([k]) => [k, env.TEST_CHANNEL]) : [];
+  return list;
+}
 async function plan(env, now) {
   const z = ist(now);
   if (!(await once(env, `h:${z.day}:${z.h}`, now))) return false;
@@ -514,7 +567,7 @@ async function deliver(env, row, now) {
   let j;
   if (row.kind === 'grp') {
     const g = await env.DB.prepare('SELECT * FROM groups WHERE chat = ?').bind(row.chat).first();
-    if (!g || !g.active || g.last_day === ist(now).day) return 'skip';
+    if (!g || !g.active || (g.last_day === ist(now).day && !data.force)) return 'skip';
     const c = await content(env, g.course, ist(now).day); if (!c) return 'skip';
     const link = deep(env, 'g_' + g.chat), lt = T(langOf(g.course)), mk = { inline_keyboard: [[{ text: lt.dailyBtn, url: link }]] };
     const inv = await groupInvite(env, g).catch(() => '');
@@ -593,12 +646,14 @@ export default {
         const up = await req.json().catch(() => ({}));
         _calls = 0;
         try {
-          if (up.message?.chat?.type === 'private') await onPrivate(env, up.message, now);
+          if (!(await testGate(env, up, now))) { /* test mode: not the owner — silently ignored */ }
+          else if (up.message?.chat?.type === 'private') await onPrivate(env, up.message, now);
           else if (up.message && ['group', 'supergroup'].includes(up.message.chat?.type)) await onGroup(env, up.message, now);
           else if (up.callback_query) await onCallback(env, up.callback_query, now);
           else if (up.inline_query) await onInline(env, up.inline_query, now);
           else if (up.my_chat_member) await onMember(env, up.my_chat_member, now);
           else if (up.chat_member) await onChannelJoin(env, up.chat_member, now);
+          else if (up.channel_post) await seeChannel(env, up.channel_post.chat, now);
         } catch (e) { console.log('update', e?.message); }
         return new Response('ok');   // always 200: Telegram would send the same update again and again
       }
@@ -618,7 +673,7 @@ export default {
       }
       if (path === '/admin/setup' && req.method === 'POST') {
         if (!adminOk(env, req)) return json(env, { error: 'forbidden' }, 403);
-        const j = await tg(env, 'setWebhook', { url: `${url.origin}/webhook`, secret_token: env.TG_WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query', 'inline_query', 'my_chat_member', 'chat_member'], drop_pending_updates: true });
+        const j = await tg(env, 'setWebhook', { url: `${url.origin}/webhook`, secret_token: env.TG_WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query', 'inline_query', 'my_chat_member', 'chat_member', 'channel_post'], drop_pending_updates: true });
         return json(env, { ok: !!j.ok, description: j.description || '' });
       }
       if (path === '/admin/channels' && req.method === 'GET') {
