@@ -28,7 +28,7 @@ WEEK_CAP = "3"           # non-daily messages to one person in 7 days
 SEND_PER_RUN = "40"      # messages a cron run sends (free plan: 50 calls a run)
 # 🧪 TEST MODE — ON for the first deploy (the owner's live test). Going live = TEST_IDS "", TEST_CHANNEL "", REWARD_GRANT "on".
 TEST_IDS = "8486866295"  # only these Telegram ids get answers (private), only their groups get posts; "" = everyone
-TEST_CHANNEL = ""        # the private "NKs Test" channel id (-100…, read with /whereami); "" in test mode = no channel posts
+TEST_CHANNEL = "-1006056633643"        # the private "NKs Test" channel id (-100…, read with /whereami); "" in test mode = no channel posts
 REWARD_GRANT = "off"     # "off" = rewards counted in D1 only, never sent to Render
 # one channel per exam course: "@channel_username" or "-100…" id; "" = that channel is off.
 # The 3 Marathi channels (owner 2026-12-09, the bot is admin there); English channels are ready but off ("").
