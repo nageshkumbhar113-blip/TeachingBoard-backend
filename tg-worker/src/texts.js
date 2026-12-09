@@ -59,6 +59,17 @@ const MR = {
   gAdmin: 'हे फक्त group admin करू शकतात.',
   gCap: (b, link) => `🗓 आजचे 3 प्रश्न — तुमचे उत्तर ठरवा!\nउत्तरे आणि कारण 👉 @${b}\n${link}`,
   chJoin: '📢 रोज 3 प्रश्न: channel join करा',
+  welcome: 'खऱ्या पेपरसारखी 20 गुणांची मोफत चाचणी रोज इथे — गुण, कमकुवत भाग, प्रत्येक उत्तराचे कारण आणि आजचा तुमचा rank.',
+  testBtn: '📝 20 गुणांची मोफत चाचणी',
+  testLine: '📝 <b>आजची 20 गुणांची मोफत चाचणी</b> — 20 प्रश्न, 20 मिनिटे, खऱ्या पेपरसारखे सगळे विभाग. शेवटी गुण, कमकुवत भाग, प्रत्येक उत्तराचे कारण आणि आजचा rank. 👇',
+  rankCap: (n, l, s, tot, tm, r, o, w, d) => `🏆 <b>${n}</b> · ${l}
+📝 20 गुणांची मोफत चाचणी: <b>${s}/${tot}</b> · ⏱ ${tm}
+📊 <b>आज #${r} / ${o}</b>${w ? `
+🎯 कमकुवत भाग: ${w}` : ''}
+
+📲 App मध्ये पूर्ण सराव — ${d} दिवस मोफत + रविवारचा महा-Test`,
+  appFull: d => `📲 App मध्ये पूर्ण सराव — ${d} दिवस मोफत`,
+  reviewBtn: '📖 उत्तरे आणि कारण पहा',
   chBtn: '✅ उत्तराचे कारण आणि असेच 20 प्रश्न 👉',
   chPollsHead: '🗓 आजचे 3 प्रश्न वर आहेत. कारण, ट्रिक आणि सराव 👇',
   chSat: l => `🏆 <b>उद्या रविवारी सकाळी 11 वाजता ${l} महा-Test</b> — 150 प्रश्न, नावासह rank. फक्त app मध्ये, पहिला मोफत.`,
@@ -126,6 +137,17 @@ const EN = {
   gAdmin: 'Only a group admin can do this.',
   gCap: (b, link) => `🗓 Today's 3 questions: pick your answers!\nAnswers and reasons 👉 @${b}\n${link}`,
   chJoin: '📢 3 questions a day: join the channel',
+  welcome: "A free 20-mark test like the real paper, here every day: your score, weak part, a reason for every answer and today's rank.",
+  testBtn: '📝 Free 20-mark test',
+  testLine: "📝 <b>Today's free 20-mark test</b>: 20 questions, 20 minutes, every part of the real paper. At the end: your score, weak part, a reason for every answer and today's rank. 👇",
+  rankCap: (n, l, s, tot, tm, r, o, w, d) => `🏆 <b>${n}</b> · ${l}
+📝 Free 20-mark test: <b>${s}/${tot}</b> · ⏱ ${tm}
+📊 <b>Today #${r} / ${o}</b>${w ? `
+🎯 Weak part: ${w}` : ''}
+
+📲 Full practice in the app: ${d} days free + the Sunday Maha-Test`,
+  appFull: d => `📲 Full practice in the app: ${d} days free`,
+  reviewBtn: '📖 See the answers and reasons',
   chBtn: '✅ The reasons and 20 more like these 👉',
   chPollsHead: "🗓 Today's 3 questions are above. Reasons, tricks and practice 👇",
   chSat: l => `🏆 <b>${l} Maha-Test tomorrow, Sunday, at 11 am</b>: 150 questions, ranks with names. Only in the app; the first one is free.`,

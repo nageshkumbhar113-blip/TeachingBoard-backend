@@ -46,6 +46,14 @@ CREATE TABLE IF NOT EXISTS courses (key TEXT PRIMARY KEY, label TEXT NOT NULL, l
 -- the day's 3 questions per course (engine pack only), and the week's 5 intro questions
 CREATE TABLE IF NOT EXISTS daily (course TEXT NOT NULL, day TEXT NOT NULL, qs TEXT NOT NULL, PRIMARY KEY (course, day));
 CREATE TABLE IF NOT EXISTS intro (course TEXT NOT NULL, week TEXT NOT NULL, qs TEXT NOT NULL, PRIMARY KEY (course, week));
+-- 📝 the free 20-mark test (Mini App): one paper per course per day (tg-week.cjs), one take per person per course per day
+CREATE TABLE IF NOT EXISTS papers (course TEXT NOT NULL, day TEXT NOT NULL, qs TEXT NOT NULL, PRIMARY KEY (course, day));
+CREATE TABLE IF NOT EXISTS takes (
+  tg INTEGER NOT NULL, course TEXT NOT NULL, day TEXT NOT NULL, paper_day TEXT NOT NULL, score INTEGER NOT NULL, total INTEGER NOT NULL,
+  sec INTEGER NOT NULL, parts TEXT NOT NULL DEFAULT '[]', weak TEXT NOT NULL DEFAULT '', ans TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL,
+  PRIMARY KEY (tg, course, day)
+);
+CREATE INDEX IF NOT EXISTS takes_rank ON takes (course, day, score, sec);
 -- a picture once uploaded to Telegram is sent again by its file_id
 CREATE TABLE IF NOT EXISTS card_ids (key TEXT PRIMARY KEY, file_id TEXT NOT NULL);
 

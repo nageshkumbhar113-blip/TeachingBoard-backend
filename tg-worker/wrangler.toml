@@ -10,7 +10,13 @@ name = "nks-tg-bot"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
 [vars]
+WEBAPP_URL = ""          # the test page elsewhere (release: "https://nkseduorbit.in/tg-test"); "" = this worker's /t
 TG_API = "https://api.telegram.org"
 BOT_USERNAME = "NKsEduOrbitBot"
 PLAY_ID = "com.nkseduorbit.student"

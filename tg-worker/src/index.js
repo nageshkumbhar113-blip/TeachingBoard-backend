@@ -8,6 +8,7 @@
 //   POST /tick {now}     one cron run at a chosen time (x-admin-key) — the tests' time travel
 //   cron every minute    plans each IST hour once (groups, channels, follow-ups), then sends a few from the queue
 import { T, langOf, LETTERS } from './texts.js';
+import PAGE from '../web/test.html';   // 📝 the free 20-mark test (Mini App + plain web page), wrangler [[rules]] Text
 
 const IST = 19800000, DAY = 864e5, HOUR = 36e5;
 const KEY_RX = /^[a-z0-9]{2,12}-[a-z]{2,5}$/, CODE_RX = /^[A-Z0-9]{3,20}$/, TG_RX = /^\d{3,15}$/;
@@ -40,7 +41,7 @@ async function sendCard(env, chat, key, caption, markup) {
   const fd = new FormData();
   fd.append('chat_id', String(chat)); fd.append('caption', caption); fd.append('parse_mode', 'HTML');
   if (markup) fd.append('reply_markup', JSON.stringify(markup));
-  fd.append('photo', new Blob([buf], { type: 'image/png' }), key.replace(/[^a-z0-9]+/gi, '-') + '.png');
+  fd.append('photo', new Blob([buf], { type: 'image/jpeg' }), key.replace(/[^a-z0-9]+/gi, '-') + '.jpg');
   const j = await tg(env, 'sendPhoto', fd);
   const fid = j?.result?.photo?.slice?.(-1)?.[0]?.file_id;
   if (fid) await env.DB.prepare('INSERT OR REPLACE INTO card_ids (key, file_id) VALUES (?, ?)').bind(key, fid).run();
@@ -105,12 +106,16 @@ const answersText = (t, qs) => qs.map((q, i) => `<b>${i + 1}. ${esc(q.q)}</b>\n�
 const questionsText = qs => qs.map((q, i) => `<b>${i + 1}. ${esc(q.q)}</b>\n${q.o.map((o, j) => `${LETTERS[j]}) ${esc(o)}`).join('\n')}`).join('\n\n');
 
 // ── the private chat ──
+// 📝 the Mini App: the worker's own /t, or WEBAPP_URL (nkseduorbit.in/tg-test at release) with ?api= this worker
+let _origin = '';
+function webAppUrl(env, course) {
+  const api = env.PUBLIC_URL || _origin;
+  return env.WEBAPP_URL ? `${env.WEBAPP_URL}?c=${course}&api=${encodeURIComponent(api)}` : `${api}/t?c=${course}`;
+}
 async function menu(env, u, extra = '') {
   const t = T(langOf(u.course)), a = await appLink(env, u);
-  const rows = [[{ text: t.appBtn, url: a.url }], [{ text: t.shareBtn, switch_inline_query: '' }]];
-  if (u.intro_i < 5) rows.unshift([{ text: t.introBtn, callback_data: 'it' }]);
-  rows.push([{ text: t.change, callback_data: 'pk' }]);
-  return say(env, u.tg, `${extra ? extra + '\n\n' : ''}${t.current(esc(await courseLabel(env, u.course)))}\n${t.appLine(a.days)}`, { inline_keyboard: rows });
+  const rows = [[{ text: t.testBtn, web_app: { url: webAppUrl(env, u.course) } }], [{ text: t.appBtn, url: a.url }], [{ text: t.shareBtn, switch_inline_query: '' }], [{ text: t.change, callback_data: 'pk' }]];
+  return say(env, u.tg, `${extra ? extra + '\n\n' : ''}${t.current(esc(await courseLabel(env, u.course)))}\n\n${t.testLine}`, { inline_keyboard: rows });
 }
 async function picker(env, chat, lang) {
   const list = await courses(env);
@@ -136,14 +141,10 @@ async function start(env, from, payload, now) {
     await set(env, u.tg, { stopped: 0, last_active: now, name: clean(from.first_name || u.name, 30) });
     if (/^c_/.test(p) && !u.course && KEY_RX.test(p.slice(2))) { await set(env, u.tg, { course: p.slice(2) }); u.course = p.slice(2); }
   }
-  // 1) today's 3 answers with the reasons (the course they came for, or the first course)
+  // a short welcome → the paper (when not known) → the free 20-mark test (Mini App)
   const show = u.course || u._shown || (await courses(env))[0]?.key || 'tet1-mr', lang = langOf(show), t = T(lang);
-  const c = await content(env, show, ist(now).day);
-  await say(env, u.tg, `${t.hello(esc(clean(from.first_name, 30)))}\n\n${c ? `${t.todayHead}\n\n${answersText(t, c.qs)}` : t.noToday}`);
-  // 2) the paper (asked when not known), then the 5-question test
-  if (!u.course) return picker(env, u.tg, lang);
-  if (u.intro_i < 0) return say(env, u.tg, `${t.current(esc(await courseLabel(env, u.course)))}\n\n${t.introOffer}`, { inline_keyboard: [[{ text: t.introBtn, callback_data: 'it' }], [{ text: t.change, callback_data: 'pk' }]] });
-  return menu(env, u);
+  if (!u.course) return say(env, u.tg, `${t.hello(esc(clean(from.first_name, 30)))}\n\n${t.welcome}\n\n${t.pick}`, { inline_keyboard: (await courses(env)).map(c => [{ text: c.label, callback_data: 'p:' + c.key }]) });
+  return menu(env, u, `${t.hello(esc(clean(from.first_name, 30)))}\n${t.welcome}`);
 }
 async function askIntro(env, u, qs, i) {
   const t = T(langOf(u.course)), q = qs[i];
@@ -174,7 +175,6 @@ async function onCallback(env, cq, now) {
     if (!c) return ack();
     await set(env, u.tg, { course: key }); u.course = key; t = T(langOf(key));
     await ack();
-    if (u.intro_i < 0) return say(env, u.tg, `${t.picked(esc(c.label))}\n\n${t.introOffer}`, { inline_keyboard: [[{ text: t.introBtn, callback_data: 'it' }]] });
     return menu(env, u, t.picked(esc(c.label)));
   }
   if (data === 'it') {
@@ -569,7 +569,7 @@ async function deliver(env, row, now) {
     const g = await env.DB.prepare('SELECT * FROM groups WHERE chat = ?').bind(row.chat).first();
     if (!g || !g.active || (g.last_day === ist(now).day && !data.force)) return 'skip';
     const c = await content(env, g.course, ist(now).day); if (!c) return 'skip';
-    const link = deep(env, 'g_' + g.chat), lt = T(langOf(g.course)), mk = { inline_keyboard: [[{ text: lt.dailyBtn, url: link }]] };
+    const link = deep(env, 'g_' + g.chat), lt = T(langOf(g.course)), mk = { inline_keyboard: [[{ text: lt.testBtn, url: link }]] };
     const inv = await groupInvite(env, g).catch(() => '');
     if (inv) mk.inline_keyboard.push([{ text: lt.chJoin, url: inv }]);
     j = (await sendCard(env, g.chat, `grp:${g.course}:${c.day}`, lt.gCap(bot(env), link), mk)) || await say(env, g.chat, `${lt.dailyHead}\n\n${questionsText(c.qs)}\n\n${lt.gCap(bot(env), link)}`, mk);
@@ -580,9 +580,9 @@ async function deliver(env, row, now) {
       j = await tg(env, 'sendPoll', { chat_id: row.chat, question: q.q.slice(0, 300), options: q.o.map(o => ({ text: String(o).slice(0, 100) })), type: 'quiz', correct_option_id: q.a, is_anonymous: true });
       if (!j?.ok) break;
     }
-    if (j?.ok) j = await say(env, row.chat, t.chPollsHead, { inline_keyboard: [[{ text: t.chBtn, url: deep(env, 'c_' + course) }]] });
+    if (j?.ok) j = await say(env, row.chat, t.chPollsHead, { inline_keyboard: [[{ text: t.testBtn, url: deep(env, 'c_' + course) }]] });
   } else if (row.kind === 'ch_card') {
-    const n = Math.floor((now + IST) / DAY) % 7, mk = { inline_keyboard: [[{ text: t.chBtn, url: deep(env, 'c_' + course) }]] };
+    const n = Math.floor((now + IST) / DAY) % 7, mk = { inline_keyboard: [[{ text: t.testBtn, url: deep(env, 'c_' + course) }]] };
     j = (await sendCard(env, row.chat, `feat:${lang}:${n + 1}`, t.freeCard[n], mk)) || await say(env, row.chat, t.freeCard[n], mk);
   } else if (row.kind === 'ch_sat') {
     const mk = { inline_keyboard: [[{ text: t.appBtn, url: channelApp(env, course) }]] };
@@ -618,6 +618,88 @@ async function drain(env, now) {
 }
 async function run(env, now) { _calls = 0; const planned = await plan(env, now); const sent = await drain(env, now); return { planned, ...sent, calls: _calls }; }
 
+// ── 📝 the free 20-mark test (Mini App) — the page is static; marking + rank here from the signed initData ──
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+// Telegram's Web App check: secret = HMAC("WebAppData", token); hash = HMAC(secret, the sorted "k=v" lines without hash)
+export async function verifyInit(env, initData, now = Date.now()) {
+  try {
+    const p = new URLSearchParams(String(initData || '')), hash = p.get('hash');
+    if (!hash || !env.TG_TOKEN) return null;
+    p.delete('hash');
+    const dcs = [...p.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, v]) => `${k}=${v}`).join('\n');
+    const enc = new TextEncoder();
+    const k1 = await crypto.subtle.importKey('raw', enc.encode('WebAppData'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const secret = await crypto.subtle.sign('HMAC', k1, enc.encode(env.TG_TOKEN));
+    const k2 = await crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    if (hex(await crypto.subtle.sign('HMAC', k2, enc.encode(dcs))) !== hash) return null;
+    const at = Number(p.get('auth_date')) * 1000;
+    if (!(at > now - DAY && at < now + 5 * 60e3)) return null;   // a day at most
+    const user = JSON.parse(p.get('user') || 'null');
+    return user && Number.isInteger(user.id) && user.id > 0 ? user : null;
+  } catch { return null; }
+}
+async function paperRow(env, course, day) {
+  const r = await env.DB.prepare('SELECT day, qs FROM papers WHERE course = ? AND day <= ? ORDER BY day DESC LIMIT 1').bind(course, day).first();
+  if (!r) return null;
+  try { return { day: r.day, qs: JSON.parse(r.qs) }; } catch { return null; }
+}
+async function miniUser(env, body, now) {
+  const tu = await verifyInit(env, body.initData, now);
+  if (!tu) return [401, null];
+  const ids = testIds(env); if (ids.length && !ids.includes(String(tu.id))) return [403, null];
+  let u = await getUser(env, tu.id);
+  if (!u) u = await makeUser(env, tu.id, tu.first_name || '', now, { is_new: 1 });
+  return [200, u, tu];
+}
+function markPaper(p, ans) {
+  const parts = {}; let score = 0; const L = ['A', 'B', 'C', 'D'];
+  p.qs.forEach((q, i) => { const ok = ans[i] === L[q.a]; score += ok ? 1 : 0; const x = parts[q.s] || (parts[q.s] = { name: q.s, right: 0, of: 0 }); x.of++; x.right += ok ? 1 : 0; });
+  const list = Object.values(parts), wk = list.filter(x => x.right < x.of).sort((a, b) => a.right / a.of - b.right / b.of || b.of - a.of)[0];
+  const wq = wk && p.qs.find((q, i) => q.s === wk.name && ans[i] !== L[q.a]);
+  return { score, total: p.qs.length, parts: list, weak: wk ? clean(`${wk.name}${wq?.l ? ' — ' + wq.l : ''}`, 90) : '' };
+}
+async function takeOut(env, u, x) {   // a saved take → the page's result (rank counted again: one cheap query)
+  const r = await env.DB.prepare('SELECT COUNT(*) AS n, SUM(CASE WHEN score > ? OR (score = ? AND sec < ?) THEN 1 ELSE 0 END) AS b FROM takes WHERE course = ? AND day = ?').bind(x.score, x.score, x.sec, x.course, x.day).first();
+  const a = await appLink(env, u);
+  return { day: x.paper_day, score: x.score, total: x.total, sec: x.sec, parts: JSON.parse(x.parts || '[]'), weak: x.weak, ans: x.ans, rank: (r?.b || 0) + 1, of: r?.n || 1, play: a.url, days: a.days, link: deep(env, 'r_' + u.ref_code) };
+}
+async function onMe(env, b, now) {
+  const [s, u] = await miniUser(env, b, now); if (s !== 200) return [s, { error: s === 403 ? 'test mode' : 'not signed' }];
+  const want = String(b.c || '');
+  if (KEY_RX.test(want) && want !== u.course && await env.DB.prepare('SELECT key FROM courses WHERE key = ? AND active = 1').bind(want).first()) { await set(env, u.tg, { course: want }); u.course = want; }
+  await set(env, u.tg, { last_active: now, stopped: 0 });
+  const list = await courses(env), c = list.find(x => x.key === u.course);
+  const x = u.course ? await env.DB.prepare('SELECT * FROM takes WHERE tg = ? AND course = ? AND day = ?').bind(u.tg, u.course, ist(now).day).first() : null;
+  return [200, { name: u.name, course: u.course, label: c?.label || '', lang: langOf(u.course), courses: list, today: x ? await takeOut(env, u, x) : null }];
+}
+async function onSubmit(env, b, now) {
+  const [s, u] = await miniUser(env, b, now); if (s !== 200) return [s, { error: s === 403 ? 'test mode' : 'not signed' }];
+  const course = String(b.c || ''), day = ist(now).day;
+  if (!KEY_RX.test(course)) return [400, { error: 'bad course' }];
+  const old = await env.DB.prepare('SELECT * FROM takes WHERE tg = ? AND course = ? AND day = ?').bind(u.tg, course, day).first();
+  if (old) return [200, { ...(await takeOut(env, u, old)), again: true }];   // one test a day a paper: the first result stays
+  const p = await paperRow(env, course, day); if (!p) return [404, { error: 'no paper' }];
+  const ans = String(b.ans || '').toUpperCase().replace(/[^ABCD-]/g, '-').padEnd(p.qs.length, '-').slice(0, p.qs.length);
+  const sec = Math.max(1, Math.min(20 * 60, Math.round(Number(b.sec) || 0)));
+  const m = markPaper(p, ans);   // marked here again: the page's own marking is never trusted for the rank
+  const ins = await env.DB.prepare('INSERT OR IGNORE INTO takes (tg, course, day, paper_day, score, total, sec, parts, weak, ans, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(u.tg, course, day, p.day, m.score, m.total, sec, JSON.stringify(m.parts), m.weak, ans, now).run();
+  const x = await env.DB.prepare('SELECT * FROM takes WHERE tg = ? AND course = ? AND day = ?').bind(u.tg, course, day).first();
+  const first = !u.intro_i || u.intro_i < 5;
+  await set(env, u.tg, { weak: x.weak, intro_i: 5, last_active: now, ...(u.course ? {} : { course }) });
+  if (!u.course) u.course = course;
+  const out = await takeOut(env, u, x);
+  if ((ins.meta?.changes || 0) > 0) {   // 🏆 the rank card in the chat too (a picture made by tg-week.cjs + the caption)
+    const t = T(langOf(course)), label = await courseLabel(env, course);
+    const cap = t.rankCap(esc(clean(u.name, 30)), esc(label), out.score, out.total, `${Math.floor(out.sec / 60)}:${String(out.sec % 60).padStart(2, '0')}`, out.rank, out.of, esc(out.weak), out.days);
+    const mk = { inline_keyboard: [[{ text: t.shareBtn, switch_inline_query: '' }], [{ text: t.appFull(out.days), url: out.play }], [{ text: t.reviewBtn, web_app: { url: webAppUrl(env, course) } }]] };
+    const j = (await sendCard(env, u.tg, `rank:${course}:${out.score}`, cap, mk)) || await say(env, u.tg, cap, mk);
+    if (blockedRes(j)) await set(env, u.tg, { blocked: 1 });
+    else if (first && !u.daily_opt) await say(env, u.tg, t.dailyAsk, { inline_keyboard: [[{ text: t.dailyYes, callback_data: 'do:1' }, { text: t.dailyNo, callback_data: 'do:0' }]] });
+  }
+  return [200, out];
+}
+
 // ── 📊 the funnel (Admin) ──
 async function funnel(env) {
   const all = q => env.DB.prepare(q).all().then(r => r.results || []);
@@ -639,6 +721,7 @@ const adminOk = (env, req) => !!env.ADMIN_KEY && req.headers.get('x-admin-key') 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), path = url.pathname.replace(/\/+$/, '') || '/', now = Date.now();
+    _origin = url.origin;   // this worker's own address (the Mini App's web_app buttons)
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env) });
     try {
       if (path === '/webhook' && req.method === 'POST') {
@@ -657,6 +740,17 @@ export default {
         } catch (e) { console.log('update', e?.message); }
         return new Response('ok');   // always 200: Telegram would send the same update again and again
       }
+      if ((path === '/t' || path === '/tg-test') && req.method === 'GET') return new Response(PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+      if (path === '/t/courses' && req.method === 'GET') return json(env, await courses(env));
+      if (path === '/t/paper' && req.method === 'GET') {
+        const c = url.searchParams.get('c') || '', d = url.searchParams.get('d') || ist(now).day;
+        if (!KEY_RX.test(c) || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return json(env, { error: 'bad request' }, 400);
+        const p = await paperRow(env, c, d > ist(now).day ? ist(now).day : d);
+        const cr = await env.DB.prepare('SELECT label, lang FROM courses WHERE key = ?').bind(c).first();
+        return p ? new Response(JSON.stringify({ course: c, label: cr?.label || c, lang: cr?.lang || langOf(c), day: p.day, qs: p.qs.map(({ k, ...q }) => q) }), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300', ...cors(env) } }) : json(env, { error: 'no paper' }, 404);
+      }
+      if (path === '/t/me' && req.method === 'POST') { _calls = 0; const [s, b] = await onMe(env, await req.json().catch(() => ({})), now); return json(env, b, s); }
+      if (path === '/t/submit' && req.method === 'POST') { _calls = 0; const [s, b] = await onSubmit(env, await req.json().catch(() => ({})), now); return json(env, b, s); }
       if (path === '/app' && req.method === 'POST') {
         _calls = 0;
         const [s, body] = await onApp(env, await req.json().catch(() => ({})), now);
@@ -674,6 +768,11 @@ export default {
       if (path === '/admin/setup' && req.method === 'POST') {
         if (!adminOk(env, req)) return json(env, { error: 'forbidden' }, 403);
         const j = await tg(env, 'setWebhook', { url: `${url.origin}/webhook`, secret_token: env.TG_WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query', 'inline_query', 'my_chat_member', 'chat_member', 'channel_post'], drop_pending_updates: true });
+        return json(env, { ok: !!j.ok, description: j.description || '' });
+      }
+      if (path === '/admin/menu' && req.method === 'POST') {   // the chat's ☰ menu button → the test page (optional)
+        if (!adminOk(env, req)) return json(env, { error: 'forbidden' }, 403);
+        const j = await tg(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: '📝 मोफत चाचणी', web_app: { url: env.WEBAPP_URL ? `${env.WEBAPP_URL}?api=${encodeURIComponent(url.origin)}` : `${url.origin}/t` } } });
         return json(env, { ok: !!j.ok, description: j.description || '' });
       }
       if (path === '/admin/channels' && req.method === 'GET') {

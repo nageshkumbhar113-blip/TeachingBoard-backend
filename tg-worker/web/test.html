@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f5c">
+<!-- 📝 NKs EduOrbit — the free 20-mark test (owner 2026-12-09). A Telegram Mini App and a plain web page in one file.
+     The API is the Telegram worker (tg-worker): ?api=<url>, else <meta name="tg-api">, else this page's own origin
+     (served by the worker at /t). At release the same file can live at nkseduorbit.in/tg-test (WEBAPP_URL). -->
+<meta name="tg-api" content="">
+<title>20 गुणांची मोफत चाचणी — NKs EduOrbit</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--grad:linear-gradient(135deg,#ff7a18 0%,#ff3d77 50%,#7b2ff7 100%);--ink:#1b1340;--muted:#6b6690;--gold:#ffc83d;--ok:#16a34a;--bad:#dc2626;--line:#e7e3f5;--soft:#f6f3ff;
+--font:"Baloo 2","Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;font-family:var(--font);color:var(--ink);padding:12px 12px 90px;
+background:radial-gradient(120% 70% at 0% 0%,#ff9a3d 0%,transparent 55%),radial-gradient(110% 70% at 100% 0%,#ff3d77 0%,transparent 55%),radial-gradient(120% 90% at 50% 100%,#7b2ff7 0%,transparent 60%),#2a0f5c}
+.wrap{max-width:520px;margin:0 auto}
+.brand{text-align:center;color:#fff;margin:4px 0 10px;font-weight:800;font-size:1.15rem}.brand small{display:block;font-weight:600;opacity:.85;font-size:.85rem}
+.card{background:#fff;border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 14px 40px rgba(43,14,110,.28)}
+h1,h2,h3{margin:0 0 8px;line-height:1.25}h1{font-size:1.4rem}h2{font-size:1.15rem}
+.mut{color:var(--muted)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px 14px;font:700 1rem var(--font);cursor:pointer;background:var(--grad);color:#fff;margin-top:8px;text-align:center;text-decoration:none}
+.btn.ghost{background:var(--soft);color:var(--ink)}.btn.gold{background:var(--gold);color:var(--ink)}.btn:disabled{opacity:.5}
+.btn:focus-visible,.opt:focus-visible,.dot:focus-visible{outline:3px solid #7b2ff7;outline-offset:2px}
+.pill{display:inline-block;background:var(--soft);border-radius:999px;padding:3px 10px;font-size:.85rem;font-weight:700;margin:2px 4px 2px 0}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-radius:18px;padding:10px 12px;margin-bottom:10px;box-shadow:0 8px 24px rgba(43,14,110,.25)}
+.top .row{justify-content:space-between}.timer{font-weight:800;font-variant-numeric:tabular-nums;background:var(--soft);border-radius:10px;padding:3px 10px}
+.timer.low{background:#fee2e2;color:var(--bad)}
+.bar{height:6px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--grad);transition:width .3s}
+.qtext{font-size:1.08rem;font-weight:600;white-space:pre-line;margin:6px 0 12px;line-height:1.45}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:11px 12px;margin:8px 0;font:600 1rem var(--font);color:var(--ink);cursor:pointer;min-height:56px}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:1px solid var(--line);font-weight:800}
+.opt.sel{border-color:#7b2ff7;background:#f4efff}.opt.sel .k{background:#7b2ff7;color:#fff;border-color:#7b2ff7}
+.opt.right{border-color:var(--ok);background:#ecfdf3}.opt.right .k{background:var(--ok);color:#fff}.opt.wrong{border-color:var(--bad);background:#fef2f2}.opt.wrong .k{background:var(--bad);color:#fff}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(43,14,110,.2);z-index:6}
+.nav .in{max-width:520px;margin:0 auto;display:flex;gap:8px}.nav .btn{margin:0}
+.pal{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
+.dot{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 0;font:700 .85rem var(--font);cursor:pointer;color:var(--ink)}
+.dot.done{background:#7b2ff7;color:#fff;border-color:#7b2ff7}.dot.cur{outline:2px solid #ff3d77}
+.sheet{position:fixed;inset:0;background:rgba(20,8,50,.55);display:grid;place-items:end center;z-index:9}.sheet .card{width:min(520px,100%);margin:0;border-radius:22px 22px 0 0}
+.rank{background:var(--grad);color:#fff;border-radius:22px;padding:18px;text-align:center}
+.rank .sc{font-size:3.4rem;font-weight:800;line-height:1}.rank .nm{font-size:1.2rem;font-weight:800}.rank .rk{display:inline-block;background:#fff;color:var(--ink);border-radius:999px;padding:4px 14px;font-weight:800;margin-top:8px}
+.part{margin:6px 0}.part .bar{height:9px;margin-top:3px}
+.rev{border-top:1px solid var(--line);padding:10px 0}.rev:first-child{border-top:0}.why{background:#fff8e1;border:1px solid #ffe08a;border-radius:12px;padding:8px 10px;margin-top:6px;font-size:.95rem}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="brand">NKs EduOrbit<small>…</small></div></div>
+<script>
+(() => {
+  const qs = new URLSearchParams(location.search);
+  const API = (qs.get('api') || document.querySelector('meta[name="tg-api"]')?.content || location.origin).replace(/\/+$/, '');
+  const TG = window.Telegram && window.Telegram.WebApp;
+  const INIT = (TG && TG.initData) || '';
+  const BOT = 'NKsEduOrbitBot', MIN = 20, DAY = 864e5;
+  const app = document.getElementById('app');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private */ } } };
+  let L = 'mr';
+  const W = {
+    mr: { title: '20 गुणांची मोफत चाचणी', sub: 'MAHATET सराव', q20: '20 प्रश्न · 20 गुण · 20 मिनिटे', rules: 'खऱ्या पेपरसारखे सगळे विभाग. उत्तर बदलता येते. शेवटी गुण, विभागवार ताकद, कमकुवत भाग आणि प्रत्येक उत्तराचे कारण.', start: '▶ चाचणी सुरू करा', pick: 'तुमचा पेपर निवडा', q: 'प्र.', prev: '‹ मागे', next: 'पुढे ›', submit: '✔ सबमिट', left: n => `${n} प्रश्न सोडवायचे बाकी आहेत. तरी सबमिट करायचे?`, yes: 'हो, सबमिट', no: 'नाही, परत', all: 'सगळे प्रश्न सोडवले. सबमिट करायचे?', score: 'तुमचे गुण', time: 'वेळ', today: (r, o) => `आज #${r} / ${o}`, parts: 'विभागवार', weak: 'कमकुवत भाग', none: 'सगळे विभाग छान! 🌟', share: '📤 मित्रांना पाठवा', appBtn: d => `📲 App मध्ये पूर्ण सराव — ${d} दिवस मोफत + रविवारचा महा-Test`, review: 'उत्तरे आणि कारण', your: 'तुमचे', right: 'बरोबर उत्तर', skip: 'सोडवला नाही', why: 'कारण', done: 'आजची चाचणी झाली. उद्या नवा पेपर!', openTg: '✈️ Telegram मध्ये उघडा (rank साठी)', getApp: '📲 App घ्या — 2 दिवस मोफत', webNote: 'Telegram मध्ये ही चाचणी दिल्यास नावासह rank मिळतो.', err: 'जोडता आले नाही. पुन्हा प्रयत्न करा.', retry: '↻ पुन्हा', sending: 'गुण पाठवत आहे…', up: 'वेळ संपली — उत्तरे सबमिट होत आहेत', none2: 'आजचा पेपर अजून तयार नाही.' },
+    en: { title: 'Free 20-mark test', sub: 'MAHATET practice', q20: '20 questions · 20 marks · 20 minutes', rules: 'Every part of the real paper. You can change an answer. At the end: your score, part-wise strengths, your weak part and a reason for every answer.', start: '▶ Start the test', pick: 'Choose your paper', q: 'Q', prev: '‹ Back', next: 'Next ›', submit: '✔ Submit', left: n => `${n} questions are not answered yet. Submit anyway?`, yes: 'Yes, submit', no: 'No, go back', all: 'All questions answered. Submit?', score: 'Your score', time: 'Time', today: (r, o) => `Today #${r} / ${o}`, parts: 'Part-wise', weak: 'Weak part', none: 'Every part is good! 🌟', share: '📤 Send to friends', appBtn: d => `📲 Full practice in the app — ${d} days free + the Sunday Maha-Test`, review: 'Answers and reasons', your: 'Yours', right: 'Right answer', skip: 'Not answered', why: 'Why', done: "Today's test is done. A new paper tomorrow!", openTg: '✈️ Open in Telegram (for your rank)', getApp: '📲 Get the app — 2 days free', webNote: 'Take this test in Telegram to get your rank with your name.', err: 'Could not connect. Please try again.', retry: '↻ Retry', sending: 'Sending your score…', up: 'Time is up — submitting your answers', none2: "Today's paper is not ready yet." },
+  };
+  const t = () => W[L];
+  const post = (p, b) => fetch(API + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || r.status), { status: r.status }); return j; });
+  const get = p => fetch(API + p).then(r => r.json());
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const LET = ['A', 'B', 'C', 'D'];
+  let S = { course: qs.get('c') || (!INIT && store.get('tgt-course')) || '', label: '', paper: null, ans: [], i: 0, t0: 0, timer: null, me: null };
+
+  if (TG) { try { TG.ready(); TG.expand(); TG.setHeaderColor?.('#2a0f5c'); TG.setBackgroundColor?.('#2a0f5c'); } catch { /* old client */ } }
+  const brand = () => `<div class="brand">NKs EduOrbit<small>${esc(S.label || t().sub)}</small></div>`;
+  const fail = e => { app.innerHTML = `${brand()}<div class="card"><p>${esc(t().err)}</p><p class="mut">${esc(e && e.message || '')}</p><button class="btn" id="re">${t().retry}</button></div>`; app.querySelector('#re').onclick = boot; };
+
+  async function boot() {
+    app.innerHTML = brand() + '<div class="card">…</div>';
+    try {
+      if (INIT) {   // inside Telegram: who this is comes only from the signed initData (checked by the worker)
+        S.me = await post('/t/me', { initData: INIT, c: S.course });
+        S.course = S.me.course || S.course; S.label = S.me.label || ''; L = S.me.lang === 'en' ? 'en' : 'mr';
+        if (!S.course) return picker(S.me.courses || []);
+        if (S.me.today) return result(S.me.today, await paperOf(S.me.today.day));
+      } else {
+        if (!S.course) return picker(await get('/t/courses'));
+        const c = (await get('/t/courses')).find(x => x.key === S.course); if (c) { S.label = c.label; L = c.lang === 'en' ? 'en' : 'mr'; }
+      }
+      const p = await paperOf();
+      if (!p) { app.innerHTML = brand() + `<div class="card">${t().none2}</div>`; return; }
+      if (!INIT) { const old = store.get(`tgt-res|${S.course}|${p.day}`); if (old) return result(old, p); }
+      intro(p);
+    } catch (e) { fail(e); }
+  }
+  async function paperOf(day) {
+    const j = await get(`/t/paper?c=${encodeURIComponent(S.course)}${day ? '&d=' + day : ''}`);
+    if (!j || !Array.isArray(j.qs) || !j.qs.length) return null;
+    S.paper = j; S.label = j.label || S.label; L = j.lang === 'en' ? 'en' : L; return j;
+  }
+  function picker(list) {
+    app.innerHTML = `${brand()}<div class="card"><h2>${t().pick}</h2>${list.map(c => `<button class="btn ghost" data-c="${esc(c.key)}">${esc(c.label)}</button>`).join('')}</div>`;
+    app.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { S.course = b.dataset.c; if (!INIT) store.set('tgt-course', S.course); const c = list.find(x => x.key === S.course); if (c) { L = c.lang === 'en' ? 'en' : 'mr'; } boot(); }; });
+  }
+  function intro(p) {
+    const parts = [...new Set(p.qs.map(q => q.s))];
+    app.innerHTML = `${brand()}<div class="card"><h1>📝 ${t().title}</h1><p><b>${esc(S.label)}</b></p><p><span class="pill">${t().q20}</span></p>
+      <p class="row">${parts.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</p><p class="mut">${t().rules}</p>
+      <button class="btn" id="go">${t().start}</button>${INIT ? '' : `<p class="mut" style="margin-top:10px">${t().webNote}</p>`}</div>`;
+    app.querySelector('#go').onclick = () => play(p);
+  }
+  // ── the player ──
+  function play(p) {
+    const key = `tgt|${S.course}|${p.day}`, saved = store.get(key);
+    S.ans = saved && saved.ans && saved.ans.length === p.qs.length ? saved.ans : p.qs.map(() => -1);
+    S.t0 = saved && saved.t0 ? saved.t0 : Date.now(); S.i = 0;
+    store.set(key, { ans: S.ans, t0: S.t0 });
+    const draw = () => {
+      const q = p.qs[S.i], n = p.qs.length, done = S.ans.filter(a => a >= 0).length;
+      app.innerHTML = `<div class="top"><div class="row"><b>${esc(S.label)}</b><span class="timer" id="tm">--:--</span></div><div class="bar"><i style="width:${(done / n) * 100}%"></i></div></div>
+        <div class="card"><div class="row"><span class="pill">${t().q} ${S.i + 1}/${n}</span><span class="pill">${esc(q.s)}</span></div>
+        <div class="qtext">${esc(q.q)}</div>
+        ${q.o.map((o, j) => `<button class="opt${S.ans[S.i] === j ? ' sel' : ''}" data-j="${j}" aria-pressed="${S.ans[S.i] === j}"><span class="k">${LET[j]}</span><span>${esc(o)}</span></button>`).join('')}
+        <div class="pal">${p.qs.map((_, k) => `<button class="dot${S.ans[k] >= 0 ? ' done' : ''}${k === S.i ? ' cur' : ''}" data-k="${k}" aria-label="${t().q} ${k + 1}">${k + 1}</button>`).join('')}</div></div>
+        <div class="nav"><div class="in"><button class="btn ghost" id="pv" ${S.i ? '' : 'disabled'}>${t().prev}</button>${S.i < n - 1 ? `<button class="btn" id="nx">${t().next}</button>` : ''}<button class="btn gold" id="sb">${t().submit}</button></div></div>`;
+      app.querySelectorAll('.opt').forEach(b => { b.onclick = () => { S.ans[S.i] = +b.dataset.j; store.set(key, { ans: S.ans, t0: S.t0 }); if (S.i < n - 1) setTimeout(() => { S.i++; draw(); }, 180); else draw(); }; });
+      app.querySelectorAll('.dot').forEach(b => { b.onclick = () => { S.i = +b.dataset.k; draw(); }; });
+      app.querySelector('#pv').onclick = () => { S.i = Math.max(0, S.i - 1); draw(); };
+      const nx = app.querySelector('#nx'); if (nx) nx.onclick = () => { S.i = Math.min(n - 1, S.i + 1); draw(); };
+      app.querySelector('#sb').onclick = () => ask(p);
+      tick(); window.scrollTo(0, 0);
+    };
+    const tick = () => { const left = MIN * 60 - (Date.now() - S.t0) / 1000, el = document.getElementById('tm'); if (el) { el.textContent = mmss(Math.max(0, left)); el.classList.toggle('low', left < 120); } if (left <= 0) { clearInterval(S.timer); S.timer = null; finish(p, true); } };
+    clearInterval(S.timer); S.timer = setInterval(tick, 1000); draw();
+  }
+  function ask(p) {   // the app's own sheet — no confirm()
+    const left = S.ans.filter(a => a < 0).length;
+    const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog');
+    el.innerHTML = `<div class="card"><p><b>${left ? t().left(left) : t().all}</b></p><button class="btn" data-a="y">${t().yes}</button><button class="btn ghost" data-a="n">${t().no}</button></div>`;
+    el.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'y') { el.remove(); finish(p); } else if (a === 'n' || e.target === el) el.remove(); };
+    document.body.appendChild(el);
+  }
+  async function finish(p, timeUp) {
+    clearInterval(S.timer); S.timer = null;
+    const sec = Math.min(MIN * 60, Math.round((Date.now() - S.t0) / 1000));
+    app.innerHTML = brand() + `<div class="card">${timeUp ? t().up : t().sending}</div>`;
+    const ans = S.ans.map(a => (a >= 0 ? LET[a] : '-')).join('');
+    let res;
+    if (INIT) {
+      try { res = await post('/t/submit', { initData: INIT, c: S.course, d: p.day, ans, sec }); } catch (e) { return fail(e); }
+    } else {   // a plain web page: marked here, no rank
+      res = mark(p, ans, sec); store.set(`tgt-res|${S.course}|${p.day}`, res);
+    }
+    result(res, p);
+  }
+  function mark(p, ans, sec) {
+    const parts = {}; let score = 0;
+    p.qs.forEach((q, i) => { const ok = ans[i] === LET[q.a]; score += ok ? 1 : 0; const x = parts[q.s] || (parts[q.s] = { name: q.s, right: 0, of: 0 }); x.of++; x.right += ok ? 1 : 0; });
+    const list = Object.values(parts), wk = list.filter(x => x.right < x.of).sort((a, b) => a.right / a.of - b.right / b.of || b.of - a.of)[0];
+    const wq = wk && p.qs.find((q, i) => q.s === wk.name && ans[i] !== LET[q.a]);
+    return { score, total: p.qs.length, sec, parts: list, weak: wk ? `${wk.name}${wq ? ' — ' + wq.l : ''}` : '', ans, day: p.day };
+  }
+  // ── the result ──
+  function result(r, p) {
+    const T = t(), name = (S.me && S.me.name) || '';
+    app.innerHTML = `${brand()}
+      <div class="rank"><div class="mut" style="color:#fff;opacity:.9">${T.title}</div>${name ? `<div class="nm">${esc(name)}</div>` : ''}
+        <div class="sc">${r.score}<span style="font-size:1.6rem">/${r.total}</span></div><div>⏱ ${T.time} ${mmss(r.sec || 0)}</div>
+        ${r.rank ? `<div class="rk">🏆 ${T.today(r.rank, r.of)}</div>` : ''}</div>
+      <div class="card"><h3>${T.parts}</h3>${(r.parts || []).map(x => `<div class="part"><div class="row" style="justify-content:space-between"><span>${esc(x.name)}</span><b>${x.right}/${x.of}</b></div><div class="bar"><i style="width:${(x.right / x.of) * 100}%"></i></div></div>`).join('')}
+        <p style="margin-top:10px"><b>🎯 ${T.weak}:</b> ${r.weak ? esc(r.weak) : T.none}</p></div>
+      <div class="card">${INIT ? `<button class="btn" id="sh">${T.share}</button><button class="btn gold" id="ap">${T.appBtn(r.days || 2)}</button>`
+        : `<p class="mut">${T.webNote}</p><a class="btn" href="https://t.me/${BOT}?start=c_${esc(S.course)}">${T.openTg}</a><a class="btn gold" id="ap" href="https://play.google.com/store/apps/details?id=com.nkseduorbit.student&referrer=${encodeURIComponent('utm_source=telegram&course=' + S.course)}">${T.getApp}</a>`}
+        <p class="mut" style="text-align:center;margin:8px 0 0">${T.done}</p></div>
+      ${p ? `<div class="card"><h3>${T.review}</h3>${p.qs.map((q, i) => { const a = (r.ans || '')[i], j = LET.indexOf(a); return `<div class="rev"><div class="row"><span class="pill">${T.q} ${i + 1}</span><span class="pill">${esc(q.s)}</span><b>${j === q.a ? '✅' : '❌'}</b></div><div class="qtext" style="font-size:1rem">${esc(q.q)}</div>
+        ${q.o.map((o, k) => `<div class="opt${k === q.a ? ' right' : k === j ? ' wrong' : ''}" style="cursor:default"><span class="k">${LET[k]}</span><span>${esc(o)}</span></div>`).join('')}
+        ${j < 0 ? `<div class="mut">${T.skip}</div>` : ''}<div class="why">💡 <b>${T.why}:</b> ${esc(q.why)}</div></div>`; }).join('')}</div>` : ''}`;
+    const sh = app.querySelector('#sh');
+    if (sh) sh.onclick = () => { try { if (TG.switchInlineQuery) TG.switchInlineQuery('', ['users', 'groups', 'channels']); else TG.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(r.link || 'https://t.me/' + BOT)}`); } catch { TG.openTelegramLink?.(`https://t.me/share/url?url=${encodeURIComponent(r.link || 'https://t.me/' + BOT)}`); } };
+    const ap = app.querySelector('#ap');
+    if (ap && INIT) ap.onclick = () => { if (r.play) TG.openLink(r.play); };
+    window.scrollTo(0, 0);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -61,7 +61,7 @@ execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs')
 fs.writeFileSync(path.join(DIR, '.dev.vars'), `TG_TOKEN=test-tg-token\nTG_WEBHOOK_SECRET=${WH}\nTG_SHARED_SECRET=${SHARED}\nADMIN_KEY=${ADMIN}\n`);
 const WR = [path.join(ROOT, 'TeachingBoard-backend/wa-worker/node_modules/wrangler/bin/wrangler.js')];
 execFileSync(process.execPath, [...WR, 'd1', 'execute', 'nks-tg', '--local', '--persist-to', STATE, '--file=schema.sql'], { cwd: DIR, stdio: 'ignore' });
-execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs'), '--upload', '--out', OUT, '--persist-to', STATE, '--match', `^(share:|sat:mr|feat:mr:|grp:tet1-mr:${D0}|grp:tet1-mr:${addDays(D0, 1)})`], { stdio: 'inherit' });
+execFileSync(process.execPath, [path.join(ROOT, 'tools/engine-pack/tg-week.cjs'), '--upload', '--out', OUT, '--persist-to', STATE, '--match', `^(share:|sat:mr|feat:mr:|grp:tet1-mr:${D0}|grp:tet1-mr:${addDays(D0, 1)}|rank:tet1-(mr|en):)`], { stdio: 'inherit' });
 const week = JSON.parse(fs.readFileSync(path.join(OUT, 'week.json'), 'utf8'));
 const CH = JSON.stringify({ 'tet1-mr': '@ch_tet1', 'tet1-en': '', 'tet2ms-mr': '', 'tet2ss-mr': '' });
 const wr = spawn(process.execPath, [...WR, 'dev', '--local', '--port', String(PORT), '--persist-to', STATE, '--var', `TG_API:http://127.0.0.1:${TGP}`, '--var', `BACKEND_URL:${BE}`, '--var', `RANK_URL:http://127.0.0.1:${RANKP}`, '--var', `CHANNELS:${CH}`, '--var', 'TEST_IDS:', '--var', 'REWARD_GRANT:on'], { cwd: DIR, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -78,6 +78,15 @@ const cb = (id, name, data) => hook({ callback_query: { id: 'cq' + (++upd), from
 const gm = (chat, id, name, text) => hook({ message: { message_id: ++upd, from: user(id, name), chat: { id: chat, type: 'group', title: 'TET Group' }, date: 0, text } });
 const tick = now => fetch(W + '/tick', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN }, body: JSON.stringify({ now }) }).then(r => r.json());
 const app = b => fetch(W + '/app', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(async r => ({ s: r.status, j: await r.json() }));
+// Telegram.WebApp.initData as Telegram signs it (secret = HMAC("WebAppData", token))
+function initData(id, name, at = Math.floor(Date.now() / 1000)) {
+  const p = new URLSearchParams({ auth_date: String(at), query_id: 'AAq' + id, user: JSON.stringify({ id, first_name: name, language_code: 'mr' }) });
+  const dcs = [...p.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}=${v}`).join('\n');
+  const secret = crypto.createHmac('sha256', 'WebAppData').update('test-tg-token').digest();
+  p.set('hash', crypto.createHmac('sha256', secret).update(dcs).digest('hex'));
+  return p.toString();
+}
+const mini = (p, b) => fetch(W + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(async r => ({ s: r.status, j: await r.json() }));
 const sig = (tg, r) => crypto.createHmac('sha256', SHARED).update(`link|${tg}|${r}`).digest('hex').slice(0, 16);
 const to = chat => calls.filter(c => String(c.body.chat_id) === String(chat));
 const textOf = c => c.body.text || c.body.caption || '';
@@ -108,32 +117,48 @@ try {
   ok((await (await fetch(BE + '/api/tg/reward', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).json()).message === 'bad key', 'backend: /api/tg/reward refuses a call without the key');
   ok((await hook({ message: { from: user(1, 'x'), chat: { id: 1, type: 'private' }, text: '/start' } }, 'wrong')).status === 401, 'webhook refuses a wrong secret');
 
-  // ── A: /start with no payload → today's 3 answers with reasons → the paper ──
+  // ── A: /start → a short welcome + the paper → the Mini App button (no answers list any more) ──
   let n0 = calls.length;
   await pm(1001, 'Asha', '/start');
   const aMsgs = since(n0).filter(c => String(c.body.chat_id) === '1001');
-  const today = week.daily['tet1-mr'][D0];
-  ok(aMsgs[0] && today.every(q => textOf(aMsgs[0]).includes(q.why.slice(0, 20).replace(/&/g, '&amp;').replace(/</g, '&lt;'))), "/start: today's 3 answers with their reasons", textOf(aMsgs[0]).slice(0, 200));
-  const pick = btns(aMsgs[1]).map(b => b.callback_data);
+  const pick = btns(aMsgs[0]).map(b => b.callback_data);
+  ok(aMsgs.length === 1 && /20 गुणांची/.test(textOf(aMsgs[0])) && !/उत्तर:/.test(textOf(aMsgs[0])), '/start: one short welcome, no answers list');
   ok(pick.length === 6 && pick.includes('p:tet1-mr') && pick.includes('p:tet2ss-en'), 'paper picker lists the registry exam courses (6, generic)', pick.join(','));
   await cb(1001, 'Asha', 'p:tet1-mr');
-  ok(btns(last(1001)).some(b => b.callback_data === 'it'), 'after the paper: the 5-question test is offered');
-  // intro: answer 1 right, the rest wrong
-  await cb(1001, 'Asha', 'it');
-  const iq = JSON.parse(week.intro['tet1-mr'] ? JSON.stringify(week.intro['tet1-mr']) : '[]');
-  ok(iq.length === 5 && /प्रश्न 1\/5/.test(textOf(last(1001))), 'intro test: question 1/5 asked');
-  for (let i = 0; i < 5; i++) await cb(1001, 'Asha', `ia:${i}:${i === 0 ? iq[i].a : (iq[i].a + 1) % 4}`);
-  const done = to(1001).find(c => /तुमचे गुण: 1\/5/.test(textOf(c)));
-  ok(!!done, 'intro test: score 1/5', to(1001).slice(-3).map(textOf).join(' | ').slice(0, 300));
-  ok(done && /कमकुवत भाग/.test(textOf(done)) && textOf(done).includes(iq[1].s), 'intro test: the weak part is named (subject — lesson)', textOf(done).slice(0, 200));
-  const aApp = btns(done).find(b => /app/.test(b.text))?.url || '';
-  const ra = refFrom(aApp);
-  ok(/play\.google\.com/.test(aApp) && ra.get('utm_source') === 'telegram' && ra.get('course') === 'tet1-mr' && ra.get('tg') === '1001' && ra.get('r') === '' && ra.get('k') === sig('1001', ''), '▶ app घ्या: Play link with utm_source=telegram&course&tg&r&k (signed)', aApp);
-  ok(btns(done).some(b => b.switch_inline_query === ''), '📤 मित्रांना पाठवा button (inline share)');
-  n0 = calls.length; await cb(1001, 'Asha', 'it');
-  ok(/एकदाच/.test(textOf(since(n0)[since(n0).length - 1])), 'intro test is once only');
+  const wa = btns(last(1001)).find(b => b.web_app);
+  ok(wa && wa.web_app.url === W + '/t?c=tet1-mr' && /20 गुणांची मोफत चाचणी/.test(wa.text), 'after the paper: the "📝 20 गुणांची मोफत चाचणी" Mini App button (web_app)', JSON.stringify(wa));
+  // the page and its paper (static, no Render)
+  const page = await fetch(W + '/t').then(r => r.text());
+  ok(/telegram-web-app\.js/.test(page) && /name="tg-api"/.test(page) && /\/t\/submit/.test(page), 'GET /t serves the test page (Mini App + plain web)');
+  const pj = await fetch(W + '/t/paper?c=tet1-mr').then(r => r.json());
+  const P = week.papers['tet1-mr'][D0];
+  ok(pj.qs?.length === 20 && pj.qs.every((q, i) => q.q === P[i].q && q.o.length === 4 && q.why && !('k' in q)) && pj.day === D0, "GET /t/paper: today's 20 engine questions with 4 options, the key and the reason");
+  ok(week.courses.every(c => Object.values(week.papers[c.key]).every(p => p.length === 20 && p.every(q => q.o.length === 4 && q.o.every(Boolean) && q.a >= 0 && q.a < 4 && q.why.length > 25 && !/this is wrong|हे चुकीचे आहे/.test(q.why)))), 'builder: every paper of every course — 20 questions, 4 options, key, a real reason');
+  ok(Object.entries(week.papers).filter(([k]) => k.endsWith('-en')).every(([, d]) => !DEV.test(JSON.stringify(d))), 'builder: English-medium papers have no Devanagari');
+  // the signed identity (Telegram.WebApp.initData)
+  ok((await mini('/t/me', { initData: initData(1001, 'Asha').replace(/hash=\w+/, 'hash=' + '0'.repeat(64)) })).s === 401, 'Mini App: a forged initData is refused');
+  ok((await mini('/t/me', { initData: initData(1001, 'Asha', Math.floor(Date.now() / 1000) - 2 * 86400) })).s === 401, 'Mini App: an old initData (2 days) is refused');
+  const me0 = await mini('/t/me', { initData: initData(1001, 'Asha') });
+  ok(me0.s === 200 && me0.j.course === 'tet1-mr' && me0.j.today === null && me0.j.name === 'Asha', '/t/me: the signed user, her paper, no test yet', JSON.stringify(me0.j).slice(0, 160));
+  // submit: 5 right, 15 wrong — a made-up "score" in the body is ignored (marked again in the worker)
+  const L4 = ['A', 'B', 'C', 'D'], ansA = P.map((q, i) => L4[i < 5 ? q.a : (q.a + 1) % 4]).join('');
+  n0 = calls.length;
+  const sa = await mini('/t/submit', { initData: initData(1001, 'Asha'), c: 'tet1-mr', ans: ansA, sec: 754, score: 20 });
+  ok(sa.s === 200 && sa.j.score === 5 && sa.j.total === 20 && sa.j.rank === 1 && sa.j.of === 1 && sa.j.parts.length === 5, 'submit: marked in the worker (5/20, the body\'s score ignored), rank #1 / 1, part-wise', JSON.stringify(sa.j).slice(0, 200));
+  ok(sa.j.weak && sa.j.parts.find(p => p.right < p.of), 'submit: the weak part (subject — lesson)', sa.j.weak);
+  const ra = refFrom(sa.j.play);
+  ok(/play\.google\.com/.test(sa.j.play) && ra.get('utm_source') === 'telegram' && ra.get('course') === 'tet1-mr' && ra.get('tg') === '1001' && ra.get('r') === '' && ra.get('k') === sig('1001', '') && sa.j.days === 2, 'result: the signed Play link (utm_source=telegram&course&tg&r&k), 2 days');
+  const card = since(n0).find(c => c.method === 'sendPhoto' && String(c.body.chat_id) === '1001');
+  ok(card && card.body.photo?.file === 'rank-tet1-mr-5.jpg' && /Asha/.test(textOf(card)) && /5\/20/.test(textOf(card)) && /आज #1 \/ 1/.test(textOf(card)) && /12:34/.test(textOf(card)) && /कमकुवत भाग/.test(textOf(card)), 'the bot sends the rank card (KV template rank:tet1-mr:5 + name, score, time, rank, weak part)', textOf(card));
+  ok(card && btns(card).some(b => b.switch_inline_query === '') && btns(card).some(b => b.url === sa.j.play && /2 दिवस मोफत/.test(b.text)) && btns(card).some(b => b.web_app), 'rank card buttons: 📤 share (inline), 📲 app (signed link, 2 days), 📖 answers');
+  ok(/रोज सकाळी 8/.test(textOf(last(1001))), 'after the first test: the daily-questions offer');
   await cb(1001, 'Asha', 'do:1');
   ok(/रोज सकाळी 8/.test(textOf(last(1001))), 'daily questions: opt-in');
+  n0 = calls.length;
+  const again = await mini('/t/submit', { initData: initData(1001, 'Asha'), c: 'tet1-mr', ans: P.map(q => L4[q.a]).join(''), sec: 100 });
+  ok(again.j.again === true && again.j.score === 5 && !since(n0).some(c => c.method === 'sendPhoto'), 'one test a day: a second submit gives the first result, no new card');
+  const me1 = await mini('/t/me', { initData: initData(1001, 'Asha') });
+  ok(me1.j.today?.score === 5 && me1.j.today.ans === ansA, '/t/me the same day: the old result (with the answers for the review)');
 
   // A registers in the app (signed link, nobody brought her) → 2 days, tg_id kept
   const ar = await register('Asha Tg', 1, 1001, '', sig('1001', ''));
@@ -156,12 +181,13 @@ try {
   // ── B: /start r_<A> (a new id) ──
   n0 = calls.length;
   await pm(1002, 'Bala', '/start r_' + aRef);
-  ok(since(n0).some(c => String(c.body.chat_id) === '1002' && /आजची 3 उत्तरे/.test(textOf(c))), '/start r_<code>: answers shown');
-  await cb(1002, 'Bala', 'p:tet1-mr'); await cb(1002, 'Bala', 'it');
-  for (let i = 0; i < 5; i++) await cb(1002, 'Bala', `ia:${i}:${iq[i].a}`);
-  const bDone = to(1002).find(c => /गुण: 5\/5/.test(textOf(c)));
-  const rb = refFrom(btns(bDone).find(b => /app/.test(b.text))?.url || 'https://x/?referrer=');
-  ok(rb.get('r') === aRef && rb.get('k') === sig('1002', aRef) && /3 दिवस/.test(textOf(bDone)), 'referred friend: link carries r=<A> and says 3 free days', textOf(bDone).slice(0, 160));
+  ok(since(n0).some(c => String(c.body.chat_id) === '1002' && /20 गुणांची/.test(textOf(c))), '/start r_<code>: welcome + the paper');
+  await cb(1002, 'Bala', 'p:tet1-mr');
+  const bs = await mini('/t/submit', { initData: initData(1002, 'Bala'), c: 'tet1-mr', ans: P.map(q => L4[q.a]).join(''), sec: 600 });
+  const bDone = to(1002).find(c => c.method === 'sendPhoto');
+  const rb = refFrom(bs.j.play);
+  ok(bs.j.score === 20 && bs.j.rank === 1 && bs.j.of === 2 && rb.get('r') === aRef && rb.get('k') === sig('1002', aRef) && /3 दिवस/.test(textOf(bDone)), 'referred friend: 20/20 → today #1 / 2; link carries r=<A>; "3 दिवस"', textOf(bDone).slice(0, 200));
+  ok((await mini('/t/me', { initData: initData(1001, 'Asha') })).j.today.rank === 2, "A's rank moves to #2 / 2 (one count query)");
   const br = await register('Bala Tg', 2, 1002, aRef, sig('1002', aRef)); const B = br.student_code; if (!B) console.log("B register", JSON.stringify(br));
   ok(near((await stu(B)).free_extra_until, Date.now() + 3 * DAY), 'backend: the referred friend gets 3 free days (free_extra_until)');
   // the install report closes the reminder; the first test earns A +2 days
@@ -236,12 +262,12 @@ try {
 
   // ── English medium: no Marathi anywhere ──
   await pm(1050, 'John', '/start c_tet1-en');
-  await cb(1050, 'John', 'it');
-  const ie = week.intro['tet1-en'];
-  for (let i = 0; i < 5; i++) await cb(1050, 'John', `ia:${i}:${ie[i].a}`);
+  const PE = week.papers['tet1-en'][D0];
+  const je = await mini('/t/submit', { initData: initData(1050, 'John'), c: 'tet1-en', ans: PE.map((q, i) => L4[i % 2 ? q.a : (q.a + 1) % 4]).join(''), sec: 900 });
+  ok(je.j.score === 10 && !DEV.test(JSON.stringify(je.j)), 'English: 10/20, the result has no Devanagari', JSON.stringify(je.j).slice(0, 160));
   await cb(1050, 'John', 'do:1');
   const en = to(1050);
-  ok(en.length >= 8 && en.every(c => !DEV.test(textOf(c) + JSON.stringify(c.body.reply_markup || {}))), `English medium: ${en.length} bot messages, no Devanagari`, en.map(textOf).find(t => DEV.test(t)));
+  ok(en.length >= 4 && en.some(c => c.method === 'sendPhoto' && /Today #1 \/ 1/.test(textOf(c))) && en.every(c => !DEV.test(textOf(c) + JSON.stringify(c.body.reply_markup || {}))), `English medium: ${en.length} bot messages incl. the rank card, no Devanagari`, en.map(textOf).find(t => DEV.test(t)));
 
   // ── stop, 403 ──
   await pm(1002, 'Bala', 'थांबवा');
@@ -317,7 +343,7 @@ try {
   const f = kRow;
   const g1 = (f.by_group || []).find(g => g.chat === '-5001');
   const rA = (f.by_ref || []).find(r => r.ref_code === aRef);
-  ok(f.totals?.starts >= 10 && f.totals.installs >= 8 && f.totals.cards >= 1 && f.totals.maha >= 1 && f.totals.paid >= 1, 'funnel totals: starts → intro → installs → tests → महा-Test → paid', JSON.stringify(f.totals));
+  ok(f.totals?.starts >= 10 && f.totals.installs >= 8 && f.totals.cards >= 1 && f.totals.maha >= 1 && f.totals.paid >= 1, 'funnel totals: starts → bot test → installs → tests → महा-Test → paid', JSON.stringify(f.totals));
   ok(g1 && g1.cards >= 1 && g1.ch_joins === 2 && g1.starts === 1 && g1.tests === 1, 'funnel by group: card → channel joins (its invite link) → start → test', JSON.stringify(g1));
   ok(f.totals.ch_joins === 3 && (f.channels || []).some(c => c.chat === '-100777' && c.ch_joins === 3), 'funnel: all channel joins counted', JSON.stringify(f.channels));
   ok(rA && rA.tests >= 5 && rA.paid >= 1, 'funnel by referrer (top referrers)', JSON.stringify(rA));
