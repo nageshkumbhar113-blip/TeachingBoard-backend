@@ -137,8 +137,8 @@ function hasFullAccess(userDoc) {
 // from FREE_LOCK_START. Paid, admin/teacher-made (not free_tier) and exempt codes are never
 // touched. Kill switch: FREE_WINDOW=off.
 const DAY = 864e5;
-// 4थी / 7वी शिष्यवृत्ती (every medium: मराठी, English, सेमी) — the classes the question engine serves — get 2 free
-// days (owner 2026-12-03); every other class (8th NMMS …) keeps FREE_DAYS (5). Env FREE_DAYS_ENGINE changes the 2.
+// 4थी / 7वी शिष्यवृत्ती (every medium: मराठी, English, सेमी) — the classes the question engine serves — had 2 free days
+// (owner 2026-12-03); owner 2026-12-10: every school course gets 5, like 8th NMMS (FREE_DAYS). Env FREE_DAYS_ENGINE changes it.
 function isEngineClass(batch) {
   return !!require('./engineCourses').keyOf(batch);   // the course's engine key (older courses: by their name)
 }
@@ -156,7 +156,7 @@ function freeUntil(userDoc) {
   const days = own > 0 ? own : require('./engineCourses').groupOfName(b0) === 'exam'
     ? (Number(process.env.FREE_DAYS_EXAM) > 0 ? Number(process.env.FREE_DAYS_EXAM) : 2)
     : isEngineClass(b0)
-      ? (Number(process.env.FREE_DAYS_ENGINE) > 0 ? Number(process.env.FREE_DAYS_ENGINE) : 2)
+      ? (Number(process.env.FREE_DAYS_ENGINE) > 0 ? Number(process.env.FREE_DAYS_ENGINE) : 5)   // owner 2026-12-10: every school course 5 days
       : (Number(process.env.FREE_DAYS) > 0 ? Number(process.env.FREE_DAYS) : 5);
   const start = new Date(process.env.FREE_LOCK_START || '2026-11-15T22:00:00+05:30').getTime();
   const grace = Number(process.env.FREE_GRACE_DAYS) >= 0 && process.env.FREE_GRACE_DAYS !== undefined && process.env.FREE_GRACE_DAYS !== '' ? Number(process.env.FREE_GRACE_DAYS) : 2;
