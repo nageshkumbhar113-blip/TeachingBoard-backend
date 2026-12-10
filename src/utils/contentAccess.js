@@ -151,7 +151,9 @@ function freeUntil(userDoc) {
   if (!Number.isFinite(created)) return null;
   const b0 = (userDoc.assigned_batches || [])[0];
   // 🎯 an exam-group course (MAHATET …, owner 2026-12-09): FREE_DAYS_EXAM (2) — read from the course registry's group
-  const days = require('./engineCourses').groupOfName(b0) === 'exam'
+  // a course line may name its own free days (AISSEE: 5, owner 2026-12-10) — before the group / engine-class rules
+  const own = Number(require('./engineCourses').courseOf(require('./engineCourses').keyOf(b0))?.free_days) || 0;
+  const days = own > 0 ? own : require('./engineCourses').groupOfName(b0) === 'exam'
     ? (Number(process.env.FREE_DAYS_EXAM) > 0 ? Number(process.env.FREE_DAYS_EXAM) : 2)
     : isEngineClass(b0)
       ? (Number(process.env.FREE_DAYS_ENGINE) > 0 ? Number(process.env.FREE_DAYS_ENGINE) : 2)

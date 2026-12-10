@@ -14,6 +14,14 @@ const COURSES = [
   { key: 'tet2ms-en', exam: 'tet2ms', lang: 'en', name: 'MAHATET Paper 2 Maths-Science (Classes 6–8, English Medium)', standard: 'TET', medium: 'English', group: 'exam' },
   { key: 'tet2ss-mr', exam: 'tet2ss', lang: 'mr', name: 'MAHATET पेपर 2 सामाजिक शास्त्रे (6वी–8वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi', group: 'exam' },
   { key: 'tet2ss-en', exam: 'tet2ss', lang: 'en', name: 'MAHATET Paper 2 Social Science (Classes 6–8, English Medium)', standard: 'TET', medium: 'English', group: 'exam' },
+  // 🪖 AISSEE Class 6 (owner 2026-12-10). NTA bulletin 2027: "between 10 and 12 years as on 31 March 2027 for admission
+  // to Class VI" = a child now in class 5 → standard '5th' (the first screen's 5वी chip). Mediums: the bulletin's 13 for
+  // Class VI, of which Marathi and English serve this app (the Marathi booklet = Marathi + English; no सेमी medium).
+  // School group with the same rules as every school course (plan expiry, locks, Sunday महा-Test). Free days: 5
+  // (owner 2026-12-10; note: the 4थी / 7वी engine courses get 2 — contentAccess FREE_DAYS_ENGINE).
+  // Own start prices (owner 2026-12-10): 250 / 500 / 849 / 1250.
+  { key: 'aissee6-mr', exam: 'aissee6', lang: 'mr', name: 'AISSEE सैनिक स्कूल प्रवेश परीक्षा (6वी प्रवेश, मराठी माध्यम)', standard: '5th', medium: 'Marathi', group: 'school', free_days: 5, prices: { monthly_price: 250, quarterly_price: 500, halfyearly_price: 849, yearly_price: 1250 } },
+  { key: 'aissee6-en', exam: 'aissee6', lang: 'en', name: 'AISSEE Sainik School Entrance Exam (Class 6 entry, English Medium)', standard: '5th', medium: 'English', group: 'school', free_days: 5, prices: { monthly_price: 250, quarterly_price: 500, halfyearly_price: 849, yearly_price: 1250 } },
 ];
 const KEYS = COURSES.map(c => c.key);
 // 🎒 / 🎯 the app's two sections (owner 2026-12-09): every course line above carries its group — 'school' (4थी, 7वी, …:
@@ -30,7 +38,8 @@ const COMING_SOON = {
   school: [
     { id: 'jnv6', key: 'jnv6', mr: 'नवोदय JNVST (6वी प्रवेश)', en: 'Navodaya JNVST (Class 6)' },
     { id: 'jnv9', key: 'jnv9', mr: 'नवोदय (9वी प्रवेश)', en: 'Navodaya (Class 9)' },
-    { id: 'aissee', key: 'aissee', mr: 'सैनिक स्कूल AISSEE (6वी / 9वी)', en: 'Sainik School AISSEE (Class 6 / 9)' },
+    // 'aissee' (6वी / 9वी) became the course aissee6 + this item for Class 9 (2026-12-10); the phone maps old 'aissee' votes to aissee6
+    { id: 'aissee9', key: 'aissee9', mr: 'सैनिक स्कूल AISSEE (9वी प्रवेश)', en: 'Sainik School AISSEE (Class 9)' },
     { id: 'rms', key: 'rms', mr: 'राष्ट्रीय मिलिटरी स्कूल (RMS)', en: 'Rashtriya Military School (RMS)' },
     { id: 'rimc', key: 'rimc', mr: 'RIMC डेहराडून', en: 'RIMC Dehradun' },
   ],
@@ -61,7 +70,7 @@ const START_PRICES = { monthly_price: 199, quarterly_price: 399, halfyearly_pric
 // 🎯 an exam-group course starts as a "Test Series" (owner sets the real prices in Pricing): 1 / 3 / 6 months / a year.
 // Its plans run their full days (no 30 April cap: an exam course has no school year — StudentSubscription.computeExpiry).
 const EXAM_START_PRICES = { monthly_price: 199, quarterly_price: 399, halfyearly_price: 699, yearly_price: 999 };   // owner 2026-12-09
-const startPrices = key => (groupOf(key) === 'exam' ? EXAM_START_PRICES : START_PRICES);
+const startPrices = key => ({ ...(groupOf(key) === 'exam' ? EXAM_START_PRICES : START_PRICES), ...(courseOf(key)?.prices || {}) });   // a course line may carry its own start prices (AISSEE)
 let _map = new Map();   // course name → key (from the database)
 async function refresh() {
   try {
