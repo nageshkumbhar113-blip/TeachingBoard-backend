@@ -239,8 +239,12 @@ exports.saveContact = asyncHandler(async (req, res) => {
   _adLead(lead.gid).catch(err => console.warn('[ad lead] contact', err.message));
   // the free account (code + PIN: free tests only) — shown on the result, sent by the bot inside its free window
   const account = await autoAccount(lead).catch(err => { console.warn('[auto account]', err.message); return null; });
+  // owner 2026-12-14: this number + class is a family that already PAID (the child came back on a new phone / as a
+  // guest) → the app opens that same account's login instead of the free tests. The PIN of a paid account is
+  // never handed out for a typed number: the family types it, or opens it through WhatsApp.
+  if (account?.code && (await _paidCodes([account.code])).has(account.code)) { account.paid = true; account.pin = ''; }
   // typed on the website (not WhatsApp): the bot sends nothing; the family waits in Admin › CRM's call list
-  BOT.notify(lead.gid, 'form_number', {}, { mobile, sync: { name: lead.name || undefined, acct: account ? { code: account.code, pin: account.pin } : undefined } });
+  BOT.notify(lead.gid, 'form_number', {}, { mobile, sync: { name: lead.name || undefined, acct: account ? { code: account.code, pin: account.pin || undefined } : undefined } });
   res.json({ success: true, profile: _profile(lead), account });
 });
 
@@ -345,9 +349,11 @@ exports.publicSummary = asyncHandler(async (req, res) => {
   // owner 2026-12-03: paid with another link / phone or made by the team → the same parent's number finds it
   let code = lead.converted_code || '';
   if (!paid && lead.parent_mobile) {
-    const same = await User.find({ role: 'student', mobile: lead.parent_mobile, status: { $ne: 'blocked' } }).select('student_code').lean();
+    // any way the number was saved (+91 / 0 / plain); two paid children on one number → the one in this class
+    const same = await User.find({ role: 'student', mobile: { $in: require('../utils/familyGuard').mobVariants(lead.parent_mobile) }, status: { $ne: 'blocked' } }).select('student_code assigned_batches').lean();
     const paidSet = await _paidCodes(same.map(u => u.student_code));
-    const hits = same.filter(u => paidSet.has(u.student_code));
+    let hits = same.filter(u => paidSet.has(u.student_code));
+    if (hits.length > 1 && lead.batch) hits = hits.filter(u => (u.assigned_batches || []).includes(lead.batch));
     if (hits.length === 1) { paid = true; code = hits[0].student_code; }
   }
   const students = await _studentCount();
