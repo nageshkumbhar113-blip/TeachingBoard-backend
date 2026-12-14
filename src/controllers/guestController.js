@@ -908,11 +908,11 @@ exports.adminLeads = asyncHandler(async (req, res) => {
 // GET /api/guest/admin/funnel?days=30 — how many guests reached each step, per source.
 exports.adminFunnel = asyncHandler(async (req, res) => {
   const days = Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 365);
-  const leads = await GuestLead.find({ created_at: { $gte: new Date(Date.now() - days * 864e5) } }, 'source ref steps converted_code link_batch').lean();
+  const leads = await GuestLead.find({ created_at: { $gte: new Date(Date.now() - days * 864e5) } }, 'source ref steps converted_code link_batch batch').lean();
   const paid = await _paidCodes(leads.map(l => l.converted_code).filter(Boolean));
   const blank = () => Object.fromEntries(FUNNEL_STEPS.map(s => [s, 0]));
   const total = blank();
-  const bySource = {}, byLink = {}, byAd = {};
+  const bySource = {}, byLink = {}, byAd = {}, byAdCourse = {};
   for (const l of leads) {
     const steps = new Set(l.steps || []);
     if (paid.has(l.converted_code)) steps.add('paid');
@@ -921,13 +921,16 @@ exports.adminFunnel = asyncHandler(async (req, res) => {
     if (l.link_batch) byLink[l.link_batch] = byLink[l.link_batch] || blank();
     const ad = src === 'ad' && l.ref ? String(l.ref).toLowerCase() : '';
     if (ad) byAd[ad] = byAd[ad] || blank();
+    // one ad for several courses (owner 2026-12-15: one school video): the course the parent picked, per ad
+    const crs = ad ? (l.batch || '—') : '';
+    if (ad) { byAdCourse[ad] = byAdCourse[ad] || {}; byAdCourse[ad][crs] = byAdCourse[ad][crs] || blank(); }
     for (const s of steps) {
-      if (s in total) { total[s]++; bySource[src][s]++; if (l.link_batch) byLink[l.link_batch][s]++; if (ad) byAd[ad][s]++; }
+      if (s in total) { total[s]++; bySource[src][s]++; if (l.link_batch) byLink[l.link_batch][s]++; if (ad) { byAd[ad][s]++; byAdCourse[ad][crs][s]++; } }
     }
   }
   // by_link: visitors who came through a per-class link (Admin › Free link › class)
   // by_ad: visitors per Facebook / Instagram ad (Admin › Sync › Ads leaderboard)
-  res.json({ success: true, days, steps: FUNNEL_STEPS, total, by_source: bySource, by_link: byLink, by_ad: byAd, by_teacher_ad: await _teacherAds(days) });
+  res.json({ success: true, days, steps: FUNNEL_STEPS, total, by_source: bySource, by_link: byLink, by_ad: byAd, by_ad_course: byAdCourse, by_teacher_ad: await _teacherAds(days) });
 });
 
 // Teachers / YouTubers who registered from an ad: registered → approved → students they

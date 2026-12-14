@@ -291,7 +291,7 @@
   function testLink(lead, now, out, own) {
     if (!lead.cls && !lead.paid) {
       // the class is not known yet (a new number that skipped the class list): ask it, never "0 free tests done"
-      if ((lead.courses || []).length) { lead.awaiting = 'cls'; out.push(wa(lead, now, '📝 कोणत्या class ची free test? 👇', clsButtons(lead), { own })); }
+      if ((lead.courses || []).length) { lead.awaiting = 'cls'; out.push(wa(lead, now, '📝 कोणत्या class ची free test? 👇' + clsAsk(lead), clsButtons(lead), { own })); }
       else out.push(wa(lead, now, `📝 Free test (10 मिनिटं, login नाही) — class निवडा 👇\n${CONFIG.site}/student-app/?free=1`, [], { own }));
       return;
     }
@@ -382,7 +382,17 @@
   // the number is the lead; the class (from the ad, else asked), then the child's name → the child's link + Code + PIN
   // a button's own id coming back is never a name
   const BUTTON_IDS = ['fee', 'keep', 'call_me', 'got', 'mt_reg', 'mt_want', 'ask', 'ok', 'more', 'next', 'app', 'pay', 'share_done', 'rules', 'info'];
-  const clsButtons = lead => (lead.courses || []).slice(0, 10).map((c, i) => ({ id: 'cls:' + i, label: cleanName(c) }));
+  // owner 2026-12-15: the course choice like the app's — the medium first (मराठी / सेमी | English) when the list has
+  // both, then only that medium's courses; the school exams not ready yet are named as "लवकरच" (a parent who asks
+  // for one hears it is coming and the team sees the demand)
+  const medOf = c => (/english\s*medium|\(english/i.test(String(c || '')) ? 'en' : 'mr');
+  const needMed = lead => !lead.med && new Set((lead.courses || []).map(medOf)).size > 1;
+  const MED_BTNS = [{ id: 'med:mr', label: 'मराठी / सेमी माध्यम' }, { id: 'med:en', label: 'English Medium' }];
+  const SOON_LINE = '\n🔜 लवकरच: NMMS (8वी), नवोदय (6वी व 9वी), सैनिक स्कूल AISSEE (9वी), RMS, RIMC';
+  const SOON_RX = /nmms|navodaya|नवोदय|jnv|\brms\b|rimc|मिलिटरी|military|9\s*(वी|th)|lateral/i;
+  const clsButtons = lead => (needMed(lead) ? MED_BTNS
+    : (lead.courses || []).map((c, i) => ({ c, i })).filter(x => !lead.med || medOf(x.c) === lead.med).slice(0, 10).map(x => ({ id: 'cls:' + x.i, label: cleanName(x.c) })));
+  const clsAsk = lead => (needMed(lead) ? '\nआधी पाल्याचं माध्यम निवडा 👇' : SOON_LINE);
   const TEACHER_BTN = { id: 'teacher', label: '👩‍🏫 मी शिक्षक / Tuition' };
   // "मी शिक्षक आहे", "sir mi teacher ahe", "tuition ghetat" — a teacher, not a parent
   const TEACHER_RX = /(मी|mi|me|i\s*am|i'm)\s*(एक\s*)?(शिक्षक|शिक्षिका|teacher|tuition|ट्युशन|क्लास\s*चालक)|^(शिक्षक|teacher|tuition)(\s*(आहे|ahe|aahe))?$|tuition\s*(ghet|chalav|घेतो|घेते|चालवतो)|(माझा|माझे|maza|maze|majha)\s*(tuition|ट्युशन|classes|क्लासेस)/i;
@@ -422,7 +432,7 @@
     out.push(log('CRM', lead.ctwaUntil ? `💬 WhatsApp ad मधून पहिला message → नंबर आपोआप, lead. ${CONFIG.ctwaHours} तास bot मोफत लिहू शकतो.` : 'नवीन नंबरवरून पहिला message → lead. 24 तास bot मोफत लिहू शकतो.'));
     if (!lead.cls && (lead.courses || []).length) {
       lead.awaiting = 'cls';
-      out.push(wa(lead, now, 'नमस्कार 🙏 NKs EduOrbit मध्ये स्वागत!\nपाल्याची free test (10 मिनिटं, login नाही) 📝\nकोणती Test Series? 👇\n(शिक्षक आहात? खालच्या यादीत "👩‍🏫 मी शिक्षक")', [...clsButtons(lead).slice(0, 9), TEACHER_BTN]));
+      out.push(wa(lead, now, 'नमस्कार 🙏 NKs EduOrbit मध्ये स्वागत!\nपाल्याची free test (10 मिनिटं, login नाही) 📝\nकोणती Test Series? 👇' + clsAsk(lead) + '\n(शिक्षक आहात? खालच्या यादीत "👩‍🏫 मी शिक्षक")', [...clsButtons(lead).slice(0, 9), TEACHER_BTN]));
       return out;
     }
     if (lead.cls) linkFirst(lead, now, out, true);
@@ -507,12 +517,20 @@
       lead.awaiting = null; askTeam(lead, now, out, t, true); return out;
     }
     if (lead.awaiting === 'cls') {
+      // the medium (button, or typed)
+      const md = /^med:(mr|en)$/.test(t) ? t.slice(4) : /^(english|इंग्रजी)(\s*medium|\s*माध्यम)?$/i.test(t.trim()) ? 'en' : /^(मराठी|marathi|सेमी|semi)(\s*medium|\s*माध्यम)?$/i.test(t.trim()) ? 'mr' : '';
+      if (md && needMed(lead)) { lead.med = md; out.push(log('CRM', `माध्यम निवडलं: ${md === 'en' ? 'English' : 'मराठी / सेमी'}.`)); out.push(wa(lead, now, 'कोणती Test Series? 👇' + SOON_LINE, clsButtons(lead))); return out; }
+      // a school exam that is not ready yet: "लवकरच", the demand goes to the team; the ready list stays
+      if (!/^cls:/.test(t) && SOON_RX.test(t) && !(lead.courses || []).some(x => x.toLowerCase() === t.toLowerCase())) {
+        out.push(log('CRM', `🙋 मागणी (लवकरच course): ${t.slice(0, 60)}`));
+        out.push(wa(lead, now, '🙏 हा course लवकरच येत आहे — सुरू झाला की इथेच कळवू.\nतोपर्यंत यापैकी कोणती Test Series? 👇', clsButtons(lead))); return out;
+      }
       const m = t.match(/^cls:(\d+)$/);
       const c = m ? (lead.courses || [])[Number(m[1])] : (lead.courses || []).find(x => x.toLowerCase() === t.toLowerCase());
       if (c) { lead.cls = c; out.push({ to: 'do', action: 'batch', data: { batch: c } }); out.push(log('CRM', `Class WhatsApp वर निवडला: ${c}.`)); linkFirst(lead, now, out, false); return out; }
       // a sentence (not a class): the parent's own question → the team; the class list stays for later
       if (t.length >= 8 && /\s/.test(t) && !BUTTON_IDS.includes(t)) { askTeam(lead, now, out, t, false); return out; }
-      if (!/^[a-z_]+:/i.test(t) && !['TEST', 'STOP'].includes(kw)) { out.push(wa(lead, now, 'खालच्या यादीतून Test Series निवडा 👇', clsButtons(lead))); return out; }
+      if (!/^[a-z_]+:/i.test(t) && !['TEST', 'STOP'].includes(kw)) { out.push(wa(lead, now, 'खालच्या यादीतून Test Series निवडा 👇' + clsAsk(lead), clsButtons(lead))); return out; }
     }
     if (lead.awaiting === 'name' && !/^[A-Z_]+:/.test(up) && !['TEST', 'STOP'].includes(kw) && !BUTTON_IDS.includes(t)) {
       const given = t.replace(/^name:/i, '').replace(/[^\p{L}\p{M} .'-]/gu, '').trim().slice(0, 30);
@@ -1359,7 +1377,7 @@
           if (o) { lead.courseAsked = true; out.push(wa(lead, now, `⏳ ${lead.name} साठी ${o.pct}% सूट ${whenText(o.end, now)} पर्यंत${priceText(lead, true, now) ? ' (' + priceText(lead, true, now) + ')' : ''}.\nपूर्ण ${TS(lead)}${lead.series && lead.series.short ? ': ' + lead.series.short : ''}\n${PAY_LINE}`, [payBtn(lead, now)], { own: true })); }
           return;
         }
-        if (lead.awaiting === 'cls') out.push(wa(lead, now, '🙏 पाल्याची free test अजून बाकी आहे. कोणती Test Series? 👇', clsButtons(lead), { own: true }));
+        if (lead.awaiting === 'cls') out.push(wa(lead, now, '🙏 पाल्याची free test अजून बाकी आहे. कोणती Test Series? 👇' + clsAsk(lead), clsButtons(lead), { own: true }));
         else if (lead.awaiting === 'name') out.push(wa(lead, now, `🙏 ${lead.cls ? TS(lead) + ' ची ' : ''}free test अजून बाकी आहे (10 मिनिटं).\n${testOfferLine(lead)}\n✍️ पाल्याचं नाव लिहा — link लगेच पाठवतो 👇`, [], { own: true }));
         else (lead.courseAsked = true, out.push(wa(lead, now, `📝 ${lead.name === 'तुमचा पाल्य' ? 'पाल्याने' : lead.name + ' ने'} free test दिली का? फक्त 10 मिनिटं, login नाही 👇\n${L.child(lead.gid)}\n\n${testOfferLine(lead)}\n${shortCourse(lead, now)}`, [{ id: 'got', label: '👍 पाल्याला दिली' }, ...courseButtons], { own: true })));
       } });
