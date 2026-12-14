@@ -184,6 +184,10 @@ exports.publicExams = asyncHandler(async (_req, res) => {
     for (const e of exams) {
       const q = e.batch ? await sampleMcqs(e.batch, 3).catch(() => []) : [];
       e.samples = q;
+      // owner 2026-12-14: one page, every medium of that exam (4थी मराठी / सेमी / English …) — each its own free-test
+      // button; the Admin links any one medium's course, the others come from the engine course registry
+      const EC = require('../utils/engineCourses'), c0 = EC.courseOf(EC.keyOf(e.batch));
+      e.media = c0 ? EC.COURSES.filter(c => c.exam === c0.exam).map(c => ({ lang: c.lang, batch: EC.linkedName(c.key) })).filter(m => m.batch) : [];
     }
     _pubCache = { success: true, generated_at: new Date(), exams }; _pubAt = Date.now();
   }
