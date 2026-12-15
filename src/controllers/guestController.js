@@ -614,6 +614,18 @@ async function _leadForAppStudent(u) {
   BOT.notify(lead.gid, 'form_number', {}, { mobile, sync: await require('./botController').syncOf(lead.gid).catch(() => ({ name: lead.name })) });
   return lead;
 }
+// 🎯 one ad for every exam course (owner 2026-12-15, Ads studio 'सगळे MAHATET courses'): an adult registers in the app
+// from the ad, so there is no guest visit — the registration itself is the ad's row (opened + lead = registered), the
+// course chosen splits it (by_ad_course) and a later payment counts through converted_code. No bot message.
+exports.leadForAdRegistration = async (u, ad) => {
+  const ref = String(ad || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+  if (!ref || !u?.student_code) return null;
+  return GuestLead.create({
+    gid: _newGid(), name: u.name || '', batch: (u.assigned_batches || [])[0] || '', source: 'ad', ref,
+    parent_mobile: normalizeMobile(u.mobile) || '', consent_at: new Date(), steps: ['opened', 'lead'],
+    converted_code: u.student_code, converted_at: new Date(),
+  });
+};
 exports.adminAppStudentsBackfill = asyncHandler(async (_req, res) => {
   const users = await User.find({ role: 'student', free_tier: true, mobile: { $ne: '' } }, 'student_code name mobile assigned_batches created_at expiry_date role free_tier').lean();
   const linked = new Set((await GuestLead.find({ converted_code: { $in: users.map(u => u.student_code) } }, 'converted_code').lean()).map(l => l.converted_code));

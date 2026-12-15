@@ -459,6 +459,8 @@ exports.selfRegister = asyncHandler(async (req, res) => {
       { $addToSet: { assigned_students: student.student_code } }
     );
   }
+  // 🎯 registered from an exam-course ad (?free=1&sec=exam&ad=…): the ad's row in Ads studio — never fails the registration
+  if (req.body.ad_id) await require('./guestController').leadForAdRegistration(student, req.body.ad_id).catch(err => console.warn('[register] ad lead', err.message));
 
   res.status(201).json({
     success:      true,
