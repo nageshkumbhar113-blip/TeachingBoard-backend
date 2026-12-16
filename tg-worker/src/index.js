@@ -69,6 +69,10 @@ async function appLink(env, u) {
   const r = await refOf(env, u), course = u.course || 'tet1-mr';
   return { url: play(env, `utm_source=telegram&course=${course}&tg=${u.tg}&r=${r}&k=${await linkSig(env, u.tg, r)}`), days: r ? 3 : 2 };
 }
+// 🔒 owner 2026-12-16: only 2 free tests on Telegram (TG_FREE_TESTS), then everything is in the app
+const tgFree = env => Math.max(1, Number(env.TG_FREE_TESTS) || 2);
+const takesOf = async (env, tg) => (await env.DB.prepare('SELECT COUNT(*) AS n FROM takes WHERE tg = ?').bind(tg).first())?.n || 0;
+async function limitOf(env, u) { const n = await takesOf(env, u.tg); if (n < tgFree(env)) return null; const a = await appLink(env, u); return { done: n, play: a.url, days: a.days }; }
 const channelApp = (env, course) => play(env, `utm_source=telegram&course=${course}`);
 
 // ── data ──
@@ -489,7 +493,8 @@ async function deliver(env, row, now) {
     if (row.kind === 'freeend' && u.paid_at) return 'skip';
     const t = T(langOf(u.course)), a = await appLink(env, u), app = { inline_keyboard: [[{ text: t.appBtn, url: a.url }]] };
     let j;
-    if (row.kind === 'daily') {   // 🗓 the morning reminder: today's new 20-mark test (no questions in the chat)
+    if (row.kind === 'daily' && await takesOf(env, u.tg) >= tgFree(env)) { if (u.installed_at) return 'skip'; j = await say(env, u.tg, t.limitMsg(a.days), app); }   // tests used: the app, not another test
+    else if (row.kind === 'daily') {   // 🗓 the morning reminder: today's new 20-mark test (no questions in the chat)
       if (!(await paperRow(env, u.course, ist(now).day))) return 'skip';
       const url = webAppUrl(env, u.course);
       j = await say(env, u.tg, t.dailyCard, { inline_keyboard: [[/^https:/.test(url) || /127\.0\.0\.1|localhost/.test(url) ? { text: t.testBtn, web_app: { url } } : { text: t.testBtn, url: deep(env, 'c_' + u.course) }]] });
@@ -612,7 +617,7 @@ async function onMe(env, b, now) {
   await set(env, u.tg, { last_active: now, stopped: 0 });
   const list = await courses(env), c = list.find(x => x.key === u.course);
   const x = u.course ? await env.DB.prepare('SELECT * FROM takes WHERE tg = ? AND course = ? AND day = ?').bind(u.tg, u.course, ist(now).day).first() : null;
-  return [200, { name: u.name, course: u.course, label: c?.label || '', lang: langOf(u.course), courses: list, today: x ? await takeOut(env, u, x) : null }];
+  return [200, { name: u.name, course: u.course, label: c?.label || '', lang: langOf(u.course), courses: list, today: x ? await takeOut(env, u, x) : null, limit: x ? null : await limitOf(env, u) }];
 }
 async function onSubmit(env, b, now) {
   const [s, u] = await miniUser(env, b, now); if (s !== 200) return [s, { error: s === 403 ? 'test mode' : 'not signed' }];
@@ -620,6 +625,7 @@ async function onSubmit(env, b, now) {
   if (!KEY_RX.test(course)) return [400, { error: 'bad course' }];
   const old = await env.DB.prepare('SELECT * FROM takes WHERE tg = ? AND course = ? AND day = ?').bind(u.tg, course, day).first();
   if (old) return [200, { ...(await takeOut(env, u, old)), again: true }];   // one test a day a paper: the first result stays
+  { const lim = await limitOf(env, u); if (lim) return [200, { limit: lim }]; }   // the 2 free Telegram tests are used
   const p = await paperRow(env, course, day); if (!p) return [404, { error: 'no paper' }];
   const ans = String(b.ans || '').toUpperCase().replace(/[^ABCD-]/g, '-').padEnd(p.qs.length, '-').slice(0, p.qs.length);
   const sec = Math.max(1, Math.min(20 * 60, Math.round(Number(b.sec) || 0)));

@@ -84,13 +84,14 @@ h1,h2,h3{margin:0 0 8px;line-height:1.25}h1{font-size:1.4rem}h2{font-size:1.15re
         S.course = S.me.course || S.course; S.label = S.me.label || ''; L = S.me.lang === 'en' ? 'en' : 'mr';
         if (!S.course) return picker(S.me.courses || []);
         if (S.me.today) return result(S.me.today, await paperOf(S.me.today.day));
+        if (S.me.limit) return limitScreen(S.me.limit);
       } else {
         if (!S.course) return picker(await get('/t/courses'));
         const c = (await get('/t/courses')).find(x => x.key === S.course); if (c) { S.label = c.label; L = c.lang === 'en' ? 'en' : 'mr'; }
       }
       const p = await paperOf();
       if (!p) { app.innerHTML = brand() + `<div class="card">${t().none2}</div>`; return; }
-      if (!INIT) { const old = store.get(`tgt-res|${S.course}|${p.day}`); if (old) return result(old, p); }
+      if (!INIT) { const old = store.get(`tgt-res|${S.course}|${p.day}`); if (old) return result(old, p); if ((store.get('tgt-n') || 0) >= 2) return limitScreen({ play: '' }); }
       intro(p);
     } catch (e) { fail(e); }
   }
@@ -102,6 +103,12 @@ h1,h2,h3{margin:0 0 8px;line-height:1.25}h1{font-size:1.4rem}h2{font-size:1.15re
   function picker(list) {
     app.innerHTML = `${brand()}<div class="card"><h2>${t().pick}</h2>${list.map(c => `<button class="btn ghost" data-c="${esc(c.key)}">${esc(c.label)}</button>`).join('')}</div>`;
     app.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { S.course = b.dataset.c; if (!INIT) store.set('tgt-course', S.course); const c = list.find(x => x.key === S.course); if (c) { L = c.lang === 'en' ? 'en' : 'mr'; } boot(); }; });
+  }
+  // 🔒 owner 2026-12-16: 2 free tests here, then the app
+  function limitScreen(lim) {
+    const en = L === 'en', play = (lim && lim.play) || ('https://play.google.com/store/apps/details?id=com.nkseduorbit.student&referrer=' + encodeURIComponent('utm_source=telegram&course=' + S.course));
+    app.innerHTML = `${brand()}<div class="card"><h2>🎉 ${en ? 'Your 2 free tests are done' : 'तुमच्या 2 मोफत चाचण्या झाल्या'}</h2><p>${en ? 'The daily tests, the Digital Teacher and full practice are in the NKs app.' : 'पुढच्या रोजच्या चाचण्या, Digital Teacher आणि पूर्ण सराव NKs app मध्ये.'}</p>${lim && lim.days ? `<p><b>${en ? `${lim.days} days free` : `${lim.days} दिवस मोफत`}</b></p>` : ''}<a class="btn gold" id="lap" href="${esc(play)}">📲 ${en ? 'Get the app' : 'App डाउनलोड करा'}</a></div>`;
+    const b = app.querySelector('#lap'); if (b && INIT && TG) b.onclick = e => { e.preventDefault(); TG.openLink(play); };
   }
   function intro(p) {
     const parts = [...new Set(p.qs.map(q => q.s))];
@@ -149,8 +156,9 @@ h1,h2,h3{margin:0 0 8px;line-height:1.25}h1{font-size:1.4rem}h2{font-size:1.15re
     let res;
     if (INIT) {
       try { res = await post('/t/submit', { initData: INIT, c: S.course, d: p.day, ans, sec }); } catch (e) { return fail(e); }
+      if (res && res.limit) return limitScreen(res.limit);
     } else {   // a plain web page: marked here, no rank
-      res = mark(p, ans, sec); store.set(`tgt-res|${S.course}|${p.day}`, res);
+      res = mark(p, ans, sec); store.set(`tgt-res|${S.course}|${p.day}`, res); store.set('tgt-n', (store.get('tgt-n') || 0) + 1);
     }
     result(res, p);
   }

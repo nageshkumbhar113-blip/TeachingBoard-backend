@@ -68,6 +68,7 @@ const MR = {
   rankCap: (n, l, s, tot, tm, r, o, w, d) => `🏆 <b>${n}</b> · ${l}\n📝 20 गुणांची मोफत चाचणी: <b>${s}/${tot}</b> · ⏱ ${tm}\n📊 <b>आज #${r} / ${o}</b>${w ? `\n🎯 कमकुवत भाग: ${w}` : ''}
 \n📲 App मध्ये पूर्ण सराव — ${d} दिवस मोफत + रविवारचा महा-Test`,
   appFull: d => `📲 App मध्ये पूर्ण सराव — ${d} दिवस मोफत`,
+  limitMsg: d => `🎉 तुमच्या 2 मोफत Telegram चाचण्या झाल्या. पुढच्या रोजच्या चाचण्या, Digital Teacher आणि पूर्ण सराव आता NKs app मध्ये — ${d} दिवस मोफत. 👇`,
   reviewBtn: '📖 उत्तरे आणि कारण पहा',
   chBtn: '✅ उत्तराचे कारण आणि असेच 20 प्रश्न 👉',
   chDaily: l => `📝 <b>आजची 20 गुणांची मोफत चाचणी</b> · ${l}\n20 प्रश्न · 20 मिनिटे · प्रत्येक उत्तराचे कारण · नावासह rank 👇`,
@@ -148,6 +149,7 @@ const EN = {
   rankCap: (n, l, s, tot, tm, r, o, w, d) => `🏆 <b>${n}</b> · ${l}\n📝 Free 20-mark test: <b>${s}/${tot}</b> · ⏱ ${tm}\n📊 <b>Today #${r} / ${o}</b>${w ? `\n🎯 Weak part: ${w}` : ''}
 \n📲 Full practice in the app: ${d} days free + the Sunday Maha-Test`,
   appFull: d => `📲 Full practice in the app: ${d} days free`,
+  limitMsg: d => `🎉 Your 2 free Telegram tests are done. The daily tests, the Digital Teacher and full practice are now in the NKs app: ${d} days free. 👇`,
   reviewBtn: '📖 See the answers and reasons',
   chBtn: '✅ The reasons and 20 more like these 👉',
   chDaily: l => `📝 <b>Today's free 20-mark test</b> · ${l}\n20 questions · 20 minutes · a reason for every answer · ranks with names 👇`,
