@@ -53,6 +53,9 @@
     botNumber: '91XXXXXXXXXX',    // the WhatsApp Cloud API (bot) number — set when it exists
     teamNumber: '91YYYYYYYYYY',   // the team's own WhatsApp (calls + hand-sent messages, free)
     prizes: [[5, 'Compass box'], [8, 'Stationery kit'], [15, 'School bag']],
+    // 🔊 the course info page (nkseduorbit.in/exams/<slug>: Aarohi reads it, Test button at the end) before the first demo test,
+    // only for courses whose page has the free test (owner 2026-12-19): [class name test, page slug]
+    tourPages: [[/NMMS/i, 'nmms']],
     demo: false,                  // true only in the demo page: the महा-Test result comes from the timeline, not from the server
   };
 
@@ -61,6 +64,7 @@
     result: g => `${CONFIG.site}/parent-pay.html?g=${g}`,   // the child's result (and the offer while unpaid)
     mt: cls => `${CONFIG.site}/maha-test.html?class=${encodeURIComponent(cls || '')}`,
     child: g => `${CONFIG.site}/student-app/?free=1&g=${g}`,
+    tour: (g, slug) => `${CONFIG.site}/exams/${slug}/?g=${g}#tour`,   // the info page; its Test button opens the same child link
     pay: g => `${CONFIG.site}/parent-pay.html?g=${g}`,
     share: g => `${CONFIG.site}/student-app/?free=1&ref=${g}`,
     rules: g => `${CONFIG.site}/refer.html?ref=${g}`,
@@ -413,7 +417,11 @@
   function linkFirst(lead, now, out, hello) {
     lead.awaiting = null;
     out.push(wa(lead, now, courseInfo(lead, now, hello), [INFO, { id: 'fee', label: '💳 फी' }]));
-    out.push(wa(lead, now, `📝 ${TS(lead)} — demo test (10 मिनिटं, login नाही)\n👇 पाल्याला *forward* करा किंवा याच phone वर उघडा\n${L.child(lead.gid)}\nगुण आणि क्रमांक इथेच येतील.`));
+    const tp = (CONFIG.tourPages || []).find(([rx]) => rx.test(lead.cls || ''));
+    if (tp) {
+      out.push(wa(lead, now, `📝 ${TS(lead)} — demo test (10 मिनिटं, login नाही)\n🔊 आधी 2 मिनिटं course ची माहिती ऐका (▶ दाबा), शेवटी *Test द्या* चं बटण.\n👇 पाल्याला *forward* करा किंवा याच phone वर उघडा\n${L.tour(lead.gid, tp[1])}\nगुण आणि क्रमांक इथेच येतील.`));
+      out.push(log('CRM', `पहिल्या test आधी माहिती पान (${tp[1]}) — त्याचं Test बटण तीच child link उघडतं.`));
+    } else out.push(wa(lead, now, `📝 ${TS(lead)} — demo test (10 मिनिटं, login नाही)\n👇 पाल्याला *forward* करा किंवा याच phone वर उघडा\n${L.child(lead.gid)}\nगुण आणि क्रमांक इथेच येतील.`));
     if (lead.ctwaUntil && !lead.mtReg && lead.mtNext && new Date(lead.mtNext) > now)
       out.push(wa(lead, now, `🏆 ${whenText(new Date(lead.mtNext), now)} ला ${SN(lead)} चा महा-Test — सगळ्यांमध्ये क्रमांक कळेल. नोंदणी करू? (मोफत)`, [{ id: 'mt_reg', label: '🏆 हो, नोंदणी करा' }]));
     out.push(log('CRM', `Class माहीत (${lead.cls}) → test ची link लगेच, काही विचारलं नाही. नाव मूल website वर लिहील; मग app account (Code + PIN) इथे.`));

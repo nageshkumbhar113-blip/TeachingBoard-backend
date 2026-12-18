@@ -162,7 +162,7 @@ let wm = out.find(x => x.to === 'wa');
 ok(wm && /कोणती Test Series/.test(wm.text) && wm.buttons.length === 3 && wm.buttons[0].id === 'cls:0' && wm.buttons[0].label === '8वी NMMS' && wm.buttons[2].id === 'teacher', 'ad, no class known: the Test Series is asked (clean names) + 👩‍🏫 मी शिक्षक', wm && JSON.stringify(wm.buttons));
 out = W.inbound(lead, 'cls:0', new Date(thuAd.getTime() + 60e3));
 t = texts(out);
-ok(lead.cls === '8th NMMS EXAM 26-27 BATCH' && out.some(x => x.to === 'do' && x.action === 'batch' && x.data.batch === lead.cls) && t.some(x => /free=1&g=CTWA111111/.test(x)) && !t.some(x => /नाव लिहा/.test(x)) && !lead.awaiting, 'class chosen → Render told, the test link at once (no name asked)', t.join(' | '));
+ok(lead.cls === '8th NMMS EXAM 26-27 BATCH' && out.some(x => x.to === 'do' && x.action === 'batch' && x.data.batch === lead.cls) && t.some(x => /exams\/nmms\/\?g=CTWA111111#tour/.test(x) && /माहिती ऐका/.test(x)) && !t.some(x => /नाव लिहा/.test(x)) && !lead.awaiting, 'class chosen → Render told, the test link at once via the NMMS info page (no name asked)', t.join(' | '));
 ok(t.some(x => /forward/.test(x)) && t.some(x => /महा-Test/.test(x) && /नोंदणी करू/.test(x)), 'forward note + the महा-Test registration asked at once', t.join(' | '));
 // the child types the name on the website → Render: the name and the free account
 out = W.event(lead, 'sync', { name: 'Atharv', acct: { code: 'ATH201', pin: '4826' } }, new Date(thuAd.getTime() + 180e3));
