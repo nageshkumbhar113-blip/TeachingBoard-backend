@@ -244,7 +244,7 @@ ok(texts(W.welcome(Object.assign(W.createLead({ gid: 'QQQQ222222' }, thuAd), { m
 W.CONFIG.teamNumber = '91YYYYYYYYYY';
 
 // owner 2026-12-19: 4थी / 7वी शिष्यवृत्ती and AISSEE — the first demo test goes through the course's info page (the same Marathi page for every medium — owner 2026-12-19)
-for (const [course, slug, n] of [['4थी शिष्यवृत्ती मराठी', 'mh-scholarship-4', 1], ['7th Scholarship Semi English', 'mh-scholarship-7', 2], ['AISSEE सैनिक स्कूल 6वी', 'aissee', 3], ['7th Scholarship English Medium', 'mh-scholarship-7', 4], ['10th', '', 5]]) {
+for (const [course, slug, n] of [['4थी शिष्यवृत्ती मराठी', 'mh-scholarship-4', 1], ['7th Scholarship Semi English', 'mh-scholarship-7', 2], ['AISSEE सैनिक स्कूल 6वी', 'aissee-6', 3], ['7th Scholarship English Medium', 'mh-scholarship-7', 4], ['10th', '', 5]]) {
   const gid = `TOUR00000${n}`, l2 = W.createLead({ gid }, thuAd); l2.mobile = `98222000${60 + n}`;
   W.event(l2, 'sync', { cls: '', courses: [course], freeTotal: 10 }, thuAd); W.welcome(l2, 'hi', thuAd);
   const tt = texts(W.inbound(l2, 'cls:0', new Date(thuAd.getTime() + 60e3)));
