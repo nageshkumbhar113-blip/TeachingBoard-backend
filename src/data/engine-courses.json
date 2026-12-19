@@ -1,0 +1,4480 @@
+{
+ "made": "2026-12-16T21:17:08.417Z",
+ "courses": [
+  {
+   "key": "sch4-mr",
+   "subjects": [
+    {
+     "name": "गणित",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "संख्याज्ञान 1 — संख्यांचे वाचन, लेखन व स्थानिक किंमत",
+      "संख्याज्ञान 2 — अंकांपासून संख्या, तुलना व क्रम",
+      "मूलभूत क्रिया",
+      "अपूर्णांक 1 — ओळख, आकृती व तुलना",
+      "अपूर्णांक 2 — क्रिया व शाब्दिक उदाहरणे",
+      "दशांश अपूर्णांक",
+      "मापन",
+      "विभाज्यता, मूळ संख्या",
+      "नफा-तोटा, शेकडेवारी, व्याज",
+      "व्यवहारी उदाहरणे",
+      "वेळ व दिनदर्शिका",
+      "भूमिती — आकार, कोन, सममिती व वर्तुळ",
+      "परिमिती व क्षेत्रफळ",
+      "माहितीचे वाचन",
+      "आकृतिबंध"
+     ]
+    },
+    {
+     "name": "बुद्धिमत्ता",
+     "aliases": [
+      "बुद्धिमत्ता",
+      "intelligence",
+      "mat"
+     ],
+     "chapters": [
+      "मालिका (संख्या, अक्षर, आकृती)",
+      "सांकेतिक भाषा",
+      "दिशा, क्रम व बैठक व्यवस्था",
+      "नातेसंबंध",
+      "दिनदर्शिका व वय",
+      "अक्षर-अंक मोजणी",
+      "सहसंबंध",
+      "वर्गीकरण (गटात न बसणारे)",
+      "वेन आकृती",
+      "आरशातील व पाण्यातील प्रतिमा",
+      "अपूर्ण व लपलेली आकृती",
+      "आकृती मोजणी व अंकांचे कोडे",
+      "कागदाची घडी, कापणी व घन",
+      "वर्तनविषयक प्रश्न"
+     ]
+    },
+    {
+     "name": "मराठी",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "उतारा, कविता, संवाद, जाहिरात",
+      "शब्दसंपत्ती",
+      "शुद्धलेखन व वर्णमाला",
+      "व्याकरण",
+      "वाक्प्रचार, म्हणी, अलंकारिक शब्द",
+      "प्राणी, दिनविशेष",
+      "व्याकरण (2026 पेपर)",
+      "शब्द, साहित्य व परिच्छेद (2026 पेपर)"
+     ]
+    },
+    {
+     "name": "इंग्रजी",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Passage, poem, conversation, notice",
+      "Words",
+      "Spelling and punctuation",
+      "Grammar",
+      "Everyday English",
+      "More words and grammar (2026 paper)"
+     ]
+    }
+   ],
+   "kinds": 252,
+   "samples": [
+    {
+     "q": "आईने 2 बाटल्यांत प्रत्येकी पाव लीटर आवळ्याचे सरबत भरले. पाव लीटर सरबत उरले. तर आईने एकूण किती लीटर सरबत बनवले होते?",
+     "options": [
+      "पाऊण लीटर",
+      "साडे लीटर",
+      "1 लीटर",
+      "सव्वा लीटर"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) पाऊण लीटर उत्तर कसं आलं 1. 2 × 0.25 = 0.5 2. 0.5 + 0.25 = 0.75 3. म्हणजे पाऊण लीटर 4. युक्ती: अर्धा = 0.5, पाव = 0.25, पाऊण = 0.75",
+     "subject": "गणित"
+    },
+    {
+     "q": "2/7 + □/6 = 19/42 तर □ मध्ये कोणती संख्या येईल?",
+     "options": [
+      "1",
+      "3",
+      "2",
+      "17"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 1 उत्तर कसं आलं 1. 2/7 = 12/42 2. 19 − 12 = 7 = □ × 7 3. □ = 1 4. युक्ती: दोन्ही बाजू एकाच छेदात आणा, मग अंशांची वजाबाकी 👩‍🏫 शिक",
+     "subject": "गणित"
+    },
+    {
+     "q": "43108, 42594, 42603, 42925, 42755 या संख्या उतरत्या क्रमाने लावल्यास 2 ली/री व 5 वी संख्या यांची बेरीज किती?",
+     "options": [
+      "85,349",
+      "85,519",
+      "85,702",
+      "85,528"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) 85,519 उत्तर कसं आलं 1. उतरता क्रम: 43108, 42925, 42755, 42603, 42594 2. 42925 + 42594 = 85,519 3. युक्ती: पहिले दोन अंक सारखे असत",
+     "subject": "गणित"
+    },
+    {
+     "q": "सोडवा: 24 ÷ 8 + 2 × 4 = ?",
+     "options": [
+      "11",
+      "20",
+      "13",
+      "9"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 11 उत्तर कसं आलं 1. आधी भागाकार व गुणाकार, मग बेरीज 2. 24 ÷ 8 = 3, 2 × 4 = 8 3. 3 + 8 = 11 4. युक्ती: कंस → भागाकार/गुणाकार (डावीक",
+     "subject": "गणित"
+    },
+    {
+     "q": "र म प स र म प म प र र स वरील अक्षरमालिकेत कोणती अक्षरे सारख्याच वेळा आली आहेत?",
+     "options": [
+      "म - प",
+      "र - स",
+      "र - प",
+      "स - प"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) म - प उत्तर कसं आलं 1. र: 4, स: 2, म: 3, प: 3 2. सारखी: म - प 3. युक्ती: प्रत्येक अक्षरावर एकदाच खूण करत मोजा आणि खाली संख्या लिहा",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "वाघाला कुत्रा, कुत्र्याला उंदीर, उंदराला घोडा, घोड्याला बैल असे म्हटले, तर तबेल्यात राहणारा प्राणी कोणाला म्हणावे?",
+     "options": [
+      "उंदीर",
+      "बैल",
+      "वाघ",
+      "घोडा"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) बैल उत्तर कसं आलं 1. तबेल्यात राहणारा प्राणी = घोडा 2. घोड्याला बैल म्हटले → उत्तर बैल 3. युक्ती: आधी खरे उत्तर ओळखा (उदा. उंट), म",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "जर महाराष्ट्र दिन (1 मे) शुक्रवार असेल, तर त्याच महिन्यात कोणते वार 5 वेळा येतील?",
+     "options": [
+      "शुक्रवार, शनिवार, रविवार",
+      "रविवार, सोमवार, मंगळवार",
+      "शनिवार, रविवार, सोमवार",
+      "गुरुवार, शुक्रवार, शनिवार"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) शुक्रवार, शनिवार, रविवार उत्तर कसं आलं 1. 0 दिवस मागे → 1 तारखेला शुक्रवार 2. मे मध्ये 31 दिवस: 28 दिवसांत प्रत्येक वार 4 वेळा, उर",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "खालील संख्यामालिकेतील चुकीचे पद ओळखा. 7, 14, 21, 28, 33, 42, 49",
+     "options": [
+      "21",
+      "33",
+      "42",
+      "14"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) 33 उत्तर कसं आलं 1. प्रत्येक वेळी +7 2. 33 च्या जागी 35 हवे 3. युक्ती: फरकांची रांग लिहा — एक फरक नियम मोडतो, तिथेच चुकीचे पद 👩‍\ud83c",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "'हातपाय गाळणे' या वाक्प्रचाराचा अर्थ कोणता?",
+     "options": [
+      "धीर सोडणे",
+      "लक्षपूर्वक ऐकणे",
+      "कीर्ती मिळवणे",
+      "जिद्दीने तयार होणे"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) धीर सोडणे उत्तर कसं आलं 1. हातपाय गाळणे = धीर सोडणे 👩‍🏫 शिक्षक समजावतात समजून घ्या: वाक्प्रचार म्हणजे शब्दांचा ठरलेला, लपलेला अर",
+     "subject": "मराठी"
+    },
+    {
+     "q": "खालील वाक्यातील ‘ ’ मधील शब्दाला समानार्थी शब्द कोणता? जंगलातील तळ्यावर एक मोठा ‘हत्ती’ पाणी पीत होता.",
+     "options": [
+      "दिनकर",
+      "भूप",
+      "कुंजर",
+      "नीर"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) कुंजर उत्तर कसं आलं 1. हत्ती = गज, हस्ती, कुंजर 2. ‘कुंजर’ ठेवून वाचा: जंगलातील तळ्यावर एक मोठा ‘कुंजर’ पाणी पीत होता. 3. युक्ती: ",
+     "subject": "मराठी"
+    },
+    {
+     "q": "पुढील पर्यायांतून शुद्ध शब्द ओळखा.",
+     "options": [
+      "प्रार्थन",
+      "प्रारथन",
+      "प्रार्थना",
+      "प्रर्थना"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) प्रार्थना उत्तर कसं आलं 1. शुद्ध शब्द: प्रार्थना 👩‍🏫 शिक्षक समजावतात समजून घ्या: शुद्धलेखन म्हणजे शब्दाचा ठरलेला ड्रेस: वेलांटी ",
+     "subject": "मराठी"
+    },
+    {
+     "q": "खालील वाक्याच्या शेवटी कोणते विरामचिन्ह द्यायचे राहिले आहे? 'आज रविवार आहे'",
+     "options": [
+      "स्वल्पविराम (,)",
+      "उद्गारचिन्ह (!)",
+      "पूर्णविराम (.)",
+      "प्रश्नचिन्ह (?)"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) पूर्णविराम (.) उत्तर कसं आलं 1. 'आज रविवार आहे' — पूर्णविराम येते. 👩‍🏫 शिक्षक समजावतात समजून घ्या: वाक्याच्या शेवटचे चिन्ह वाक्य",
+     "subject": "मराठी"
+    },
+    {
+     "q": "Choose the correctly spelt word.",
+     "options": [
+      "Honest",
+      "Hunest",
+      "Honesst",
+      "Honist"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. Correct spelling: Honest 👩‍🏫 The teacher explains Understand: Spelling is the fixed dress of a word: every letter in its ",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "Which group of letters makes meaningful words with 'ell'?",
+     "options": [
+      "t, w, s, f",
+      "s, w, z, t",
+      "m, w, s, f",
+      "k, t, w, s"
+     ],
+     "answer": 0,
+     "why": "w, s, f How we get it 1. tell, well, sell, fell 2. 'kell', 'zell', 'mell' — not a word, so those groups are wrong. 3. Trick: say each letter",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "Arrange the letters to make a meaningful word. R G E N A D",
+     "options": [
+      "GARDEN",
+      "GAENRD",
+      "DNEGRA",
+      "RGDAEN"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. Meaningful word: GARDEN 👩‍🏫 The teacher explains Understand: The same letters, mixed up — like a broken toy with all its ",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "Choose the correct plural form of 'mouse'.",
+     "options": [
+      "mouses",
+      "mousees",
+      "mouse",
+      "mice"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. one mouse → many mice 👩‍🏫 The teacher explains Understand: Most words add -s for many (pen → pens). Some follow small rul",
+     "subject": "इंग्रजी"
+    }
+   ],
+   "exam": "4",
+   "lang": "mr",
+   "group": "school"
+  },
+  {
+   "key": "sch4-semi",
+   "subjects": [
+    {
+     "name": "गणित",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "संख्याज्ञान 1 — संख्यांचे वाचन, लेखन व स्थानिक किंमत",
+      "संख्याज्ञान 2 — अंकांपासून संख्या, तुलना व क्रम",
+      "मूलभूत क्रिया",
+      "अपूर्णांक 1 — ओळख, आकृती व तुलना",
+      "अपूर्णांक 2 — क्रिया व शाब्दिक उदाहरणे",
+      "दशांश अपूर्णांक",
+      "मापन",
+      "विभाज्यता, मूळ संख्या",
+      "नफा-तोटा, शेकडेवारी, व्याज",
+      "व्यवहारी उदाहरणे",
+      "वेळ व दिनदर्शिका",
+      "भूमिती — आकार, कोन, सममिती व वर्तुळ",
+      "परिमिती व क्षेत्रफळ",
+      "माहितीचे वाचन",
+      "आकृतिबंध"
+     ]
+    },
+    {
+     "name": "बुद्धिमत्ता",
+     "aliases": [
+      "बुद्धिमत्ता",
+      "intelligence",
+      "mat"
+     ],
+     "chapters": [
+      "मालिका (संख्या, अक्षर, आकृती)",
+      "सांकेतिक भाषा",
+      "दिशा, क्रम व बैठक व्यवस्था",
+      "नातेसंबंध",
+      "दिनदर्शिका व वय",
+      "अक्षर-अंक मोजणी",
+      "सहसंबंध",
+      "वर्गीकरण (गटात न बसणारे)",
+      "वेन आकृती",
+      "आरशातील व पाण्यातील प्रतिमा",
+      "अपूर्ण व लपलेली आकृती",
+      "आकृती मोजणी व अंकांचे कोडे",
+      "कागदाची घडी, कापणी व घन",
+      "वर्तनविषयक प्रश्न"
+     ]
+    },
+    {
+     "name": "मराठी",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "उतारा, कविता, संवाद, जाहिरात",
+      "शब्दसंपत्ती",
+      "शुद्धलेखन व वर्णमाला",
+      "व्याकरण",
+      "वाक्प्रचार, म्हणी, अलंकारिक शब्द",
+      "प्राणी, दिनविशेष",
+      "व्याकरण (2026 पेपर)",
+      "शब्द, साहित्य व परिच्छेद (2026 पेपर)"
+     ]
+    },
+    {
+     "name": "इंग्रजी",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Passage, poem, conversation, notice",
+      "Words",
+      "Spelling and punctuation",
+      "Grammar",
+      "Everyday English",
+      "More words and grammar (2026 paper)"
+     ]
+    }
+   ],
+   "kinds": 252,
+   "samples": [
+    {
+     "q": "92999 − □ = 26880 तर □ मध्ये कोणती संख्या येईल?",
+     "options": [
+      "66019",
+      "66119",
+      "66129",
+      "67119"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) 66119 उत्तर कसं आलं 1. □ = 92999 − 26880 = 66119 2. युक्ती: बेरजेत गाळलेली = बेरीज − दिलेली; वजाबाकीत गाळलेली = मोठी − उत्तर 👩‍🏫",
+     "subject": "गणित"
+    },
+    {
+     "q": "\"नऊ लक्ष सहा\" ही संख्या अंकांत लिहिताना सोहमने चुकून 90006 अशी लिहिली. तर त्याचे उत्तर किती फरकाने चुकले?",
+     "options": [
+      "9,00,006",
+      "81,00,000",
+      "90,006",
+      "8,10,000"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) 8,10,000 उत्तर कसं आलं 1. बरोबर संख्या = 9,00,006 2. लिहिलेली = 90,006 (एक शून्य कमी) 3. फरक = 8,10,000 4. युक्ती: एक शून्य जास्त ",
+     "subject": "गणित"
+    },
+    {
+     "q": "चार अंकी लहानात लहान विषम संख्या आणि चार अंकी मोठ्यात मोठी सम संख्या यांतील फरक किती?",
+     "options": [
+      "8995",
+      "10,999",
+      "8999",
+      "8997"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) 8997 उत्तर कसं आलं 1. चार अंकी लहानात लहान विषम = 1001 2. चार अंकी मोठ्यात मोठी सम = 9998 3. फरक = 8997 4. युक्ती: n अंकी लहानात ल",
+     "subject": "गणित"
+    },
+    {
+     "q": "खालीलपैकी सर्वांत लहान अपूर्णांक कोणता?",
+     "options": [
+      "8/9",
+      "3/9",
+      "1/9",
+      "7/9"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) 1/9 उत्तर कसं आलं 1. छेद सारखे → ज्याचा अंश लहान तो लहान 2. उत्तर: 1/9 3. युक्ती: छेद सारखे → मोठा अंश मोठा; अंश सारखे → लहान छेद ",
+     "subject": "गणित"
+    },
+    {
+     "q": "एका रस्त्यावर 25 खांब प्रत्येकी 10 मीटर अंतरावर लावले आहेत. पहिल्या आणि शेवटच्या खांबातील अंतर किती?",
+     "options": [
+      "250 मीटर",
+      "230 मीटर",
+      "240 मीटर",
+      "260 मीटर"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) 240 मीटर उत्तर कसं आलं 1. 25 खांबांमध्ये 24 अंतरे 2. 24 × 10 = 240 3. युक्ती: खांब n असतील तर अंतरे n − 1 👩‍🏫 शिक्षक समजावतात सम",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "विजय अजयपेक्षा उंच आहे. रमेश सदूपेक्षा उंच आहे. अजय रमेशपेक्षा उंच आहे. तर सर्वांत उंच कोण?",
+     "options": [
+      "विजय",
+      "सदू",
+      "अजय",
+      "रमेश"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) विजय उत्तर कसं आलं 1. क्रम (उंच → ठेंगणा): विजय > अजय > रमेश > सदू 2. युक्ती: नावांची एक रेघ करा (उंच → ठेंगणा) आणि प्रत्येक वाक्य",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "एका सांकेतिक भाषेत 265 = 16, 487 = 36, 513 = 16 असे लिहितात, तर त्याच भाषेत 922 = ?",
+     "options": [
+      "20",
+      "13",
+      "26",
+      "22"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 20 उत्तर कसं आलं 1. नियम: पहिला × शेवटचा + मधला 2. 265 → 16 3. 487 → 36 4. 513 → 16 5. 922 → 20 6. युक्ती: पहिल्या उदाहरणावर बेरीज",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "इंग्रजी वर्णमालेत (A ते Z) डावीकडून 23 वे अक्षर कोणते?",
+     "options": [
+      "V",
+      "X",
+      "D",
+      "W"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) W उत्तर कसं आलं 1. A=1 … W=23 2. युक्ती: EJOTY = 5, 10, 15, 20, 25; उजवीकडून n वे = डावीकडून (27 − n) वे 👩‍🏫 शिक्षक समजावतात समज",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "म्हण पूर्ण करा: 'करावे तसे ..........'",
+     "options": [
+      "वैद्य मरो",
+      "भाताची परीक्षा",
+      "मामा",
+      "भरावे"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) भरावे उत्तर कसं आलं 1. करावे तसे भरावे 👩‍🏫 शिक्षक समजावतात समजून घ्या: म्हण म्हणजे अनुभवाने तयार झालेले छोटे शहाणे वाक्य. तिचे द",
+     "subject": "मराठी"
+    },
+    {
+     "q": "'गळी उतरवणे' या वाक्प्रचाराचा अर्थ कोणता?",
+     "options": [
+      "जिद्दीने तयार होणे",
+      "वेगाने पळून जाणे",
+      "दुर्लक्ष करणे",
+      "पटवून देणे"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) पटवून देणे उत्तर कसं आलं 1. गळी उतरवणे = पटवून देणे 👩‍🏫 शिक्षक समजावतात समजून घ्या: वाक्प्रचार म्हणजे शब्दांचा ठरलेला, लपलेला अर",
+     "subject": "मराठी"
+    },
+    {
+     "q": "पुढील पर्यायांतून शुद्ध शब्द ओळखा.",
+     "options": [
+      "राष्टरीय",
+      "राष्ट्रिय",
+      "रष्ट्रीय",
+      "राष्ट्रीय"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) राष्ट्रीय उत्तर कसं आलं 1. शुद्ध शब्द: राष्ट्रीय 👩‍🏫 शिक्षक समजावतात समजून घ्या: शुद्धलेखन म्हणजे शब्दाचा ठरलेला ड्रेस: वेलांटी ",
+     "subject": "मराठी"
+    },
+    {
+     "q": "खालील वाक्यातील सर्वनाम कोणते? आम्ही तुम्हाला ताजी भाजी देऊ.",
+     "options": [
+      "देऊ",
+      "आम्ही",
+      "भाजी",
+      "ताजी"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) आम्ही उत्तर कसं आलं 1. सर्वनाम = नामाऐवजी येणारा शब्द (मी, तू, तो, ती, आम्ही …) 2. या वाक्यात सर्वनाम: आम्ही, तुम्हाला 3. युक्ती: ",
+     "subject": "मराठी"
+    },
+    {
+     "q": "Choose the correct plural form of 'goose'.",
+     "options": [
+      "goosees",
+      "geese",
+      "gooseen",
+      "goose"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. one goose → many geese 👩‍🏫 The teacher explains Understand: Most words add -s for many (pen → pens). Some follow small ru",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "Complete the group. Tambourine, Flute, _________ , _________.",
+     "options": [
+      "Ruler, Pencil",
+      "Cooker, Pan",
+      "Violin, Sitar",
+      "Chess, Football"
+     ],
+     "answer": 2,
+     "why": "Sitar How we get it 1. All are musical instruments: Tambourine, Flute, Violin, Sitar 👩‍🏫 The teacher explains Understand: Complete the gro",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "Choose the correctly spelt word.",
+     "options": [
+      "Beliive",
+      "Beleeve",
+      "Beleive",
+      "Believe"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. Correct spelling: Believe 👩‍🏫 The teacher explains Understand: Spelling is the fixed dress of a word: every letter in its",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "Ear : Hear :: Broom : ?",
+     "options": [
+      "Eat",
+      "Sweep",
+      "Write",
+      "Stitch"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. hear is the use of ear; so the use of broom is sweep. 👩‍🏫 The teacher explains Understand: An analogy is a pair copied: f",
+     "subject": "इंग्रजी"
+    }
+   ],
+   "exam": "4",
+   "lang": "semi",
+   "group": "school"
+  },
+  {
+   "key": "sch4-en",
+   "subjects": [
+    {
+     "name": "Maths",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "Numbers 1 — reading, writing and place value",
+      "Numbers 2 — numbers from digits, comparing and order",
+      "Basic operations",
+      "Fractions 1 — meaning, figures and comparing",
+      "Fractions 2 — operations and word problems",
+      "Decimal fractions",
+      "Measurement",
+      "Divisibility and prime numbers",
+      "Profit-loss, percentage and interest",
+      "Word problems",
+      "Time and calendar",
+      "Geometry — shapes, angles, symmetry and circles",
+      "Perimeter and area",
+      "Reading data",
+      "Patterns"
+     ]
+    },
+    {
+     "name": "Intelligence",
+     "aliases": [
+      "बुद्धिमत्ता",
+      "intelligence",
+      "mat"
+     ],
+     "chapters": [
+      "Series (numbers, letters, figures)",
+      "Coding-decoding",
+      "Directions, ranking and seating",
+      "Relations",
+      "Calendar and age",
+      "Letter and number counting",
+      "Analogy",
+      "Classification (odd one out)",
+      "Venn diagrams",
+      "Mirror and water images",
+      "Incomplete and hidden figures",
+      "Counting figures and number puzzles",
+      "Paper folding, cutting and cubes",
+      "Behaviour questions"
+     ]
+    },
+    {
+     "name": "Marathi",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "Passage, poem, dialogue, advertisement",
+      "Vocabulary",
+      "Spelling and alphabet",
+      "Grammar",
+      "Idioms, proverbs and figurative words",
+      "Animals and special days",
+      "Grammar (2026 paper)",
+      "Words, literature and paragraph (2026 paper)"
+     ]
+    },
+    {
+     "name": "English",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Passage, poem, conversation, notice",
+      "Words",
+      "Spelling and punctuation",
+      "Grammar",
+      "Everyday English",
+      "More words and grammar (2026 paper)",
+      "English medium — grammar",
+      "English medium — words and spelling"
+     ]
+    }
+   ],
+   "kinds": 266,
+   "samples": [
+    {
+     "q": "Between 1 and 50, what is the sum of the biggest and the smallest prime numbers?",
+     "options": [
+      "50",
+      "52",
+      "48",
+      "49"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. Smallest prime 2 (1 is not prime), biggest 47 2. 47 + 2 = 49 3. Trick: 1 is not a prime number — the smallest prime is alwa",
+     "subject": "Maths"
+    },
+    {
+     "q": "Using each of the digits 2, 9, 0, 7 only once, which is the smallest odd 4-digit number?",
+     "options": [
+      "2080",
+      "2097",
+      "2079",
+      "2790"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. An odd number needs an odd digit in the units place 2. The other digits from the smallest to the greatest (not 0 first) 3. ",
+     "subject": "Maths"
+    },
+    {
+     "q": "★3 × 9 = 65★. In this multiplication the same digit is in place of every ★. Which is that digit?",
+     "options": [
+      "6",
+      "7",
+      "9",
+      "8"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. Try ★ = 7 2. 73 × 9 = 657 ✔ 3. Trick: check the units place first — the ★ digit is usually fixed there; try the options 👩‍",
+     "subject": "Maths"
+    },
+    {
+     "q": "What is the difference between the smallest odd 3-digit number and the smallest even 4-digit number?",
+     "options": [
+      "897",
+      "1101",
+      "901",
+      "899"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. smallest odd 3-digit number = 101 2. smallest even 4-digit number = 1000 3. Difference = 899 4. Trick: smallest n-digit = 1",
+     "subject": "Maths"
+    },
+    {
+     "q": "In a row, Ahmad is 23rd from the front and 16th from the back. How many children are there in the row?",
+     "options": [
+      "37",
+      "38",
+      "39",
+      "40"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. Total = 23 + 16 − 1 (Ahmad is counted twice) 2. = 38 3. Trick: total = from front + from back − 1; from back = total − from",
+     "subject": "Intelligence"
+    },
+    {
+     "q": "Which number comes next in the series? 18, 26, 34, 42, 50, ?",
+     "options": [
+      "57",
+      "58",
+      "59",
+      "66"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. +8 every time 2. 50 + 8 = 58 3. Trick: write the differences — they are equal, growing or a multiplication; otherwise check",
+     "subject": "Intelligence"
+    },
+    {
+     "q": "In a code language, RAIN is written as TCKP. How will TREE be written?",
+     "options": [
+      "WUHH",
+      "USFF",
+      "VTGG",
+      "GGTV"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. Each letter +2 2. TREE → VTGG 3. Trick: see how the first letter changes (+1, −2) — the same rule for all letters 👩‍🏫 The",
+     "subject": "Intelligence"
+    },
+    {
+     "q": "R P P B R P B S R S B B In the above letter series, which letters occur the same number of times?",
+     "options": [
+      "R - B",
+      "B - P",
+      "R - P",
+      "B - S"
+     ],
+     "answer": 2,
+     "why": "- P How we get it 1. R: 3, B: 4, S: 2, P: 3 2. Same: R - P 3. Trick: tick each letter once while counting and write the totals below 👩‍🏫 T",
+     "subject": "Intelligence"
+    },
+    {
+     "q": "In which of the following words 'G' has a different sound?",
+     "options": [
+      "Gem",
+      "Gold",
+      "Gum",
+      "Garden"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. Gem: 'g' before e, i often sounds like j. 2. Trick: read each word aloud and listen only to the first sound 👩‍🏫 The teach",
+     "subject": "English"
+    },
+    {
+     "q": "Find the smaller hidden word which means 'An animal we keep at home' from the word – Carpet.",
+     "options": [
+      "Pet",
+      "Cap",
+      "Pat",
+      "Car"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. Carpet → Pet = An animal we keep at home 👩‍🏫 The teacher explains Understand: A big word can hide small words inside it, ",
+     "subject": "English"
+    },
+    {
+     "q": "Owl : Hoot :: Duck : ?",
+     "options": [
+      "Buzz",
+      "Owl",
+      "Hiss",
+      "Quack"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. hoot is the sound of owl; so the sound of duck is quack. 👩‍🏫 The teacher explains Understand: An analogy is a pair copied",
+     "subject": "English"
+    },
+    {
+     "q": "Find the rhyming word for 'School'.",
+     "options": [
+      "Wish",
+      "Tool",
+      "House",
+      "Fog"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. school – tool (same ending sound) 👩‍🏫 The teacher explains Understand: Rhyming words end with the same sound, like the la",
+     "subject": "English"
+    }
+   ],
+   "exam": "4",
+   "lang": "en",
+   "group": "school"
+  },
+  {
+   "key": "sch7-mr",
+   "subjects": [
+    {
+     "name": "मराठी",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "कविता, उतारा, परिच्छेद",
+      "वर्णविचार, संधी, समास",
+      "शब्दांच्या जाती, लिंग, वचन, विभक्ती",
+      "क्रियापद, काळ, प्रयोग, वाक्यप्रकार",
+      "अलंकार, लेखक व टोपणनावे",
+      "शब्दसंपत्ती, वाक्प्रचार, म्हणी",
+      "वर्ण, अक्षरे व जोडाक्षरे मोजणी",
+      "नामाचे प्रकार, केवलप्रयोगी अव्यये, विरामचिन्हे (वाक्यात)",
+      "अनेकार्थी, एक शब्द, जोडशब्द, योग्य-अयोग्य जोड्या",
+      "म्हणींचा अर्थ, संतवचने व साहित्यिक"
+     ]
+    },
+    {
+     "name": "गणित",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "संख्याज्ञान — संख्यांचे प्रकार व परिमेय संख्या",
+      "विभाज्यता",
+      "घातांक व वर्गमूळ",
+      "बैजिक राशी",
+      "समीकरणे व गुणोत्तर",
+      "शेकडेवारी, नफा-तोटा, सूट",
+      "सरळव्याज, चक्रवाढव्याज, घसारा",
+      "सरासरी, काम-वेळ, वेग",
+      "भूमिती — कोन व रेषा",
+      "भूमिती — त्रिकोण, चौकोन व वर्तुळ",
+      "क्षेत्रफळ व परिमिती — चौरस, आयत, त्रिकोण",
+      "वर्तुळ — परिघ, क्षेत्रफळ व भाग",
+      "घनफळ व पृष्ठफळ",
+      "सांख्यिकी: स्तंभालेख, वृत्तालेख"
+     ]
+    },
+    {
+     "name": "इंग्रजी",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Passage, notice, conversation",
+      "Grammar: tenses, voice, speech",
+      "Grammar: parts of speech, punctuation",
+      "Words and phrases",
+      "Everyday English and puzzles"
+     ]
+    },
+    {
+     "name": "बुद्धिमत्ता",
+     "aliases": [
+      "बुद्धिमत्ता",
+      "intelligence",
+      "mat"
+     ],
+     "chapters": [
+      "मालिका (संख्या, अक्षर, आकृती)",
+      "सांकेतिक भाषा",
+      "दिशा, क्रम व बैठक व्यवस्था",
+      "नातेसंबंध",
+      "दिनदर्शिका व वय",
+      "अक्षर-अंक मोजणी",
+      "सहसंबंध",
+      "वर्गीकरण (गटात न बसणारे)",
+      "वेन आकृती",
+      "आरशातील व पाण्यातील प्रतिमा",
+      "अपूर्ण व लपलेली आकृती",
+      "आकृती मोजणी व अंकांचे कोडे",
+      "कागदाची घडी, कापणी व घन",
+      "घड्याळ, गुण, डोकी-पाय",
+      "घन रंगवणे व अक्षरमाला",
+      "विधाने व शब्द मोजणी"
+     ]
+    }
+   ],
+   "kinds": 274,
+   "samples": [
+    {
+     "q": "‘चंचल चपल चिमणी चिवचिव करी.’ या ओळीतील अलंकार ओळखा.",
+     "options": [
+      "अनुप्रास",
+      "यमक",
+      "दृष्टांत",
+      "अतिशयोक्ती"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) अनुप्रास उत्तर कसं आलं 1. एकाच अक्षराची पुनःपुन्हा आवृत्ती होऊन नाद निर्माण होतो 2. म्हणून अनुप्रास अलंकार 👩‍🏫 शिक्षक समजावतात स",
+     "subject": "मराठी"
+    },
+    {
+     "q": "‘केळे’ या नामाचे अनेकवचन कोणते?",
+     "options": [
+      "केळी",
+      "केळं",
+      "केळ्या",
+      "केळा"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) केळी उत्तर कसं आलं 1. केळे (एकवचन) → केळी (अनेकवचन) 👩‍🏫 शिक्षक समजावतात समजून घ्या: अनेकवचन करताना नामाचे लिंग आणि शेवटचा स्वर प",
+     "subject": "मराठी"
+    },
+    {
+     "q": "‘अंगाची लाही लाही होणे’ या वाक्प्रचाराचा योग्य अर्थ ओळखा.",
+     "options": [
+      "अडथळा आणणे",
+      "व्यर्थ मनोराज्य करणे",
+      "कडक शब्दांत समज देणे",
+      "खूप संताप येणे"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) खूप संताप येणे उत्तर कसं आलं 1. अंगाची लाही लाही होणे = खूप संताप येणे 👩‍🏫 शिक्षक समजावतात समजून घ्या: वाक्प्रचार = काही शब्दांच",
+     "subject": "मराठी"
+    },
+    {
+     "q": "‘कुंभकर्ण’ या आलंकारिक शब्दाचा अर्थ कोणता?",
+     "options": [
+      "घराबाहेर न पडणारा",
+      "फसवा आभास",
+      "खूप झोपणारा",
+      "दुसऱ्याच्या ताब्यात असलेला"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) खूप झोपणारा उत्तर कसं आलं 1. कुंभकर्ण = खूप झोपणारा 👩‍🏫 शिक्षक समजावतात समजून घ्या: आलंकारिक शब्द = शब्दशः अर्थ नव्हे, लोकांत रू",
+     "subject": "मराठी"
+    },
+    {
+     "q": "(4x + 7) / 7 = 5 तर x = किती?",
+     "options": [
+      "10",
+      "7",
+      "8",
+      "14"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) 7 उत्तर कसं आलं 1. 4x + 7 = 5 × 7 = 35 2. 4x = 28 3. x = 7 4. युक्ती: पर्यायातील किंमत समीकरणात ठेवून पाहा — बहुधा पहिल्या 10 सेकं",
+     "subject": "गणित"
+    },
+    {
+     "q": "√(23 × 24 × 25 × 26 + 1) = किती?",
+     "options": [
+      "600",
+      "599",
+      "601",
+      "598"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) 599 उत्तर कसं आलं 1. n(n+1)(n+2)(n+3) + 1 = (n² + 3n + 1)² 2. n = 23: 23² + 3×23 + 1 = 599 3. युक्ती: √(n(n+1)(n+2)(n+3) + 1) = n²",
+     "subject": "गणित"
+    },
+    {
+     "q": "61/99 = किती?",
+     "options": [
+      "0.16 (16 वर बार)",
+      "0.61",
+      "0.616 (616 वर बार)",
+      "0.61 (61 वर बार)"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) 0.61 (61 वर बार) उत्तर कसं आलं 1. भाजक 99 असल्यास अंशातील दोन अंक पुन्हा पुन्हा येतात 2. 61/99 = 0.616161… = 0.61 (61 वर बार) 3. य",
+     "subject": "गणित"
+    },
+    {
+     "q": "3x³ + x² − 5x + 9 या राशीत कोणती राशी मिळवल्यास बेरीज 3x³ + 9x² − 9x + 9 येईल?",
+     "options": [
+      "8x² + 4x",
+      "6x³ + 10x² − 14x + 18",
+      "8x² − 4x",
+      "−8x² + 4x"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) 8x² − 4x उत्तर कसं आलं 1. हवी असलेली राशी = बेरीज − दिलेली राशी 2. = 8x² − 4x 3. युक्ती: हवी असलेली राशी = बेरीज − दिलेली राशी; प्",
+     "subject": "गणित"
+    },
+    {
+     "q": "What is the full form of ‘e-mail’?",
+     "options": [
+      "electronic mail",
+      "extra mail",
+      "express mail",
+      "easy mail"
+     ],
+     "answer": 0,
+     "why": "mail How we get it 1. electronic mail 2. Trick: Cc = carbon copy (everyone sees who got a copy); Bcc = blind carbon copy (the others do not ",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "How many pronouns are there in the following sentence? Grandfather told us a very funny story.",
+     "options": [
+      "1",
+      "2",
+      "0",
+      "3"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. Pronouns: us 2. Total = 1 3. Trick: a pronoun is used in place of a noun (I, you, he, she, it, we, they, me, him, us, them,",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "How many minutes are there in three quarters of an hour?",
+     "options": [
+      "60 minutes",
+      "30 minutes",
+      "75 minutes",
+      "45 minutes"
+     ],
+     "answer": 3,
+     "why": "minutes How we get it 1. quarter = 15 minutes, half = 30 minutes, hour = 60 minutes 2. three quarters of an hour = 45 minutes 3. Trick: a qu",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "What does the modal in quotes show in this sentence? At the age of five, Meena ‘could’ read English.",
+     "options": [
+      "past ability",
+      "past habit",
+      "possibility",
+      "permission"
+     ],
+     "answer": 0,
+     "why": "ability How we get it 1. ‘could’ here → past ability. 2. Trick: read the whole sentence: “May I …?” asks permission, “it may …” is possibili",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "राम आणि श्याम यांच्या आजच्या वयांचे गुणोत्तर 5:6 आहे. त्यांच्या वयांची बेरीज 44 वर्षे आहे. श्यामचे वय किती?",
+     "options": [
+      "22 वर्षे",
+      "24 वर्षे",
+      "20 वर्षे",
+      "30 वर्षे"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) 24 वर्षे उत्तर कसं आलं 1. एकूण भाग = 5 + 6 = 11 2. एक भाग = 44 ÷ 11 = 4 3. श्याम = 6 × 4 = 24 4. युक्ती: वयांतील फरक कधीच बदलत नाह",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "एका सांकेतिक भाषेत uvw हे '645', vwx हे '495', wxy हे '749' असे लिहितात. तर त्याच भाषेत wyu कसे लिहाल?",
+     "options": [
+      "495",
+      "475",
+      "976",
+      "476"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) 476 उत्तर कसं आलं 1. तिन्ही संकेतांत असलेले 4 = तिन्ही शब्दांतील w 2. पहिल्या दोनांत सामाईक: v = 5; शेवटच्या दोनांत: x = 9 3. उरले",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "म म स त त त त म क स स क वरील अक्षरमालिकेत कोणती अक्षरे सारख्याच वेळा आली आहेत?",
+     "options": [
+      "त - म",
+      "म - क",
+      "त - क",
+      "म - स"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) म - स उत्तर कसं आलं 1. त: 4, म: 3, क: 2, स: 3 2. सारखी: म - स 3. युक्ती: प्रत्येक अक्षरावर एकदाच खूण करत मोजा आणि खाली संख्या लिहा",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "खालील संख्यामालिकेतील चुकीचे पद ओळखा. 12, 15, 19, 25, 30, 37, 45",
+     "options": [
+      "25",
+      "45",
+      "37",
+      "30"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 25 उत्तर कसं आलं 1. फरक दर वेळी 1 ने वाढतो (+3, +4, …) 2. 25 च्या जागी 24 हवे 3. युक्ती: फरकांची रांग लिहा — एक फरक नियम मोडतो, ति",
+     "subject": "बुद्धिमत्ता"
+    }
+   ],
+   "exam": "7",
+   "lang": "mr",
+   "group": "school"
+  },
+  {
+   "key": "sch7-semi",
+   "subjects": [
+    {
+     "name": "मराठी",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "कविता, उतारा, परिच्छेद",
+      "वर्णविचार, संधी, समास",
+      "शब्दांच्या जाती, लिंग, वचन, विभक्ती",
+      "क्रियापद, काळ, प्रयोग, वाक्यप्रकार",
+      "अलंकार, लेखक व टोपणनावे",
+      "शब्दसंपत्ती, वाक्प्रचार, म्हणी",
+      "वर्ण, अक्षरे व जोडाक्षरे मोजणी",
+      "नामाचे प्रकार, केवलप्रयोगी अव्यये, विरामचिन्हे (वाक्यात)",
+      "अनेकार्थी, एक शब्द, जोडशब्द, योग्य-अयोग्य जोड्या",
+      "म्हणींचा अर्थ, संतवचने व साहित्यिक"
+     ]
+    },
+    {
+     "name": "गणित",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "संख्याज्ञान — संख्यांचे प्रकार व परिमेय संख्या",
+      "विभाज्यता",
+      "घातांक व वर्गमूळ",
+      "बैजिक राशी",
+      "समीकरणे व गुणोत्तर",
+      "शेकडेवारी, नफा-तोटा, सूट",
+      "सरळव्याज, चक्रवाढव्याज, घसारा",
+      "सरासरी, काम-वेळ, वेग",
+      "भूमिती — कोन व रेषा",
+      "भूमिती — त्रिकोण, चौकोन व वर्तुळ",
+      "क्षेत्रफळ व परिमिती — चौरस, आयत, त्रिकोण",
+      "वर्तुळ — परिघ, क्षेत्रफळ व भाग",
+      "घनफळ व पृष्ठफळ",
+      "सांख्यिकी: स्तंभालेख, वृत्तालेख"
+     ]
+    },
+    {
+     "name": "इंग्रजी",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Passage, notice, conversation",
+      "Grammar: tenses, voice, speech",
+      "Grammar: parts of speech, punctuation",
+      "Words and phrases",
+      "Everyday English and puzzles"
+     ]
+    },
+    {
+     "name": "बुद्धिमत्ता",
+     "aliases": [
+      "बुद्धिमत्ता",
+      "intelligence",
+      "mat"
+     ],
+     "chapters": [
+      "मालिका (संख्या, अक्षर, आकृती)",
+      "सांकेतिक भाषा",
+      "दिशा, क्रम व बैठक व्यवस्था",
+      "नातेसंबंध",
+      "दिनदर्शिका व वय",
+      "अक्षर-अंक मोजणी",
+      "सहसंबंध",
+      "वर्गीकरण (गटात न बसणारे)",
+      "वेन आकृती",
+      "आरशातील व पाण्यातील प्रतिमा",
+      "अपूर्ण व लपलेली आकृती",
+      "आकृती मोजणी व अंकांचे कोडे",
+      "कागदाची घडी, कापणी व घन",
+      "घड्याळ, गुण, डोकी-पाय",
+      "घन रंगवणे व अक्षरमाला",
+      "विधाने व शब्द मोजणी"
+     ]
+    }
+   ],
+   "kinds": 274,
+   "samples": [
+    {
+     "q": "‘कोसला’ या पुस्तकाचे लेखक कोण?",
+     "options": [
+      "राम गणेश गडकरी",
+      "भालचंद्र नेमाडे",
+      "शिवाजी सावंत",
+      "रणजित देसाई"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) भालचंद्र नेमाडे उत्तर कसं आलं 1. कोसला — भालचंद्र नेमाडे 👩‍🏫 शिक्षक समजावतात समजून घ्या: लेखक-कवींची टोपणनावे जोडीने लक्षात ठेवा",
+     "subject": "मराठी"
+    },
+    {
+     "q": "‘त्याने सुंदर चित्रे काढली.’ या वाक्याचा प्रयोग ओळखा.",
+     "options": [
+      "अकर्मक कर्तरी",
+      "सकर्मक कर्तरी",
+      "कर्मणी",
+      "अकर्मक भावे"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) कर्मणी उत्तर कसं आलं 1. क्रियापद कर्माच्या लिंग-वचनाप्रमाणे बदलते (कर्त्याला ने / नी प्रत्यय) 2. म्हणून कर्मणी प्रयोग 👩‍🏫 शिक्षक",
+     "subject": "मराठी"
+    },
+    {
+     "q": "‘सूर्योदय’ या शब्दाचा योग्य संधिविग्रह कोणता?",
+     "options": [
+      "सूर्या + उदय",
+      "सूर्य + उदय",
+      "सूर्य + ऊदय",
+      "सू + र्योदय"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) सूर्य + उदय उत्तर कसं आलं 1. सूर्योदय = सूर्य + उदय 2. हा स्वरसंधी आहे 👩‍🏫 शिक्षक समजावतात समजून घ्या: संधी = दोन शब्द जवळ येतान",
+     "subject": "मराठी"
+    },
+    {
+     "q": "‘अगणित’ या शब्दाचा योग्य अर्थ कोणता?",
+     "options": [
+      "ज्याला जिंकता येत नाही असा",
+      "दुसऱ्यांवर उपकार करणारा",
+      "कमी आयुष्य असलेला",
+      "मोजता न येणारे"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) मोजता न येणारे उत्तर कसं आलं 1. अगणित = मोजता न येणारे 👩‍🏫 शिक्षक समजावतात समजून घ्या: शब्दाचा अर्थ ओळखताना शब्दाचे भाग पाहा: मि",
+     "subject": "मराठी"
+    },
+    {
+     "q": "9x² + 169y² ही राशी पूर्ण वर्ग होण्यासाठी त्यात कोणते धन पद मिळवावे?",
+     "options": [
+      "156xy",
+      "78xy",
+      "39xy",
+      "178xy"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) 78xy उत्तर कसं आलं 1. (3x + 13y)² = 9x² + 2·3x·13y + 169y² 2. मधले पद = 78xy 3. युक्ती: a² + b² पूर्ण वर्ग होण्यासाठी मधले पद = 2a",
+     "subject": "गणित"
+    },
+    {
+     "q": "(144² − 1) ÷ (12² − 1) = किती?",
+     "options": [
+      "145",
+      "156",
+      "144",
+      "143"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 145 उत्तर कसं आलं 1. 144 = 12², म्हणून 144² − 1 = (12² − 1)(12² + 1) 2. उत्तर = 12² + 1 = 145 3. युक्ती: a⁴ − 1 = (a² − 1)(a² + 1)",
+     "subject": "गणित"
+    },
+    {
+     "q": "1800 रुपये शेकडा दराने घेतलेली मोसंबी 216 रुपये डझन दराने विकली. तर या व्यवहारात शेकडा नफा किंवा तोटा किती?",
+     "options": [
+      "10% नफा",
+      "ना नफा ना तोटा",
+      "5% तोटा",
+      "5% नफा"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) ना नफा ना तोटा उत्तर कसं आलं 1. 1 मोसंबीची खरेदी = 18 रुपये 2. 1 मोसंबीची विक्री = 216/12 = 18 रुपये 3. खरेदी = विक्री → ना नफा ना",
+     "subject": "गणित"
+    },
+    {
+     "q": "1200 रुपये शेकडा दराने घेतलेली मोसंबी 180 रुपये डझन दराने विकली. तर या व्यवहारात शेकडा नफा किंवा तोटा किती?",
+     "options": [
+      "30% नफा",
+      "27% नफा",
+      "25% नफा",
+      "25% तोटा"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) 25% नफा उत्तर कसं आलं 1. 1 मोसंबीची खरेदी = 12 रुपये 2. 1 मोसंबीची विक्री = 180/12 = 15 रुपये 3. नफा% = 3/12 × 100 = 25% 4. युक्ती",
+     "subject": "गणित"
+    },
+    {
+     "q": "Complete the sentence with the correct punctuation mark. The sun rises in the east",
+     "options": [
+      "?",
+      "!",
+      ".",
+      "“ ”"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. The sun rises in the east. — Full stop (.) 👩‍🏫 The teacher explains Understand: A correct sentence starts with a capital,",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "Choose the word with the correct spelling.",
+     "options": [
+      "librrary",
+      "invironment",
+      "addriss",
+      "exercise"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. Correct: exercise 2. addriss ✘ → address ✔ 3. invironment ✘ → environment ✔ 4. librrary ✘ → library ✔ 👩‍🏫 The teacher exp",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "Choose the opposite of the word in quotes. He gave a ‘correct’ answer.",
+     "options": [
+      "wrong",
+      "long",
+      "clear",
+      "quick"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. correct × wrong 2. He gave a wrong answer. 3. Trick: put the option in place of the word — the sentence must now say the ex",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "An animal’s name is hidden in this sentence (it may run across two words). Which animal is it? Be a real friend.",
+     "options": [
+      "Bear",
+      "Hen",
+      "Emu",
+      "Goat"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. “Be a real” → BEAR 2. Answer: Bear 3. Trick: join the end of one word to the start of the next and read the letters togethe",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "एका सांकेतिक भाषेत NOTE हा शब्द MNSD असा लिहितात. तर STAR कसा लिहाल?",
+     "options": [
+      "STAR",
+      "RSZQ",
+      "QZSR",
+      "QRYP"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) RSZQ उत्तर कसं आलं 1. प्रत्येक अक्षर -1 2. STAR → RSZQ 3. युक्ती: पहिल्या अक्षराचे बदल पाहा (+1, −2) — तोच नियम सगळ्या अक्षरांना \ud83d",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "29 मुलांच्या रांगेत अहमद पुढून 17 वा आहे. तर मागून तो कितवा?",
+     "options": [
+      "13",
+      "14",
+      "12",
+      "17"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 13 उत्तर कसं आलं 1. मागून = 29 − 17 + 1 = 13 2. युक्ती: एकूण = पुढून + मागून − 1; मागून = एकूण − पुढून + 1 👩‍🏫 शिक्षक समजावतात स",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "मालिकेतील पुढील संख्या कोणती? 109, 102, 96, 91, 87, 84, ?",
+     "options": [
+      "82",
+      "84",
+      "83",
+      "81"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 82 उत्तर कसं आलं 1. फरक: −7, −6, −5, −4, −3 — दर वेळी 1 ने कमी 2. 84 − 2 = 82 3. युक्ती: फरकांची मालिका आधी लिहा 👩‍🏫 शिक्षक समजा",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "राम आणि श्याम यांच्या आजच्या वयांचे गुणोत्तर 2:3 आहे. त्यांच्या वयांची बेरीज 20 वर्षे आहे. श्यामचे वय किती?",
+     "options": [
+      "12 वर्षे",
+      "10 वर्षे",
+      "8 वर्षे",
+      "15 वर्षे"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 12 वर्षे उत्तर कसं आलं 1. एकूण भाग = 2 + 3 = 5 2. एक भाग = 20 ÷ 5 = 4 3. श्याम = 3 × 4 = 12 4. युक्ती: वयांतील फरक कधीच बदलत नाही;",
+     "subject": "बुद्धिमत्ता"
+    }
+   ],
+   "exam": "7",
+   "lang": "semi",
+   "group": "school"
+  },
+  {
+   "key": "sch7-en",
+   "subjects": [
+    {
+     "name": "Marathi",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "Poem, passage, paragraph",
+      "Letters, sandhi and samas",
+      "Parts of speech, gender, number, case",
+      "Verbs, tense, voice, kinds of sentences",
+      "Figures of speech, writers and pen names",
+      "Vocabulary, idioms and proverbs",
+      "Counting letters and conjuncts",
+      "Kinds of nouns, interjections, punctuation",
+      "Many meanings, one word, compound words, right and wrong pairs",
+      "Proverb meanings, saints and writers"
+     ]
+    },
+    {
+     "name": "Maths",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "Numbers — kinds of numbers and rational numbers",
+      "Divisibility",
+      "Indices and square roots",
+      "Algebraic expressions",
+      "Equations and ratio",
+      "Percentage, profit-loss and discount",
+      "Simple interest, compound interest, depreciation",
+      "Average, work-time and speed",
+      "Geometry — angles and lines",
+      "Geometry — triangles, quadrilaterals and circles",
+      "Area and perimeter — squares, rectangles, triangles",
+      "Circles — circumference, area and parts",
+      "Volume and surface area",
+      "Statistics: bar graphs and pie charts"
+     ]
+    },
+    {
+     "name": "English",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Passage, notice, conversation",
+      "Grammar: tenses, voice, speech",
+      "Grammar: parts of speech, punctuation",
+      "Words and phrases",
+      "Everyday English and puzzles",
+      "English medium (first language): grammar",
+      "English medium (first language): words and reading"
+     ]
+    },
+    {
+     "name": "Intelligence",
+     "aliases": [
+      "बुद्धिमत्ता",
+      "intelligence",
+      "mat"
+     ],
+     "chapters": [
+      "Series (numbers, letters, figures)",
+      "Coding-decoding",
+      "Directions, ranking and seating",
+      "Relations",
+      "Calendar and age",
+      "Letter and number counting",
+      "Analogy",
+      "Classification (odd one out)",
+      "Venn diagrams",
+      "Mirror and water images",
+      "Incomplete and hidden figures",
+      "Counting figures and number puzzles",
+      "Paper folding, cutting and cubes",
+      "Clocks, marks, heads and legs",
+      "Painted cubes and the alphabet",
+      "Statements and word counting"
+     ]
+    }
+   ],
+   "kinds": 289,
+   "samples": [
+    {
+     "q": "√(10 × 11 × 12 × 13 + 1) = ?",
+     "options": [
+      "130",
+      "133",
+      "132",
+      "131"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. n(n+1)(n+2)(n+3) + 1 = (n² + 3n + 1)² 2. n = 10: 10² + 3×10 + 1 = 131 3. Trick: √(n(n+1)(n+2)(n+3) + 1) = n² + 3n + 1 — dir",
+     "subject": "Maths"
+    },
+    {
+     "q": "Which is the smallest rational number of 7/12, 17/25, 5/6, 9/14?",
+     "options": [
+      "9/14",
+      "7/12",
+      "17/25",
+      "5/6"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. 7/12 ≈ 0.58, 17/25 ≈ 0.68, 5/6 ≈ 0.83, 9/14 ≈ 0.64 2. Smallest = 7/12 3. Trick: make all denominators equal (L.C.M.) or wri",
+     "subject": "Maths"
+    },
+    {
+     "q": "The rational number -76/7 lies between two consecutive integers. What is the product of those integers?",
+     "options": [
+      "132",
+      "-110",
+      "90",
+      "110"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. -76/7 = -10.86 2. It lies between -11 and -10 3. (-11) × (-10) = 110 4. Trick: divide the numerator by the denominator — qu",
+     "subject": "Maths"
+    },
+    {
+     "q": "What is the sum of the smallest natural number and the smallest whole number?",
+     "options": [
+      "1",
+      "0",
+      "2",
+      "-1"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. smallest natural number = 1, smallest whole number = 0 2. 1 + (0) = 1 3. Trick: natural numbers start at 1, whole numbers a",
+     "subject": "Maths"
+    },
+    {
+     "q": "Choose the correct word to fill in the blank. She wore a belt round her ____.",
+     "options": [
+      "west",
+      "waist",
+      "wait",
+      "waste"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. She wore a belt round her waist. 👩‍🏫 The teacher explains Understand: Homophones sound the same but have different meanin",
+     "subject": "English"
+    },
+    {
+     "q": "Choose the synonym of the word ‘sufficient’.",
+     "options": [
+      "rapid",
+      "adequate",
+      "respond",
+      "broad"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. sufficient = adequate 2. Trick: a synonym has the same meaning; do not fall for the opposite word in the options 👩‍🏫 The ",
+     "subject": "English"
+    },
+    {
+     "q": "What does the modal in quotes show in this sentence? When I was a child, I ‘used to’ play marbles.",
+     "options": [
+      "permission",
+      "polite request",
+      "past habit",
+      "possibility"
+     ],
+     "answer": 2,
+     "why": "habit How we get it 1. ‘used to’ here → past habit. 2. Trick: read the whole sentence: “May I …?” asks permission, “it may …” is possibility",
+     "subject": "English"
+    },
+    {
+     "q": "Choose one word for: ‘a period of a hundred years’.",
+     "options": [
+      "century",
+      "year",
+      "millennium",
+      "decade"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. a period of a hundred years = century 2. Trick: the near words are a trap — check who / what / where the meaning talks abou",
+     "subject": "English"
+    },
+    {
+     "q": "What comes in place of \"?\" in the series below? ○□● , □●○ , ●○□ , ?",
+     "options": [
+      "□●○",
+      "○□●",
+      "○●□",
+      "□○●"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. Rule: at every step the first sign goes to the end 2. ●○□ → ○□● 3. Trick: follow one sign (e.g. ○) — see where it moves at ",
+     "subject": "Intelligence"
+    },
+    {
+     "q": "Find the wrong term in the following number series. 9, 12, 20, 27, 39, 54, 72",
+     "options": [
+      "54",
+      "9",
+      "20",
+      "72"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. The difference grows by 3 each time (+3, +6, …) 2. 18 should be in place of 20 3. Trick: write the differences — the one th",
+     "subject": "Intelligence"
+    },
+    {
+     "q": "In a certain code language 438 = 20, 115 = 6, 314 = 7. In the same code, 214 = ?",
+     "options": [
+      "9",
+      "7",
+      "6",
+      "14"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. Rule: first × middle + last 2. 438 → 20 3. 115 → 6 4. 314 → 7 5. 214 → 6 6. Trick: try rules like the sum, the product, fir",
+     "subject": "Intelligence"
+    },
+    {
+     "q": "Which term comes next in the series? C, D, F, I, ?",
+     "options": [
+      "M",
+      "L",
+      "N",
+      "O"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. The gap grows +1, +2, +3, … 2. I + 4 = M 3. Trick: write the letter numbers (EJOTY = 5, 10, 15, 20, 25) and solve like a nu",
+     "subject": "Intelligence"
+    }
+   ],
+   "exam": "7",
+   "lang": "en",
+   "group": "school"
+  },
+  {
+   "key": "tet1-mr",
+   "subjects": [
+    {
+     "name": "मराठी",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "वर्णविचार, शुद्धलेखन व विरामचिन्हे",
+      "शब्दांच्या जाती (नाम, सर्वनाम, विशेषण, अव्यये)",
+      "लिंग, वचन व विभक्ती",
+      "काळ, प्रयोग व वाक्यरचना",
+      "संधी व समास",
+      "अलंकार व वृत्त",
+      "शब्दसंपत्ती",
+      "वाक्प्रचार व म्हणी",
+      "साहित्य, संत व पत्रलेखन",
+      "आकलन: कविता व उतारा"
+     ]
+    },
+    {
+     "name": "इंग्रजी",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Spelling and vocabulary",
+      "Word pairs and numbers",
+      "Parts of speech, articles, prepositions",
+      "Tenses",
+      "Voice and narration",
+      "Transformation and clauses",
+      "Sentence order, errors and reading"
+     ]
+    },
+    {
+     "name": "बालमानसशास्त्र",
+     "aliases": [
+      "बालमानसशास्त्र",
+      "child development",
+      "cdp",
+      "pedagogy"
+     ],
+     "chapters": [
+      "बाल विकास: वाढ, विकास, अनुवंश व विकासाच्या अवस्था",
+      "विकासाचे सिद्धांत: पियाजे, एरिक्सन, कोहलबर्ग, वायगॉट्स्की, फ्रॉईड",
+      "अध्ययन उपपत्ती, अध्ययन संक्रमण व पठारावस्था",
+      "बुद्धिमत्ता, भावनिक बुद्धिमत्ता व व्यक्तिमत्त्व",
+      "संवेदना, अवबोध, अवधान, कल्पना, विचार व स्मरण",
+      "प्रेरणा, संघर्ष, संरक्षण यंत्रणा, ताण व समायोजन",
+      "अध्यापनशास्त्र: सूत्रे, पद्धती, प्रतिमाने व शिक्षणतज्ज्ञ",
+      "मूल्यमापन: कसोटी, उद्दिष्टे, साधने व सांख्यिकी",
+      "समावेशक शिक्षण, विशेष गरजा व शैक्षणिक धोरणे",
+      "ज्ञानरचनावाद, 5E व NCF 2005",
+      "विषयानुसार अध्यापन: भाषा, गणित, परिसर अभ्यास",
+      "शिक्षक, वर्ग व शाळा: आंतरक्रिया, शिस्त, खेळ, नेतृत्व",
+      "शैक्षणिक तंत्रज्ञान, संप्रेषण व कृती संशोधन"
+     ]
+    },
+    {
+     "name": "गणित",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "संख्याज्ञान",
+      "विभाज्यता व मूळ संख्या",
+      "सरलीकरण",
+      "अपूर्णांक व दशांश",
+      "लसावि व मसावि",
+      "गुणोत्तर, प्रमाण व एकमान",
+      "शेकडेवारी",
+      "नफा-तोटा व सूट",
+      "सरळव्याज",
+      "सरासरी, वय, समीकरणे व शाब्दिक",
+      "काम-वेळ, मजुरी व वेग",
+      "मापन, पैसे व वेळ",
+      "घड्याळ व भूमिती",
+      "परिमिती व क्षेत्रफळ",
+      "घनफळ, पृष्ठफळ व घन",
+      "सांख्यिकी, आलेख व आकृती मोजणी",
+      "गणिताचे अध्यापनशास्त्र",
+      "आकृतिबंध, मालिका व तार्किक गणित"
+     ]
+    },
+    {
+     "name": "परिसर अभ्यास",
+     "aliases": [
+      "परिसर अभ्यास",
+      "environmental studies",
+      "evs"
+     ],
+     "chapters": [
+      "प्राचीन भारत",
+      "शिवकाल व मराठे",
+      "आधुनिक भारत व स्वातंत्र्यलढा",
+      "महाराष्ट्र: इतिहास व संस्कृती",
+      "नागरिकशास्त्र",
+      "भूगोल: पृथ्वी व हवामान",
+      "भूगोल: भारत व महाराष्ट्र",
+      "विज्ञान: पदार्थ व बदल",
+      "विज्ञान: बल, ऊर्जा, ध्वनी, प्रकाश",
+      "विज्ञान: सजीव, शरीर व आरोग्य",
+      "सामान्य ज्ञान व चालू घडामोडी",
+      "परिसर अभ्यासाचे अध्यापन"
+     ]
+    }
+   ],
+   "kinds": 808,
+   "samples": [
+    {
+     "q": "\"तुमचे घर\" — यातील विशेषणाचा प्रकार कोणता?",
+     "options": [
+      "संख्याविशेषण",
+      "गुणविशेषण",
+      "सार्वनामिक विशेषण",
+      "धातुसाधित विशेषण"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) सार्वनामिक विशेषण उत्तर कसं आलं 1. तुमचे घर — सार्वनामिक विशेषण 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "⭐ TET 2017 · प्र. 47 'सगळे एकाच वेळी कसे येतील?' या वाक्यातील काळ ओळखा.",
+     "options": [
+      "रीति भविष्यकाळ",
+      "साधा भविष्यकाळ",
+      "अपूर्ण भविष्यकाळ",
+      "रीति भूतकाळ"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) साधा भविष्यकाळ उत्तर कसं आलं 1. TET 2017 · प्र. 47 — अधिकृत उत्तर: साधा भविष्यकाळ 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "खालीलपैकी कोणते उदाहरण प्रामुख्याने \"मृदू व्यंजन\" या गटात मोडते?",
+     "options": [
+      "ध्",
+      "थ्",
+      "श्",
+      "ट्"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) ध् उत्तर कसं आलं 1. ध् — मृदू व्यंजन 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "खालीलपैकी कोणते उदाहरण प्रामुख्याने \"सकर्मक क्रियापद (कर्म आहे)\" या गटात मोडते?",
+     "options": [
+      "मी रस्त्यात पडलो.",
+      "सुनील उद्या पुण्याला जाईल.",
+      "पक्षी आकाशात उडतात.",
+      "शेतकरी नांगर धरतो."
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) शेतकरी नांगर धरतो. उत्तर कसं आलं 1. शेतकरी नांगर धरतो. — सकर्मक क्रियापद (कर्म आहे) 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "⭐ TET 2017 · Q. 14 Choose the correct word to make the sentence meaningful - My father is ........ to the poor people.",
+     "options": [
+      "sad",
+      "bad",
+      "happy",
+      "kind"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. TET 2017 · Q. 14 — official answer: kind 👩‍🏫 The teacher explains",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "⭐ TET 2025 · Q. 49 Identify the mismatched pair.",
+     "options": [
+      "bee–hive",
+      "bird–nest",
+      "spider–web",
+      "cat–kitten"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. TET 2025 · Q. 49 — official answer: cat–kitten 👩‍🏫 The teacher explains",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "The past and past participle of \"drive\" are:",
+     "options": [
+      "laid – laid",
+      "began – begun",
+      "sang – sung",
+      "drove – driven"
+     ],
+     "answer": 3,
+     "why": "– driven How we get it 1. drive — drove – driven 👩‍🏫 The teacher explains",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "Which phrasal verb means \"resemble a parent\"?",
+     "options": [
+      "give in",
+      "carry on",
+      "take after",
+      "run out of"
+     ],
+     "answer": 2,
+     "why": "after How we get it 1. resemble a parent — take after 👩‍🏫 The teacher explains",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "\"अंतर्निरीक्षण पद्धत\" — हे खालीलपैकी कोणत्या मानसशास्त्रज्ञ / शिक्षणतज्ज्ञाशी संबंधित आहे?",
+     "options": [
+      "विल्यम जेम्स",
+      "एबिंगहॉस",
+      "फ्रॉईड",
+      "वुंट"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) वुंट उत्तर कसं आलं 1. अंतर्निरीक्षण पद्धत — वुंट 👩‍🏫 शिक्षक समजावतात",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "\"काम स्वतःच आनंददायी वाटल्याने ते करणे\" — ही खालीलपैकी कोणत्या संज्ञेची व्याख्या / वर्णन आहे?",
+     "options": [
+      "आंतरिक प्रेरणा",
+      "ताण",
+      "बाह्य प्रेरणा",
+      "वैफल्य"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) आंतरिक प्रेरणा उत्तर कसं आलं 1. काम स्वतःच आनंददायी वाटल्याने ते करणे — आंतरिक प्रेरणा 👩‍🏫 शिक्षक समजावतात",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "\"गटातील भांडण मिटवून सगळ्यांना एकत्र काम करायला लावणे\" — भावनिक बुद्धिमत्तेचा कोणता घटक यात दिसतो?",
+     "options": [
+      "तद्नुभूती (सहसंवेदना)",
+      "सामाजिक कौशल्ये",
+      "आत्मभान (आत्मपरिचय)",
+      "आत्मनियंत्रण"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) सामाजिक कौशल्ये उत्तर कसं आलं 1. सामाजिक कौशल्ये 👩‍🏫 शिक्षक समजावतात",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "\"मुलाचे डोळे, नाक व आवाज अगदी वडिलांसारखे आहेत\" — अनुवंशाचा कोणता नियम यातून दिसतो?",
+     "options": [
+      "विविधतेचा नियम",
+      "पुनरावृत्तीचा नियम",
+      "परागमनाचा नियम",
+      "साधर्म्याचा नियम"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) साधर्म्याचा नियम उत्तर कसं आलं 1. साधर्म्याचा नियम 👩‍🏫 शिक्षक समजावतात",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "(7m + 6b)² + (7m − 6b)² = ?",
+     "options": [
+      "168mb",
+      "49m² − 36b²",
+      "98m² + 72b²",
+      "49m² + 36b²"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) 98m² + 72b² उत्तर कसं आलं 1. (p + q)² + (p − q)² = 2(p² + q²) 2. = 2(49m² + 36b²) = 98m² + 72b² 3. युक्ती: (a + b)² + (a − b)² = 2",
+     "subject": "गणित"
+    },
+    {
+     "q": "34016 + □ = 70507 तर □ मध्ये कोणती संख्या येईल?",
+     "options": [
+      "37491",
+      "36501",
+      "36491",
+      "36391"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) 36491 उत्तर कसं आलं 1. □ = 70507 − 34016 = 36491 2. युक्ती: बेरजेत गाळलेली = बेरीज − दिलेली; वजाबाकीत गाळलेली = मोठी − उत्तर 👩‍🏫",
+     "subject": "गणित"
+    },
+    {
+     "q": "49a² − (1/4)b² = ?",
+     "options": [
+      "(7a + 2b)(7a − 2b)",
+      "(7a + b/2)(7a − b/2)",
+      "(7a − b/2)(7a − b/2)",
+      "(49a + b/2)(49a − b/2)"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) (7a + b/2)(7a − b/2) उत्तर कसं आलं 1. 49a² = (7a)², (1/4)b² = (b/2)² 2. p² − q² = (p + q)(p − q) 3. युक्ती: पर्यायातील कंस गुणून प",
+     "subject": "गणित"
+    },
+    {
+     "q": "खालीलपैकी सर्वांत लहान अपूर्णांक कोणता?",
+     "options": [
+      "4/9",
+      "4/13",
+      "4/10",
+      "4/5"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) 4/13 उत्तर कसं आलं 1. अंश सारखे → ज्याचा छेद मोठा तो लहान 2. उत्तर: 4/13 3. युक्ती: छेद सारखे → मोठा अंश मोठा; अंश सारखे → लहान छे",
+     "subject": "गणित"
+    },
+    {
+     "q": "⭐ TET 2021 · प्र. 138 मध्ययुगीन भारताचे पहिले आरमारदल कोणत्या शतकात उभारले गेले ?",
+     "options": [
+      "पंधरावे",
+      "सोळावे",
+      "सतरावे",
+      "अठरावे"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) सतरावे उत्तर कसं आलं 1. TET 2021 · प्र. 138 — अधिकृत उत्तर: सतरावे 👩‍🏫 शिक्षक समजावतात",
+     "subject": "परिसर अभ्यास"
+    },
+    {
+     "q": "⭐ TET 2013 · प्र. 140 मानवी उत्क्रांतीतील ताठ कण्याचा माणूस खालील पर्यायांपैकी कोणता ?",
+     "options": [
+      "एप",
+      "होमो सेपियन",
+      "चिपांझी",
+      "होमो इरेक्टस"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) होमो इरेक्टस उत्तर कसं आलं 1. TET 2013 · प्र. 140 — अधिकृत उत्तर: होमो इरेक्टस 👩‍🏫 शिक्षक समजावतात",
+     "subject": "परिसर अभ्यास"
+    },
+    {
+     "q": "\"नेताजी\" — ही उपाधी कोणाची?",
+     "options": [
+      "नाना पाटील",
+      "सुभाषचंद्र बोस",
+      "लाला लजपतराय",
+      "खान अब्दुल गफारखान"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) सुभाषचंद्र बोस उत्तर कसं आलं 1. नेताजी — सुभाषचंद्र बोस 👩‍🏫 शिक्षक समजावतात",
+     "subject": "परिसर अभ्यास"
+    },
+    {
+     "q": "वारली जमात प्रामुख्याने कोठे राहते?",
+     "options": [
+      "धुळे, नंदुरबार, जळगाव",
+      "पालघर, ठाणे",
+      "रायगड",
+      "अमरावती (मेळघाट)"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) पालघर, ठाणे उत्तर कसं आलं 1. वारली — पालघर, ठाणे 👩‍🏫 शिक्षक समजावतात",
+     "subject": "परिसर अभ्यास"
+    }
+   ],
+   "exam": "tet1",
+   "lang": "mr",
+   "group": "exam"
+  },
+  {
+   "key": "tet1-en",
+   "subjects": [
+    {
+     "name": "Marathi",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "Letters, spelling and punctuation",
+      "Parts of speech",
+      "Gender, number and case",
+      "Tense, voice and sentences",
+      "Sandhi and compounds",
+      "Figures of speech and metre",
+      "Vocabulary",
+      "Idioms and proverbs",
+      "Literature, saints and letters",
+      "Comprehension: poem and passage"
+     ]
+    },
+    {
+     "name": "English",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Spelling and vocabulary",
+      "Word pairs and numbers",
+      "Parts of speech, articles, prepositions",
+      "Tenses",
+      "Voice and narration",
+      "Transformation and clauses",
+      "Sentence order, errors and reading"
+     ]
+    },
+    {
+     "name": "Child Development and Pedagogy",
+     "aliases": [
+      "बालमानसशास्त्र",
+      "child development",
+      "cdp",
+      "pedagogy"
+     ],
+     "chapters": [
+      "Child development: growth, heredity and the stages of development",
+      "Theories of development: Piaget, Erikson, Kohlberg, Vygotsky, Freud",
+      "Theories of learning, transfer of learning and plateaus",
+      "Intelligence, emotional intelligence and personality",
+      "Sensation, perception, attention, imagination, thinking and memory",
+      "Motivation, conflict, defence mechanisms, stress and adjustment",
+      "Pedagogy: maxims, methods, models and educationists",
+      "Evaluation: tests, objectives, tools and statistics",
+      "Inclusive education, special needs and education policies",
+      "Constructivism, 5E and NCF 2005",
+      "Teaching each subject: language, maths, EVS",
+      "Teacher, class and school: interaction, discipline, play, leadership",
+      "Educational technology, communication and action research"
+     ]
+    },
+    {
+     "name": "Maths",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "Numbers",
+      "Divisibility and primes",
+      "Simplification",
+      "Fractions and decimals",
+      "LCM and HCF",
+      "Ratio, proportion and unitary method",
+      "Percentage",
+      "Profit, loss and discount",
+      "Simple interest",
+      "Average, age, equations and word problems",
+      "Work, wages and speed",
+      "Measures, money and time",
+      "Clock and geometry",
+      "Perimeter and area",
+      "Volume, surface and cubes",
+      "Statistics, graphs and counting figures",
+      "Teaching mathematics",
+      "Patterns, series and reasoning"
+     ]
+    },
+    {
+     "name": "Environmental Studies",
+     "aliases": [
+      "परिसर अभ्यास",
+      "environmental studies",
+      "evs"
+     ],
+     "chapters": [
+      "Ancient India",
+      "Shivaji and the Marathas",
+      "Modern India and the freedom struggle",
+      "Maharashtra: history and culture",
+      "Civics",
+      "Geography: the Earth and climate",
+      "Geography: India and Maharashtra",
+      "Science: matter and changes",
+      "Science: force, energy, sound, light",
+      "Science: living things, body and health",
+      "General knowledge and current affairs",
+      "Teaching EVS"
+     ]
+    }
+   ],
+   "kinds": 808,
+   "samples": [
+    {
+     "q": "खालीलपैकी कोणते उदाहरण \"गुणविशेषण\" या प्रकारचे आहे?",
+     "options": [
+      "हुशार मुलगा",
+      "दुप्पट पैसे",
+      "पिकलेला आंबा",
+      "बोलकी बाहुली"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) हुशार मुलगा उत्तर कसं आलं 1. गुणविशेषण — हुशार मुलगा 👩‍🏫 शिक्षक समजावतात",
+     "subject": "Marathi"
+    },
+    {
+     "q": "‘चा, ची, चे, च्या’ हे प्रत्यय कोणत्या विभक्तीचे आहेत?",
+     "options": [
+      "सप्तमी",
+      "पंचमी",
+      "तृतीया",
+      "षष्ठी"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) षष्ठी उत्तर कसं आलं 1. षष्ठी विभक्ती: चा, ची, चे, च्या 👩‍🏫 शिक्षक समजावतात समजून घ्या: विभक्तीचे प्रत्यय: द्वितीया व चतुर्थी — स",
+     "subject": "Marathi"
+    },
+    {
+     "q": "\"द्\" हा वर्ण कोणत्या उच्चारस्थानाचा आहे?",
+     "options": [
+      "तालव्य",
+      "मूर्धन्य",
+      "दंत्य",
+      "कंठ्य"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) दंत्य उत्तर कसं आलं 1. द् — दंत्य 👩‍🏫 शिक्षक समजावतात",
+     "subject": "Marathi"
+    },
+    {
+     "q": "खालीलपैकी कोणते उदाहरण प्रामुख्याने \"अकर्मक क्रियापद (कर्म नाही)\" या गटात मोडते?",
+     "options": [
+      "सुनील उद्या पुण्याला जाईल.",
+      "राजू पत्र वाचतो.",
+      "शेतकरी नांगर धरतो.",
+      "गवळी धार काढतो."
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) सुनील उद्या पुण्याला जाईल. उत्तर कसं आलं 1. सुनील उद्या पुण्याला जाईल. — अकर्मक क्रियापद (कर्म नाही) 👩‍🏫 शिक्षक समजावतात",
+     "subject": "Marathi"
+    },
+    {
+     "q": "Choose the synonym of \"help\".",
+     "options": [
+      "furious",
+      "antique",
+      "aid",
+      "quiet"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. help — aid 👩‍🏫 The teacher explains",
+     "subject": "English"
+    },
+    {
+     "q": "\"Could you please open the window?\" — the modal shows:",
+     "options": [
+      "advice",
+      "obligation",
+      "request",
+      "possibility"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. Could you please open the window? — request 👩‍🏫 The teacher explains",
+     "subject": "English"
+    },
+    {
+     "q": "Which animal neighs?",
+     "options": [
+      "snake",
+      "lion",
+      "sheep",
+      "horse"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. neighs — horse 👩‍🏫 The teacher explains",
+     "subject": "English"
+    },
+    {
+     "q": "In indirect speech, \"today\" changes to:",
+     "options": [
+      "the previous day",
+      "that",
+      "there",
+      "that day"
+     ],
+     "answer": 3,
+     "why": "day How we get it 1. today — that day 👩‍🏫 The teacher explains",
+     "subject": "English"
+    },
+    {
+     "q": "\"showing too much love while hating inside\" — this is an example of which defence mechanism?",
+     "options": [
+      "Rationalisation",
+      "Displacement",
+      "Reaction formation",
+      "Regression"
+     ],
+     "answer": 2,
+     "why": "formation How we get it 1. showing too much love while hating inside — Reaction formation 👩‍🏫 The teacher explains",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "\"settling a quarrel and getting the group to work together\" — which part of emotional intelligence is seen here?",
+     "options": [
+      "Self-awareness",
+      "Motivation",
+      "Self-regulation",
+      "Social skills"
+     ],
+     "answer": 3,
+     "why": "skills How we get it 1. Social skills 👩‍🏫 The teacher explains",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "At about what age is Piaget's Sensorimotor stage?",
+     "options": [
+      "Birth to 2 years",
+      "After 11 years",
+      "7 to 11 years",
+      "2 to 7 years"
+     ],
+     "answer": 0,
+     "why": "to 2 years How we get it 1. Sensorimotor stage — Birth to 2 years 👩‍🏫 The teacher explains",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "\"the child shows problem behaviour — quarrelsome or shy\" — which kind of parent–child interaction tends to lead to this?",
+     "options": [
+      "Hostility with control",
+      "Love with control",
+      "Hostility with freedom",
+      "Love with freedom"
+     ],
+     "answer": 0,
+     "why": "with control How we get it 1. the child shows problem behaviour — quarrelsome or shy — Hostility with control 👩‍🏫 The teacher explains",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "Which will be the last number if the following numbers are written in descending order? 10212, 22112, 21121, 11221",
+     "options": [
+      "21121",
+      "11221",
+      "22112",
+      "10212"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. Descending order: 22112, 21121, 11221, 10212 2. Trick: compare digit by digit from the left — if the first digits are equal",
+     "subject": "Maths"
+    },
+    {
+     "q": "⭐ TET 2024 · Q. 99 Find the sum of numbers from 1 to 50 ?",
+     "options": [
+      "1275",
+      "1265",
+      "1175",
+      "1375"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. TET 2024 · Q. 99 — official answer: 1275 2. ⚡ sum 1 to n = n(n + 1) ÷ 2 3. 50 × 51 ÷ 2 = 1275 👩‍🏫 The teacher explains",
+     "subject": "Maths"
+    },
+    {
+     "q": "Which of the following is the smallest fraction?",
+     "options": [
+      "4/13",
+      "4/7",
+      "4/14",
+      "4/11"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. Same numerators → the one with the bigger denominator is the smallest 2. Answer: 4/14 3. Trick: same denominators → bigger ",
+     "subject": "Maths"
+    },
+    {
+     "q": "Which number of objects can NOT be shared equally among some children?",
+     "options": [
+      "3227",
+      "3259",
+      "3377",
+      "3247"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. cannot be shared = prime 2. the others factorise 3. ⚡ rule out 3 and 5 from the digits; then try 7, 11, 13, 17 👩‍🏫 The te",
+     "subject": "Maths"
+    },
+    {
+     "q": "Which is NOT a fold mountain?",
+     "options": [
+      "Rockies",
+      "Himalaya",
+      "Nilgiri",
+      "Alps"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. \"Nilgiri\" belongs to residual mountain, not to fold mountain. 👩‍🏫 The teacher explains",
+     "subject": "Environmental Studies"
+    },
+    {
+     "q": "\"Netaji\" — whose title?",
+     "options": [
+      "V. D. Savarkar",
+      "Vallabhbhai Patel",
+      "Lala Lajpat Rai",
+      "Subhas Chandra Bose"
+     ],
+     "answer": 3,
+     "why": "Chandra Bose How we get it 1. Netaji — Subhas Chandra Bose 👩‍🏫 The teacher explains",
+     "subject": "Environmental Studies"
+    },
+    {
+     "q": "\"the red planet\" — which planet?",
+     "options": [
+      "Mercury",
+      "Venus",
+      "Neptune",
+      "Mars"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. the red planet — Mars 👩‍🏫 The teacher explains",
+     "subject": "Environmental Studies"
+    },
+    {
+     "q": "Which tribe mainly lives in Gadchiroli, Chandrapur?",
+     "options": [
+      "Warli",
+      "Katkari",
+      "Korku",
+      "Gond"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. Gadchiroli, Chandrapur — Gond 👩‍🏫 The teacher explains",
+     "subject": "Environmental Studies"
+    }
+   ],
+   "exam": "tet1",
+   "lang": "en",
+   "group": "exam"
+  },
+  {
+   "key": "tet2ms-mr",
+   "subjects": [
+    {
+     "name": "मराठी",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "वर्णविचार, शुद्धलेखन व विरामचिन्हे",
+      "शब्दांच्या जाती (नाम, सर्वनाम, विशेषण, अव्यये)",
+      "लिंग, वचन व विभक्ती",
+      "काळ, प्रयोग व वाक्यरचना",
+      "संधी व समास",
+      "अलंकार व वृत्त",
+      "शब्दसंपत्ती",
+      "वाक्प्रचार व म्हणी",
+      "साहित्य, संत व पत्रलेखन",
+      "आकलन: कविता व उतारा"
+     ]
+    },
+    {
+     "name": "इंग्रजी",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Spelling and vocabulary",
+      "Word pairs and numbers",
+      "Parts of speech, articles, prepositions",
+      "Tenses",
+      "Voice and narration",
+      "Transformation and clauses",
+      "Sentence order, errors and reading"
+     ]
+    },
+    {
+     "name": "बालमानसशास्त्र",
+     "aliases": [
+      "बालमानसशास्त्र",
+      "child development",
+      "cdp",
+      "pedagogy"
+     ],
+     "chapters": [
+      "बाल विकास: वाढ, विकास, अनुवंश व विकासाच्या अवस्था",
+      "विकासाचे सिद्धांत: पियाजे, एरिक्सन, कोहलबर्ग, वायगॉट्स्की, फ्रॉईड",
+      "अध्ययन उपपत्ती, अध्ययन संक्रमण व पठारावस्था",
+      "बुद्धिमत्ता, भावनिक बुद्धिमत्ता व व्यक्तिमत्त्व",
+      "संवेदना, अवबोध, अवधान, कल्पना, विचार व स्मरण",
+      "प्रेरणा, संघर्ष, संरक्षण यंत्रणा, ताण व समायोजन",
+      "अध्यापनशास्त्र: सूत्रे, पद्धती, प्रतिमाने व शिक्षणतज्ज्ञ",
+      "मूल्यमापन: कसोटी, उद्दिष्टे, साधने व सांख्यिकी",
+      "समावेशक शिक्षण, विशेष गरजा व शैक्षणिक धोरणे",
+      "ज्ञानरचनावाद, 5E व NCF 2005",
+      "विषयानुसार अध्यापन: भाषा, गणित, परिसर अभ्यास",
+      "शिक्षक, वर्ग व शाळा: आंतरक्रिया, शिस्त, खेळ, नेतृत्व",
+      "शैक्षणिक तंत्रज्ञान, संप्रेषण व कृती संशोधन"
+     ]
+    },
+    {
+     "name": "गणित",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "संख्या, करणी व घातांक",
+      "बहुपदी व बैजिक राशी",
+      "समीकरणे व शाब्दिक उदाहरणे",
+      "गुणोत्तर, प्रमाण व चलन",
+      "शेकडेवारी, नफा-तोटा व व्याज",
+      "सरासरी व सांख्यिकी",
+      "त्रिकोण, एकरूपता व समरूपता",
+      "चौकोन व रचना",
+      "वर्तुळ",
+      "क्षेत्रफळ, पृष्ठफळ व घनफळ",
+      "निर्देशक भूमिती व आलेख",
+      "गणिताचे अध्यापनशास्त्र (6वी–8वी)"
+     ]
+    },
+    {
+     "name": "विज्ञान",
+     "aliases": [
+      "विज्ञान",
+      "science"
+     ],
+     "chapters": [
+      "पदार्थ, अणुरचना व धातू",
+      "आम्ल, आम्लारी, क्षार व उपयुक्त पदार्थ",
+      "गती, बल, दाब व कार्य",
+      "उष्णता, प्रकाश व ध्वनी",
+      "विद्युत व चुंबकत्व",
+      "पेशी व सूक्ष्मजीव",
+      "सजीवांचे वर्गीकरण, पोषण व वनस्पती",
+      "मानवी शरीर व आरोग्य",
+      "पर्यावरण, ऊर्जा व अवकाश",
+      "विज्ञानाचे अध्यापनशास्त्र"
+     ]
+    }
+   ],
+   "kinds": 755,
+   "samples": [
+    {
+     "q": "⭐ TET 2013 · प्र. 40 'म - स - ज - स - त - त - ग' हे कोणत्या वृत्ताचे गण आहेत ?",
+     "options": [
+      "नववधू",
+      "भुजंग प्रयात",
+      "शार्दूलविक्रीडित",
+      "इंद्रवज्रा"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) शार्दूलविक्रीडित उत्तर कसं आलं 1. TET 2013 · प्र. 40 — अधिकृत उत्तर: शार्दूलविक्रीडित 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "⭐ TET 2025 · प्र. 18 पुढीलपैकी द्वंद्व समासाचे उदाहरण कोणते ?",
+     "options": [
+      "राजवाडा",
+      "पंचवटी",
+      "आईवडील",
+      "यथाशक्ती"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) आईवडील उत्तर कसं आलं 1. TET 2025 · प्र. 18 — अधिकृत उत्तर: आईवडील 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "खालीलपैकी दर्शक सर्वनाम कोणते?",
+     "options": [
+      "हे",
+      "स्वतः",
+      "तुम्ही",
+      "काही"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) हे उत्तर कसं आलं 1. दर्शक — हे 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "खालीलपैकी कोणते उदाहरण प्रामुख्याने \"कठोर व्यंजन\" या गटात मोडते?",
+     "options": [
+      "स्",
+      "द्",
+      "ड्",
+      "ध्"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) स् उत्तर कसं आलं 1. स् — कठोर व्यंजन 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "Which word is NOT a synonym of \"brave\"?",
+     "options": [
+      "fast",
+      "fearless",
+      "courageous",
+      "bold"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. \"fast\" belongs to quick, not to brave. 👩‍🏫 The teacher explains",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "In indirect speech, \"these\" changes to:",
+     "options": [
+      "would",
+      "those",
+      "the previous day",
+      "that day"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. these — those 👩‍🏫 The teacher explains",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "\"You should see a doctor.\" — the modal shows:",
+     "options": [
+      "ability",
+      "request",
+      "possibility",
+      "advice"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. You should see a doctor. — advice 👩‍🏫 The teacher explains",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "Identify the contextual meaning of the word in quotes. The hungry fox ‘devoured’ the grapes.",
+     "options": [
+      "counted",
+      "threw away",
+      "ate quickly and greedily",
+      "planted"
+     ],
+     "answer": 2,
+     "why": "quickly and greedily How we get it 1. Read the whole sentence: here ‘devoured’ means “ate quickly and greedily”. 👩‍🏫 The teacher explains ",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "\"लहान वस्तूंचा एक गट व मोठ्या वस्तूंचा दुसरा गट दिसतो\" — अवबोधाचे कोणते (गेस्टाल्ट) तत्त्व यात दिसते?",
+     "options": [
+      "सान्निध्य",
+      "अखंडत्व",
+      "पूर्णत्व (समापन)",
+      "सादृश्य"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) सादृश्य उत्तर कसं आलं 1. लहान वस्तूंचा एक गट व मोठ्या वस्तूंचा दुसरा गट दिसतो — सादृश्य 👩‍🏫 शिक्षक समजावतात",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "5 वर्षांचा साहिल बाहुलीला दुखेल म्हणून तिला हळू ठेवतो. पियाजे यांच्या मते तो कोणत्या अवस्थेत आहे?",
+     "options": [
+      "मूर्त क्रियात्मक अवस्था",
+      "औपचारिक क्रियात्मक अवस्था",
+      "संवेदन-कारक अवस्था",
+      "पूर्व-क्रियात्मक अवस्था"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) पूर्व-क्रियात्मक अवस्था उत्तर कसं आलं 1. पूर्व-क्रियात्मक अवस्था 👩‍🏫 शिक्षक समजावतात",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "पियाजे यांच्या मते साधारण 2 ते 7 वर्षे हा कालावधी कोणत्या अवस्थेचा आहे?",
+     "options": [
+      "संवेदन-कारक अवस्था",
+      "पूर्व-क्रियात्मक अवस्था",
+      "औपचारिक क्रियात्मक अवस्था",
+      "मूर्त क्रियात्मक अवस्था"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) पूर्व-क्रियात्मक अवस्था उत्तर कसं आलं 1. 2 ते 7 वर्षे — पूर्व-क्रियात्मक अवस्था 👩‍🏫 शिक्षक समजावतात",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "\"राग आला तरी शांत राहून नंतर बोलणे\" — भावनिक बुद्धिमत्तेचा कोणता घटक यात दिसतो?",
+     "options": [
+      "आत्मनियंत्रण",
+      "आत्मभान (आत्मपरिचय)",
+      "सामाजिक कौशल्ये",
+      "तद्नुभूती (सहसंवेदना)"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) आत्मनियंत्रण उत्तर कसं आलं 1. आत्मनियंत्रण 👩‍🏫 शिक्षक समजावतात",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "\"(a + b)(a² − ab + b²)\" — हे कशाबद्दल खरे आहे?",
+     "options": [
+      "a³ + b³",
+      "a³ − b³",
+      "अवयव सिद्धांत",
+      "a² − b²"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) a³ + b³ उत्तर कसं आलं 1. (a + b)(a² − ab + b²) — a³ + b³ 👩‍🏫 शिक्षक समजावतात",
+     "subject": "गणित"
+    },
+    {
+     "q": "खालीलपैकी कोणत्या संख्येला 4 ने निःशेष भाग जातो?",
+     "options": [
+      "5,75,018",
+      "6,09,688",
+      "8,74,831",
+      "7,87,098"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) 6,09,688 उत्तर कसं आलं 1. कसोटी: शेवटच्या दोन अंकांची संख्या 4 ने विभाज्य 2. 609688 कसोटीत बसते 3. युक्ती: 3 व 9 → अंकांची बेरीज; ",
+     "subject": "गणित"
+    },
+    {
+     "q": "एका धावण्याच्या शर्यतीत चार स्पर्धकांनी पूर्ण केलेले अंतर पर्यायांत दिले आहे. त्यातील सर्वात कमी अंतर कोणते?",
+     "options": [
+      "3500 मी.",
+      "114200 डेसि. मी.",
+      "0.92 किमी",
+      "68.2 हेक्टो मी."
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) 0.92 किमी उत्तर कसं आलं 1. सगळे मीटरमध्ये: 6820 · 920 · 3500 · 11420 2. ⚡ किलो 1000 · हेक्टो 100 · डेका 10 · डेसि 1/10 👩‍🏫 शिक्ष",
+     "subject": "गणित"
+    },
+    {
+     "q": "दोन संख्यांच्या बेरजेचा वर्ग 2209 असून त्याच दोन संख्यांचा गुणाकार 396 आहे, तर त्या संख्यांतील फरक किती?",
+     "options": [
+      "25",
+      "22",
+      "27",
+      "50"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 25 उत्तर कसं आलं 1. ⚡ (a − b)² = (a + b)² − 4ab 2. 2209 − 1584 = 625 → 25 👩‍🏫 शिक्षक समजावतात",
+     "subject": "गणित"
+    },
+    {
+     "q": "\"स्थायू → द्रव\" — या क्रियेला काय म्हणतात?",
+     "options": [
+      "वितळणे",
+      "उत्कलन",
+      "बाष्पीभवन",
+      "संप्लवन"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) वितळणे उत्तर कसं आलं 1. स्थायू → द्रव — वितळणे 👩‍🏫 शिक्षक समजावतात",
+     "subject": "विज्ञान"
+    },
+    {
+     "q": "\"धातूंमध्ये सर्वाधिक द्रवणांक; बल्बचे तंतू\" — हा कोणता पदार्थ?",
+     "options": [
+      "पांढरा फॉस्फरस",
+      "गॅलिअम",
+      "क्लोरिन (Cl₂)",
+      "टंगस्टन"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) टंगस्टन उत्तर कसं आलं 1. धातूंमध्ये सर्वाधिक द्रवणांक; बल्बचे तंतू — टंगस्टन 👩‍🏫 शिक्षक समजावतात",
+     "subject": "विज्ञान"
+    },
+    {
+     "q": "यादृच्छिक गती चे उदाहरण कोणते?",
+     "options": [
+      "धुळीचे कण",
+      "पृथ्वीभोवती चंद्र",
+      "झोका",
+      "सतारीची तार"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) धुळीचे कण उत्तर कसं आलं 1. यादृच्छिक गती — धुळीचे कण 👩‍🏫 शिक्षक समजावतात",
+     "subject": "विज्ञान"
+    },
+    {
+     "q": "\"धातूंचे ऑक्साइड (कोबाल्ट — निळा, क्रोमियम — हिरवा)\" — हा कोणत्या प्रकारचा काच?",
+     "options": [
+      "शिसे (क्रिस्टल) काच",
+      "रंगीत काच",
+      "प्रकाशीय काच",
+      "बोरोसिलिकेट काच"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) रंगीत काच उत्तर कसं आलं 1. धातूंचे ऑक्साइड (कोबाल्ट — निळा, क्रोमियम — हिरवा) — रंगीत काच 👩‍🏫 शिक्षक समजावतात",
+     "subject": "विज्ञान"
+    }
+   ],
+   "exam": "tet2ms",
+   "lang": "mr",
+   "group": "exam"
+  },
+  {
+   "key": "tet2ms-en",
+   "subjects": [
+    {
+     "name": "Marathi",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "Letters, spelling and punctuation",
+      "Parts of speech",
+      "Gender, number and case",
+      "Tense, voice and sentences",
+      "Sandhi and compounds",
+      "Figures of speech and metre",
+      "Vocabulary",
+      "Idioms and proverbs",
+      "Literature, saints and letters",
+      "Comprehension: poem and passage"
+     ]
+    },
+    {
+     "name": "English",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Spelling and vocabulary",
+      "Word pairs and numbers",
+      "Parts of speech, articles, prepositions",
+      "Tenses",
+      "Voice and narration",
+      "Transformation and clauses",
+      "Sentence order, errors and reading"
+     ]
+    },
+    {
+     "name": "Child Development and Pedagogy",
+     "aliases": [
+      "बालमानसशास्त्र",
+      "child development",
+      "cdp",
+      "pedagogy"
+     ],
+     "chapters": [
+      "Child development: growth, heredity and the stages of development",
+      "Theories of development: Piaget, Erikson, Kohlberg, Vygotsky, Freud",
+      "Theories of learning, transfer of learning and plateaus",
+      "Intelligence, emotional intelligence and personality",
+      "Sensation, perception, attention, imagination, thinking and memory",
+      "Motivation, conflict, defence mechanisms, stress and adjustment",
+      "Pedagogy: maxims, methods, models and educationists",
+      "Evaluation: tests, objectives, tools and statistics",
+      "Inclusive education, special needs and education policies",
+      "Constructivism, 5E and NCF 2005",
+      "Teaching each subject: language, maths, EVS",
+      "Teacher, class and school: interaction, discipline, play, leadership",
+      "Educational technology, communication and action research"
+     ]
+    },
+    {
+     "name": "Maths",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "Numbers, surds and indices",
+      "Polynomials and algebraic expressions",
+      "Equations and word problems",
+      "Ratio, proportion and variation",
+      "Percentage, profit-loss and interest",
+      "Average and statistics",
+      "Triangles, congruence and similarity",
+      "Quadrilaterals and constructions",
+      "Circle",
+      "Area, surface area and volume",
+      "Coordinate geometry and graphs",
+      "Teaching mathematics (Classes 6–8)"
+     ]
+    },
+    {
+     "name": "Science",
+     "aliases": [
+      "विज्ञान",
+      "science"
+     ],
+     "chapters": [
+      "Matter, atoms and metals",
+      "Acids, bases, salts and useful substances",
+      "Motion, force, pressure and work",
+      "Heat, light and sound",
+      "Electricity and magnetism",
+      "Cells and micro-organisms",
+      "Classification, nutrition and plants",
+      "Human body and health",
+      "Environment, energy and space",
+      "Teaching science"
+     ]
+    }
+   ],
+   "kinds": 755,
+   "samples": [
+    {
+     "q": "खालीलपैकी कोणते उदाहरण \"संख्याविशेषण\" या प्रकारचे आहे?",
+     "options": [
+      "पिकलेला आंबा",
+      "हुशार मुलगा",
+      "पहिला क्रमांक",
+      "बोलकी बाहुली"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) पहिला क्रमांक उत्तर कसं आलं 1. संख्याविशेषण — पहिला क्रमांक 👩‍🏫 शिक्षक समजावतात",
+     "subject": "Marathi"
+    },
+    {
+     "q": "खालीलपैकी कोणते उदाहरण प्रामुख्याने \"कठोर व्यंजन\" या गटात मोडते?",
+     "options": [
+      "द्",
+      "फ्",
+      "ढ्",
+      "र्"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) फ् उत्तर कसं आलं 1. फ् — कठोर व्यंजन 👩‍🏫 शिक्षक समजावतात",
+     "subject": "Marathi"
+    },
+    {
+     "q": "पुढीलपैकी सप्तमी विभक्तीचे प्रत्यय कोणते?",
+     "options": [
+      "त, ई, आ",
+      "ऊन, हून",
+      "स, ला, ते, ना",
+      "ने, ए, शी, नी"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) त, ई, आ उत्तर कसं आलं 1. सप्तमी: त, ई, आ 👩‍🏫 शिक्षक समजावतात समजून घ्या: विभक्तीचे प्रत्यय: द्वितीया व चतुर्थी — स, ला, ते; तृती",
+     "subject": "Marathi"
+    },
+    {
+     "q": "⭐ TET 2014 P2 · प्र. 52 (उत्तर तपासून) पुढील शब्दांमधून लेखननियमांनुसार अचूक शब्द ओळखा :",
+     "options": [
+      "ऋणानुंबध",
+      "रुणानुबंध",
+      "ऋणानुबंध",
+      "ऋणानूबंध"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) ऋणानुबंध उत्तर कसं आलं 1. TET 2014 P2 · प्र. 52 (उत्तर तपासून) — उत्तर: ऋणानुबंध 👩‍🏫 शिक्षक समजावतात",
+     "subject": "Marathi"
+    },
+    {
+     "q": "Which preposition follows \"afraid\"?",
+     "options": [
+      "from",
+      "of",
+      "to",
+      "for"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. afraid — of 👩‍🏫 The teacher explains",
+     "subject": "English"
+    },
+    {
+     "q": "The comparative and superlative of \"good\" are:",
+     "options": [
+      "larger – largest",
+      "more – most",
+      "less – least",
+      "better – best"
+     ],
+     "answer": 3,
+     "why": "– best How we get it 1. good — better – best 👩‍🏫 The teacher explains",
+     "subject": "English"
+    },
+    {
+     "q": "To ask about the underlined part \"by bus\", which question word is used?",
+     "options": [
+      "Why",
+      "When",
+      "Who",
+      "How"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. by bus — How 👩‍🏫 The teacher explains",
+     "subject": "English"
+    },
+    {
+     "q": "\"cowardly\" is the opposite of:",
+     "options": [
+      "brave",
+      "praise",
+      "maximum",
+      "permanent"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. cowardly — brave 👩‍🏫 The teacher explains",
+     "subject": "English"
+    },
+    {
+     "q": "A person with an IQ of 70 to 79 is put in which group?",
+     "options": [
+      "Genius",
+      "Intellectually disabled",
+      "Superior",
+      "Borderline"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. 70 to 79 — Borderline 👩‍🏫 The teacher explains",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "3-year-old Meera puts the doll down gently so that it will not be hurt. According to Piaget, which stage is this?",
+     "options": [
+      "Concrete operational stage",
+      "Sensorimotor stage",
+      "Formal operational stage",
+      "Preoperational stage"
+     ],
+     "answer": 3,
+     "why": "stage How we get it 1. Preoperational stage 👩‍🏫 The teacher explains",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "\"after long thought the answer to a puzzle suddenly clicks — \"aha!\"\" — which theory or law of learning is seen here?",
+     "options": [
+      "Insight learning",
+      "Law of effect",
+      "Classical conditioning",
+      "Law of readiness"
+     ],
+     "answer": 0,
+     "why": "learning How we get it 1. after long thought the answer to a puzzle suddenly clicks — \"aha!\" — Insight learning 👩‍🏫 The teacher explains",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "\"trying hard again for the goal after a failure\" — which part of emotional intelligence is seen here?",
+     "options": [
+      "Self-awareness",
+      "Motivation",
+      "Self-regulation",
+      "Empathy"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. Motivation 👩‍🏫 The teacher explains",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "The square of the sum of two numbers is 8281 and their product is 2058. What is their difference?",
+     "options": [
+      "14",
+      "9",
+      "7",
+      "16"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. ⚡ (a − b)² = (a + b)² − 4ab 2. 8281 − 8232 = 49 → 7 👩‍🏫 The teacher explains",
+     "subject": "Maths"
+    },
+    {
+     "q": "The average of 100 numbers is 40. One of them is 31. If 71 is taken instead of 31, what is the new average?",
+     "options": [
+      "40.4",
+      "41.4",
+      "39.6",
+      "40.71"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. sum = 4000 2. new sum = 4040 3. average = 40.4 4. ⚡ change ÷ count 👩‍🏫 The teacher explains",
+     "subject": "Maths"
+    },
+    {
+     "q": "If 87 factors, each equal to 2, are multiplied together, what is the units digit of the product?",
+     "options": [
+      "6",
+      "5",
+      "8",
+      "2"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. units cycle 2, 4, 8, 6 2. 87 ÷ 4 leaves 3 → 8 👩‍🏫 The teacher explains",
+     "subject": "Maths"
+    },
+    {
+     "q": "⭐ TET 2024 P2 · Q. 120 If 5x² + 11√2 x + 4 = (ax + b)(cx + d), then a + c + bd = ?",
+     "options": [
+      "5",
+      "11",
+      "9",
+      "10"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. TET 2024 P2 · Q. 120 — official answer: 10 2. 5x² + 11√2 x + 4 = (5x + √2)(x + 2√2) 3. a + c + bd = 5 + 1 + √2 × 2√2 = 5 + ",
+     "subject": "Maths"
+    },
+    {
+     "q": "\"dust particles\" — what kind of motion is this?",
+     "options": [
+      "Random motion",
+      "Oscillatory motion",
+      "Circular motion",
+      "Linear motion"
+     ],
+     "answer": 0,
+     "why": "motion How we get it 1. dust particles — Random motion 👩‍🏫 The teacher explains",
+     "subject": "Science"
+    },
+    {
+     "q": "Which animal belongs to the class \"reptile\"?",
+     "options": [
+      "flying fish",
+      "tortoise",
+      "whale",
+      "butterfly"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. reptile — tortoise 👩‍🏫 The teacher explains",
+     "subject": "Science"
+    },
+    {
+     "q": "What is a plane mirror used for?",
+     "options": [
+      "vehicle headlights",
+      "dentist's mirror",
+      "periscope",
+      "mirror at road bends"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. plane mirror — periscope 👩‍🏫 The teacher explains",
+     "subject": "Science"
+    },
+    {
+     "q": "\"turns reddish in a base (soap water)\" — which indicator?",
+     "options": [
+      "turmeric",
+      "blue litmus",
+      "red litmus",
+      "phenolphthalein"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. turns reddish in a base (soap water) — turmeric 👩‍🏫 The teacher explains",
+     "subject": "Science"
+    }
+   ],
+   "exam": "tet2ms",
+   "lang": "en",
+   "group": "exam"
+  },
+  {
+   "key": "tet2ss-mr",
+   "subjects": [
+    {
+     "name": "मराठी",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "वर्णविचार, शुद्धलेखन व विरामचिन्हे",
+      "शब्दांच्या जाती (नाम, सर्वनाम, विशेषण, अव्यये)",
+      "लिंग, वचन व विभक्ती",
+      "काळ, प्रयोग व वाक्यरचना",
+      "संधी व समास",
+      "अलंकार व वृत्त",
+      "शब्दसंपत्ती",
+      "वाक्प्रचार व म्हणी",
+      "साहित्य, संत व पत्रलेखन",
+      "आकलन: कविता व उतारा"
+     ]
+    },
+    {
+     "name": "इंग्रजी",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Spelling and vocabulary",
+      "Word pairs and numbers",
+      "Parts of speech, articles, prepositions",
+      "Tenses",
+      "Voice and narration",
+      "Transformation and clauses",
+      "Sentence order, errors and reading"
+     ]
+    },
+    {
+     "name": "बालमानसशास्त्र",
+     "aliases": [
+      "बालमानसशास्त्र",
+      "child development",
+      "cdp",
+      "pedagogy"
+     ],
+     "chapters": [
+      "बाल विकास: वाढ, विकास, अनुवंश व विकासाच्या अवस्था",
+      "विकासाचे सिद्धांत: पियाजे, एरिक्सन, कोहलबर्ग, वायगॉट्स्की, फ्रॉईड",
+      "अध्ययन उपपत्ती, अध्ययन संक्रमण व पठारावस्था",
+      "बुद्धिमत्ता, भावनिक बुद्धिमत्ता व व्यक्तिमत्त्व",
+      "संवेदना, अवबोध, अवधान, कल्पना, विचार व स्मरण",
+      "प्रेरणा, संघर्ष, संरक्षण यंत्रणा, ताण व समायोजन",
+      "अध्यापनशास्त्र: सूत्रे, पद्धती, प्रतिमाने व शिक्षणतज्ज्ञ",
+      "मूल्यमापन: कसोटी, उद्दिष्टे, साधने व सांख्यिकी",
+      "समावेशक शिक्षण, विशेष गरजा व शैक्षणिक धोरणे",
+      "ज्ञानरचनावाद, 5E व NCF 2005",
+      "विषयानुसार अध्यापन: भाषा, गणित, परिसर अभ्यास",
+      "शिक्षक, वर्ग व शाळा: आंतरक्रिया, शिस्त, खेळ, नेतृत्व",
+      "शैक्षणिक तंत्रज्ञान, संप्रेषण व कृती संशोधन"
+     ]
+    },
+    {
+     "name": "इतिहास",
+     "aliases": [
+      "इतिहास",
+      "history"
+     ],
+     "chapters": [
+      "प्राचीन भारत: हडप्पा ते गुप्त",
+      "मध्ययुगीन भारत व संत परंपरा",
+      "मराठ्यांचा इतिहास",
+      "आधुनिक भारत, समाजसुधारक व स्वातंत्र्यलढा",
+      "महाराष्ट्र: इतिहासकार, संस्था व संस्कृती",
+      "जगाचा इतिहास: शोध, महायुद्धे व संघटना",
+      "इतिहासाचे अध्यापनशास्त्र"
+     ]
+    },
+    {
+     "name": "भूगोल",
+     "aliases": [
+      "भूगोल",
+      "geography"
+     ],
+     "chapters": [
+      "पृथ्वी, अक्षवृत्ते-रेखावृत्ते व वेळ",
+      "वातावरण, वारे व पर्जन्य",
+      "भूरूपे, बाह्य कारके व ज्वालामुखी",
+      "महासागर, कालवे व सागरी निक्षेप",
+      "जगाचा भूगोल: खंड, वाळवंटे व वने",
+      "भारत व महाराष्ट्राचा भूगोल",
+      "लोकसंख्या, शेती, उद्योग व वाहतूक",
+      "नकाशाशास्त्र व प्रात्यक्षिक भूगोल"
+     ]
+    },
+    {
+     "name": "नागरिकशास्त्र व अर्थशास्त्र",
+     "aliases": [
+      "नागरिकशास्त्र व अर्थशास्त्र",
+      "नागरिकशास्त्र",
+      "civics",
+      "economics"
+     ],
+     "chapters": [
+      "भारतीय संविधान",
+      "केंद्र व राज्य शासन, न्यायव्यवस्था",
+      "स्थानिक स्वराज्य संस्था",
+      "अर्थशास्त्र व विकास",
+      "भारत व जग: सीमा, संघटना, परराष्ट्र धोरण"
+     ]
+    }
+   ],
+   "kinds": 635,
+   "samples": [
+    {
+     "q": "⭐ TET 2016 · प्र. 37 (उत्तर नियमानुसार) 'रोपटे' या शब्दाचे अनेकवचन कोणते ?",
+     "options": [
+      "रोपटे",
+      "रोपे",
+      "रोपटी",
+      "रोपटं"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) रोपटी उत्तर कसं आलं 1. TET 2016 · प्र. 37 (उत्तर नियमानुसार) — उत्तर: रोपटी 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "खालीलपैकी मूर्धन्य वर्ण कोणता?",
+     "options": [
+      "ज्",
+      "स्",
+      "ळ्",
+      "भ्"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) ळ् उत्तर कसं आलं 1. मूर्धन्य — ळ् 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "\"त भ ज ज ग ग, 14 अक्षरे\" — हे कोणत्या वृत्ताचे लक्षण आहे?",
+     "options": [
+      "भुजंगप्रयात",
+      "उपेंद्रवज्रा",
+      "वसंततिलका",
+      "मालिनी"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) वसंततिलका उत्तर कसं आलं 1. त भ ज ज ग ग, 14 अक्षरे — वसंततिलका 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "\"हुशार मुलगा\" — यातील विशेषणाचा प्रकार कोणता?",
+     "options": [
+      "गुणविशेषण",
+      "संख्याविशेषण",
+      "धातुसाधित विशेषण",
+      "सार्वनामिक विशेषण"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) गुणविशेषण उत्तर कसं आलं 1. हुशार मुलगा — गुणविशेषण 👩‍🏫 शिक्षक समजावतात",
+     "subject": "मराठी"
+    },
+    {
+     "q": "The comparative and superlative of \"good\" are:",
+     "options": [
+      "less – least",
+      "better – best",
+      "more – most",
+      "worse – worst"
+     ],
+     "answer": 1,
+     "why": "– best How we get it 1. good — better – best 👩‍🏫 The teacher explains",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "\"wrote – written\" — the past and past participle of:",
+     "options": [
+      "write",
+      "drive",
+      "lay (put)",
+      "teach"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. wrote – written — write 👩‍🏫 The teacher explains",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "To ask about the underlined part \"my father's\", which question word is used?",
+     "options": [
+      "Whose",
+      "How much",
+      "How",
+      "How often"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. my father's — Whose 👩‍🏫 The teacher explains",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "Which part answers a \"Where\" question?",
+     "options": [
+      "because he was ill",
+      "for two hours",
+      "by bus",
+      "in the garden"
+     ],
+     "answer": 3,
+     "why": "the garden How we get it 1. Where — in the garden 👩‍🏫 The teacher explains",
+     "subject": "इंग्रजी"
+    },
+    {
+     "q": "गॅलन यांच्या \"क्रोधी (पित्तप्रधान)\" स्वभावप्रकाराचे वर्णन कोणते?",
+     "options": [
+      "उत्साही, आनंदी, आशावादी",
+      "उदास, निराशावादी, चिंतातुर",
+      "शांत, सुस्त, संथ",
+      "चिडखोर, लवकर रागावणारा"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) चिडखोर, लवकर रागावणारा उत्तर कसं आलं 1. क्रोधी (पित्तप्रधान) — चिडखोर, लवकर रागावणारा 👩‍🏫 शिक्षक समजावतात",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "\"अध्ययन ही बदल घडवून आणणारी क्रिया आहे\" — अध्ययनाची ही व्याख्या कोणी केली?",
+     "options": [
+      "मन (Munn)",
+      "गिलफर्ड",
+      "वुडवर्थ",
+      "सिगोल"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) वुडवर्थ उत्तर कसं आलं 1. अध्ययन ही बदल घडवून आणणारी क्रिया आहे — वुडवर्थ 👩‍🏫 शिक्षक समजावतात",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "\"एका वेळी किती वस्तूंकडे लक्ष देता येते याची मर्यादा; टंकलेखकात ती अधिक असू शकते\" — अवधानाचा हा कोणता पैलू आहे?",
+     "options": [
+      "अवधान कक्षा",
+      "अवधान विभाजन",
+      "अवधान दोलन",
+      "अवधान विकर्षण"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) अवधान कक्षा उत्तर कसं आलं 1. एका वेळी किती वस्तूंकडे लक्ष देता येते याची मर्यादा; टंकलेखकात ती अधिक असू शकते — अवधान कक्षा 👩‍🏫 श",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "\"काम स्वतःच आनंददायी वाटल्याने ते करणे\" — ही खालीलपैकी कोणत्या संज्ञेची व्याख्या / वर्णन आहे?",
+     "options": [
+      "वैफल्य",
+      "ताण",
+      "आंतरिक प्रेरणा",
+      "बाह्य प्रेरणा"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) आंतरिक प्रेरणा उत्तर कसं आलं 1. काम स्वतःच आनंददायी वाटल्याने ते करणे — आंतरिक प्रेरणा 👩‍🏫 शिक्षक समजावतात",
+     "subject": "बालमानसशास्त्र"
+    },
+    {
+     "q": "\"घोडखिंडीत सिद्दी मसूदला रोखले\" — हे कोणाशी संबंधित?",
+     "options": [
+      "बाजीप्रभू देशपांडे",
+      "अण्णाजी दत्तो",
+      "शिवा काशीद",
+      "चिमाजी अप्पा"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) बाजीप्रभू देशपांडे उत्तर कसं आलं 1. घोडखिंडीत सिद्दी मसूदला रोखले — बाजीप्रभू देशपांडे 👩‍🏫 शिक्षक समजावतात",
+     "subject": "इतिहास"
+    },
+    {
+     "q": "महाराष्ट्र राज्याचे नृत्य कोणते?",
+     "options": [
+      "कथक",
+      "कथकली",
+      "मणिपुरी",
+      "कोळी नृत्य"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) कोळी नृत्य उत्तर कसं आलं 1. महाराष्ट्र — कोळी नृत्य 👩‍🏫 शिक्षक समजावतात",
+     "subject": "इतिहास"
+    },
+    {
+     "q": "पुणे जिल्ह्यातील लेणी कोणती?",
+     "options": [
+      "वेरूळ",
+      "कार्ले",
+      "पितळखोरा",
+      "कान्हेरी"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) कार्ले उत्तर कसं आलं 1. पुणे — कार्ले 👩‍🏫 शिक्षक समजावतात",
+     "subject": "इतिहास"
+    },
+    {
+     "q": "\"अलेक्झांडरचा सेनापती\" — हे कोणाशी संबंधित?",
+     "options": [
+      "सेल्युकस निकेटर",
+      "समुद्रगुप्त",
+      "सिमुक",
+      "अजातशत्रू"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) सेल्युकस निकेटर उत्तर कसं आलं 1. अलेक्झांडरचा सेनापती — सेल्युकस निकेटर 👩‍🏫 शिक्षक समजावतात",
+     "subject": "इतिहास"
+    },
+    {
+     "q": "\"ब्रह्मगिरी (पश्चिम घाटाचा पूर्व उतार)\" — येथे कोणत्या नदीचा उगम?",
+     "options": [
+      "कावेरी",
+      "लूणी",
+      "यमुना",
+      "साबरमती"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) कावेरी उत्तर कसं आलं 1. ब्रह्मगिरी (पश्चिम घाटाचा पूर्व उतार) — कावेरी 👩‍🏫 शिक्षक समजावतात",
+     "subject": "भूगोल"
+    },
+    {
+     "q": "सहारा — हे कोणत्या खंडात?",
+     "options": [
+      "युरोप",
+      "दक्षिण अमेरिका",
+      "आशिया",
+      "आफ्रिका"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) आफ्रिका उत्तर कसं आलं 1. सहारा — आफ्रिका 👩‍🏫 शिक्षक समजावतात",
+     "subject": "भूगोल"
+    },
+    {
+     "q": "\"शीत — उत्तर अटलांटिक; गल्फ स्ट्रीमला मिळून धुके व मासेमारी\" — हा कोणता सागरी प्रवाह?",
+     "options": [
+      "फॉकलंड प्रवाह",
+      "गल्फ स्ट्रीम",
+      "लॅब्राडोर",
+      "कुरोसिवो"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) लॅब्राडोर उत्तर कसं आलं 1. शीत — उत्तर अटलांटिक; गल्फ स्ट्रीमला मिळून धुके व मासेमारी — लॅब्राडोर 👩‍🏫 शिक्षक समजावतात",
+     "subject": "भूगोल"
+    },
+    {
+     "q": "\"उन्हाळ्यात समुद्राकडून जमिनीकडे, हिवाळ्यात जमिनीकडून समुद्राकडे\" — हे कोणते वारे?",
+     "options": [
+      "ध्रुवीय वारे",
+      "मोसमी वारे",
+      "पर्वतीय वारे",
+      "पश्चिमी वारे"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) मोसमी वारे उत्तर कसं आलं 1. उन्हाळ्यात समुद्राकडून जमिनीकडे, हिवाळ्यात जमिनीकडून समुद्राकडे — मोसमी वारे 👩‍🏫 शिक्षक समजावतात",
+     "subject": "भूगोल"
+    },
+    {
+     "q": "\"कनिष्ठ न्यायालयाकडून खटल्याची कागदपत्रे मागवणे\" — हा कोणता न्यायालयीन आदेश (रिट)?",
+     "options": [
+      "प्राकर्षण",
+      "परमादेश",
+      "देहोपस्थिती",
+      "अधिकारपृच्छा"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) प्राकर्षण उत्तर कसं आलं 1. कनिष्ठ न्यायालयाकडून खटल्याची कागदपत्रे मागवणे — प्राकर्षण 👩‍🏫 शिक्षक समजावतात",
+     "subject": "नागरिकशास्त्र व अर्थशास्त्र"
+    },
+    {
+     "q": "खालीलपैकी कोणते उदाहरण प्रामुख्याने \"राष्ट्रपती नेमणूक करतात\" या गटात मोडते?",
+     "options": [
+      "लोकसभा अध्यक्ष",
+      "ग्रामपंचायत सदस्य",
+      "उपराष्ट्रपती",
+      "महालेखापाल (CAG)"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) महालेखापाल (CAG) उत्तर कसं आलं 1. महालेखापाल (CAG) — राष्ट्रपती नेमणूक करतात 👩‍🏫 शिक्षक समजावतात",
+     "subject": "नागरिकशास्त्र व अर्थशास्त्र"
+    },
+    {
+     "q": "⭐ TET 2013 P2 · प्र. 149 (उत्तर तपासून) सार्क संघटनेतील संस्थापक सदस्यांपैकी ……… हा एक देश आहे.",
+     "options": [
+      "चीन",
+      "म्यानमार",
+      "इंडोनेशिया",
+      "नेपाळ"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) नेपाळ उत्तर कसं आलं 1. TET 2013 P2 · प्र. 149 (उत्तर तपासून) — उत्तर: नेपाळ 👩‍🏫 शिक्षक समजावतात",
+     "subject": "नागरिकशास्त्र व अर्थशास्त्र"
+    },
+    {
+     "q": "\"राज्यपाल व पंतप्रधानांची नेमणूक करतात\" — हे कोणत्या पदाबद्दल?",
+     "options": [
+      "राष्ट्रपती",
+      "सरपंच",
+      "लोकसभा अध्यक्ष",
+      "पंतप्रधान"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) राष्ट्रपती उत्तर कसं आलं 1. राज्यपाल व पंतप्रधानांची नेमणूक करतात — राष्ट्रपती 👩‍🏫 शिक्षक समजावतात",
+     "subject": "नागरिकशास्त्र व अर्थशास्त्र"
+    }
+   ],
+   "exam": "tet2ss",
+   "lang": "mr",
+   "group": "exam"
+  },
+  {
+   "key": "tet2ss-en",
+   "subjects": [
+    {
+     "name": "Marathi",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "Letters, spelling and punctuation",
+      "Parts of speech",
+      "Gender, number and case",
+      "Tense, voice and sentences",
+      "Sandhi and compounds",
+      "Figures of speech and metre",
+      "Vocabulary",
+      "Idioms and proverbs",
+      "Literature, saints and letters",
+      "Comprehension: poem and passage"
+     ]
+    },
+    {
+     "name": "English",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Spelling and vocabulary",
+      "Word pairs and numbers",
+      "Parts of speech, articles, prepositions",
+      "Tenses",
+      "Voice and narration",
+      "Transformation and clauses",
+      "Sentence order, errors and reading"
+     ]
+    },
+    {
+     "name": "Child Development and Pedagogy",
+     "aliases": [
+      "बालमानसशास्त्र",
+      "child development",
+      "cdp",
+      "pedagogy"
+     ],
+     "chapters": [
+      "Child development: growth, heredity and the stages of development",
+      "Theories of development: Piaget, Erikson, Kohlberg, Vygotsky, Freud",
+      "Theories of learning, transfer of learning and plateaus",
+      "Intelligence, emotional intelligence and personality",
+      "Sensation, perception, attention, imagination, thinking and memory",
+      "Motivation, conflict, defence mechanisms, stress and adjustment",
+      "Pedagogy: maxims, methods, models and educationists",
+      "Evaluation: tests, objectives, tools and statistics",
+      "Inclusive education, special needs and education policies",
+      "Constructivism, 5E and NCF 2005",
+      "Teaching each subject: language, maths, EVS",
+      "Teacher, class and school: interaction, discipline, play, leadership",
+      "Educational technology, communication and action research"
+     ]
+    },
+    {
+     "name": "History",
+     "aliases": [
+      "इतिहास",
+      "history"
+     ],
+     "chapters": [
+      "Ancient India: Harappa to the Guptas",
+      "Medieval India and the saint tradition",
+      "History of the Marathas",
+      "Modern India, reformers and the freedom struggle",
+      "Maharashtra: historians, institutions and culture",
+      "World history: explorers, world wars and alliances",
+      "Teaching history"
+     ]
+    },
+    {
+     "name": "Geography",
+     "aliases": [
+      "भूगोल",
+      "geography"
+     ],
+     "chapters": [
+      "The Earth, latitudes, longitudes and time",
+      "Atmosphere, winds and rainfall",
+      "Landforms, agents of erosion and volcanoes",
+      "Oceans, canals and ocean deposits",
+      "World geography: continents, deserts and forests",
+      "Geography of India and Maharashtra",
+      "Population, agriculture, industry and transport",
+      "Cartography and practical geography"
+     ]
+    },
+    {
+     "name": "Civics and Economics",
+     "aliases": [
+      "नागरिकशास्त्र व अर्थशास्त्र",
+      "नागरिकशास्त्र",
+      "civics",
+      "economics"
+     ],
+     "chapters": [
+      "The Constitution of India",
+      "Union and State government, judiciary",
+      "Local self-government",
+      "Economics and development",
+      "India and the world: borders, organisations, foreign policy"
+     ]
+    }
+   ],
+   "kinds": 635,
+   "samples": [
+    {
+     "q": "खालीलपैकी कोणता वर्ण दंत्य नाही?",
+     "options": [
+      "त्",
+      "न्",
+      "ध्",
+      "ज्"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) ज् उत्तर कसं आलं 1. \"ज्\" — हे तालव्य यांच्याशी संबंधित आहे, दंत्य यांच्याशी नाही. 👩‍🏫 शिक्षक समजावतात",
+     "subject": "Marathi"
+    },
+    {
+     "q": "खालीलपैकी कोणते उदाहरण प्रामुख्याने \"अकर्मक क्रियापद (कर्म नाही)\" या गटात मोडते?",
+     "options": [
+      "सुनील उद्या पुण्याला जाईल.",
+      "गवळी धार काढतो.",
+      "आरोही लाडू खाते.",
+      "राजू पत्र वाचतो."
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) सुनील उद्या पुण्याला जाईल. उत्तर कसं आलं 1. सुनील उद्या पुण्याला जाईल. — अकर्मक क्रियापद (कर्म नाही) 👩‍🏫 शिक्षक समजावतात",
+     "subject": "Marathi"
+    },
+    {
+     "q": "⭐ TET 2025 · प्र. 28 'शरद ऋतूत अंगणात दुधासारखे पिठूर चांदणे पडले होते.' या वाक्यातील उपमेय कोणते ?",
+     "options": [
+      "ऋतू",
+      "दूध",
+      "चांदणे",
+      "पिठूर"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) चांदणे उत्तर कसं आलं 1. TET 2025 · प्र. 28 — अधिकृत उत्तर: चांदणे 👩‍🏫 शिक्षक समजावतात",
+     "subject": "Marathi"
+    },
+    {
+     "q": "⭐ TET 2017 · प्र. 51 पुढीलपैकी कोणता पर्याय उपसर्ग नाही ?",
+     "options": [
+      "यथा",
+      "आ",
+      "प्रति",
+      "कार"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) कार उत्तर कसं आलं 1. TET 2017 · प्र. 51 — अधिकृत उत्तर: कार 👩‍🏫 शिक्षक समजावतात",
+     "subject": "Marathi"
+    },
+    {
+     "q": "\"hen\" is the feminine of:",
+     "options": [
+      "cock",
+      "monk",
+      "horse",
+      "bull"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. hen — cock 👩‍🏫 The teacher explains",
+     "subject": "English"
+    },
+    {
+     "q": "In indirect speech, \"those\" comes from which word?",
+     "options": [
+      "will",
+      "today",
+      "yesterday",
+      "these"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. those — these 👩‍🏫 The teacher explains",
+     "subject": "English"
+    },
+    {
+     "q": "Which part answers a \"How many\" question?",
+     "options": [
+      "five books",
+      "for three weeks",
+      "Rani's",
+      "by bus"
+     ],
+     "answer": 0,
+     "why": "books How we get it 1. How many — five books 👩‍🏫 The teacher explains",
+     "subject": "English"
+    },
+    {
+     "q": "Name the underlined clause in the sentence: Sit where you can see the board. (underlined: where you can see the board)",
+     "options": [
+      "adverb clause of place",
+      "adverb clause of contrast",
+      "adverb clause of purpose",
+      "noun clause"
+     ],
+     "answer": 0,
+     "why": "clause of place How we get it 1. Sit where you can see the board. (underlined: where you can see the board) — adverb clause of place 👩‍🏫 T",
+     "subject": "English"
+    },
+    {
+     "q": "\"putting positive thoughts about oneself in place of negative ones\" — which stress-management technique is this?",
+     "options": [
+      "Cognitive restructuring",
+      "Relaxation training",
+      "Biofeedback",
+      "Regular exercise"
+     ],
+     "answer": 0,
+     "why": "restructuring How we get it 1. putting positive thoughts about oneself in place of negative ones — Cognitive restructuring 👩‍🏫 The teacher",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "\"settling a quarrel and getting the group to work together\" — which part of emotional intelligence is seen here?",
+     "options": [
+      "Self-awareness",
+      "Empathy",
+      "Self-regulation",
+      "Social skills"
+     ],
+     "answer": 3,
+     "why": "skills How we get it 1. Social skills 👩‍🏫 The teacher explains",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "A person with an IQ of above 140 is put in which group?",
+     "options": [
+      "Average",
+      "Very superior",
+      "Intellectually disabled",
+      "Genius"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. above 140 — Genius 👩‍🏫 The teacher explains",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "4-year-old Meera says \"the moon walks with me\". According to Piaget, which stage is this?",
+     "options": [
+      "Preoperational stage",
+      "Formal operational stage",
+      "Sensorimotor stage",
+      "Concrete operational stage"
+     ],
+     "answer": 0,
+     "why": "stage How we get it 1. Preoperational stage 👩‍🏫 The teacher explains",
+     "subject": "Child Development and Pedagogy"
+    },
+    {
+     "q": "\"Central Treaty Organisation (Baghdad Pact), 1955\" — which pact is this?",
+     "options": [
+      "NATO",
+      "ANZUS",
+      "CENTO",
+      "Warsaw Pact"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. Central Treaty Organisation (Baghdad Pact), 1955 — CENTO 👩‍🏫 The teacher explains",
+     "subject": "History"
+    },
+    {
+     "q": "\"the Gatha of abhangs\" — which saint is this?",
+     "options": [
+      "Basaveshwara",
+      "Mhaimbhatta",
+      "Sant Eknath",
+      "Sant Tukaram"
+     ],
+     "answer": 3,
+     "why": "Tukaram How we get it 1. the Gatha of abhangs — Sant Tukaram 👩‍🏫 The teacher explains",
+     "subject": "History"
+    },
+    {
+     "q": "Which dance belongs to Assam?",
+     "options": [
+      "Garba",
+      "Bhangra",
+      "Sattriya",
+      "Mohiniattam"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. Assam — Sattriya 👩‍🏫 The teacher explains",
+     "subject": "History"
+    },
+    {
+     "q": "\"dance of the coastal fisherfolk\" — which folk art is this?",
+     "options": [
+      "Koli dance",
+      "Tarpa dance",
+      "Bharud",
+      "Powada"
+     ],
+     "answer": 0,
+     "why": "dance How we get it 1. dance of the coastal fisherfolk — Koli dance 👩‍🏫 The teacher explains",
+     "subject": "History"
+    },
+    {
+     "q": "\"hot, dry, destructive wind racing over the Sahara and Arabian deserts\" — which local wind?",
+     "options": [
+      "Sirocco",
+      "Chinook",
+      "Simoom",
+      "Foehn"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. hot, dry, destructive wind racing over the Sahara and Arabian deserts — Simoom 👩‍🏫 The teacher explains",
+     "subject": "Geography"
+    },
+    {
+     "q": "Which dam is on the Pravara?",
+     "options": [
+      "Bhandardara",
+      "Gosikhurd",
+      "Ujani",
+      "Jayakwadi (Nathsagar)"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. Pravara — Bhandardara 👩‍🏫 The teacher explains",
+     "subject": "Geography"
+    },
+    {
+     "q": "Which place is in Tamil Nadu?",
+     "options": [
+      "Darjeeling",
+      "Ooty",
+      "Konark",
+      "Chikhaldara"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. Tamil Nadu — Ooty 👩‍🏫 The teacher explains",
+     "subject": "Geography"
+    },
+    {
+     "q": "\"the largest planet\" — which planet?",
+     "options": [
+      "Mars",
+      "Saturn",
+      "Venus",
+      "Jupiter"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. the largest planet — Jupiter 👩‍🏫 The teacher explains",
+     "subject": "Geography"
+    },
+    {
+     "q": "\"President; officer: Chief Officer\" — head of which body?",
+     "options": [
+      "Panchayat Samiti",
+      "Gram Panchayat",
+      "Zilla Parishad",
+      "Municipal Council"
+     ],
+     "answer": 3,
+     "why": "Council How we get it 1. President; officer: Chief Officer — Municipal Council 👩‍🏫 The teacher explains",
+     "subject": "Civics and Economics"
+    },
+    {
+     "q": "How many members does a Panchayat Samiti have?",
+     "options": [
+      "15 to 45",
+      "7 to 17",
+      "17 to 38",
+      "50 to 75"
+     ],
+     "answer": 0,
+     "why": "to 45 How we get it 1. Panchayat Samiti — 15 to 45 👩‍🏫 The teacher explains",
+     "subject": "Civics and Economics"
+    },
+    {
+     "q": "⭐ TET 2025 P2 · Q. 118 The ……… of Indian Constitution begins with words, 'we the people of India'.",
+     "options": [
+      "Articles",
+      "Lists",
+      "Preamble",
+      "Appendix"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. TET 2025 P2 · Q. 118 — official answer: Preamble 👩‍🏫 The teacher explains",
+     "subject": "Civics and Economics"
+    },
+    {
+     "q": "\"the Concurrent List\" — borrowed from which country's constitution?",
+     "options": [
+      "Britain",
+      "Australia",
+      "Ireland",
+      "USA"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. the Concurrent List — Australia 👩‍🏫 The teacher explains",
+     "subject": "Civics and Economics"
+    }
+   ],
+   "exam": "tet2ss",
+   "lang": "en",
+   "group": "exam"
+  },
+  {
+   "key": "aissee6-mr",
+   "subjects": [
+    {
+     "name": "मराठी",
+     "aliases": [
+      "मराठी",
+      "marathi"
+     ],
+     "chapters": [
+      "उतारा आकलन",
+      "शब्दांच्या जाती (नाम, सर्वनाम, विशेषण, क्रियापद, अव्यये)",
+      "लिंग व वचन",
+      "काळ",
+      "समानार्थी, विरुद्धार्थी व एक शब्द",
+      "शुद्धलेखन, वर्णमाला व शब्दक्रम",
+      "वाक्प्रचार व म्हणी",
+      "वाक्यप्रकार, विरामचिन्हे व वाक्य सुधारणा",
+      "शब्दज्ञान: महिने, समूहदर्शक शब्द, पिल्ले व आवाज"
+     ]
+    },
+    {
+     "name": "गणित",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "संख्याज्ञान व स्थानिक किंमत",
+      "संख्यांवरील क्रिया व सरलीकरण",
+      "विभाज्यता, मूळ व संयुक्त संख्या",
+      "लसावि व मसावि",
+      "अपूर्णांक",
+      "अपूर्णांकांचा क्रम",
+      "दशांश अपूर्णांक",
+      "गुणोत्तर व प्रमाण",
+      "एकमान पद्धत",
+      "शेकडेवारी",
+      "नफा-तोटा",
+      "सरळव्याज",
+      "सरासरी",
+      "वेग, वेळ व अंतर",
+      "मापन, एकक रूपांतर व तापमान",
+      "रोमन अंक",
+      "रेषा, कोन व कोनांचे प्रकार",
+      "सपाट आकृत्या व वर्तुळ",
+      "क्षेत्रफळ व परिमिती",
+      "घन व इष्टिकाचितीचे घनफळ",
+      "माहितीचे वाचन व आकृतिबंध"
+     ]
+    },
+    {
+     "name": "बुद्धिमत्ता",
+     "aliases": [
+      "बुद्धिमत्ता",
+      "intelligence",
+      "mat"
+     ],
+     "chapters": [
+      "शाब्दिक सहसंबंध",
+      "संख्या व अक्षर सहसंबंध",
+      "वर्गीकरण (गटात न बसणारे)",
+      "मालिका (संख्या व अक्षरे)",
+      "सांकेतिक भाषा",
+      "गणितीय तर्क: चिन्हे व अंक-कोडी",
+      "तार्किक व शब्दकोश क्रम",
+      "नातेसंबंध, दिशा व क्रमांक",
+      "तर्क व समस्या निराकरण",
+      "आकृती सहसंबंध, मालिका व पूर्ण आकृती",
+      "आरसा, लपलेली व विजोड आकृती",
+      "आकृती मोजणी, फासा, घडी व वेन"
+     ]
+    },
+    {
+     "name": "सामान्य ज्ञान",
+     "aliases": [
+      "सामान्य ज्ञान",
+      "general knowledge",
+      "gk",
+      "सा. ज्ञान"
+     ],
+     "chapters": [
+      "राष्ट्रीय प्रतीके व भारत एका दृष्टिक्षेपात",
+      "कला व संस्कृती: नृत्य, संगीत, सण, आहार-पोशाख",
+      "स्मारके, धर्म व महाकाव्ये",
+      "व्यक्ती, पुस्तके व पुरस्कार",
+      "खेळ",
+      "संरक्षण दले, संघटना व जग",
+      "सूर्यमाला, पृथ्वी, पर्वत व आपत्ती",
+      "पाणी, जलचक्र व जलसंवर्धन",
+      "शरीर, अन्न, पचन, अन्न टिकवणे व रोग",
+      "वनस्पती, शेती, बिया व अंकुरण",
+      "प्राणी: संवेदना, पिल्ले, मानव-प्राणी संबंध",
+      "ऊर्जा, उपकरणे, आदिवासी व वन",
+      "चालू घडामोडी"
+     ]
+    }
+   ],
+   "kinds": 732,
+   "samples": [
+    {
+     "q": "खालील शब्दासाठी योग्य लिंग निवडा: साडी",
+     "options": [
+      "पुल्लिंग",
+      "स्त्रीलिंग",
+      "नपुंसकलिंग",
+      "यापैकी कोणतेही नाही"
+     ],
+     "answer": 1,
+     "why": "उत्तर: B) स्त्रीलिंग उत्तर कसं आलं 1. ती साडी — स्त्रीलिंग 2. ⚡ शब्दापुढे ‘तो / ती / ते’ लावून पाहा: तो → पुल्लिंग, ती → स्त्रीलिंग, ते → नप",
+     "subject": "मराठी"
+    },
+    {
+     "q": "‘जबाबदार’ या शब्दाचा विरुद्धार्थी शब्द कोणता?",
+     "options": [
+      "बेजबाबदार",
+      "दुरजबाबदार",
+      "अपजबाबदार",
+      "अजबाबदार"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) बेजबाबदार उत्तर कसं आलं 1. जबाबदार × बेजबाबदार 2. काही शब्दांपुढे अ, अन, निर, बे, ना, गैर, अप असे उपसर्ग लावून उलट अर्थ होतो 3. ⚡ ",
+     "subject": "मराठी"
+    },
+    {
+     "q": "वचनाप्रमाणे योग्य क्रियापद निवडा. हे तळे उंच ____.",
+     "options": [
+      "आहे",
+      "आहेत",
+      "आहोत",
+      "आहेस"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) आहे उत्तर कसं आलं 1. हे तळे उंच आहे. 2. तळे — एकवचन, म्हणून ‘आहे’ 3. ⚡ आहोत = आम्ही, आहेस = तू; नामासाठी फक्त आहे (एक) / आहेत (अने",
+     "subject": "मराठी"
+    },
+    {
+     "q": "‘सीमा लवकर येत असेल.’ या वाक्याचा काळ कोणता?",
+     "options": [
+      "वर्तमानकाळ",
+      "भूतकाळ",
+      "भविष्यकाळ",
+      "यापैकी कोणतेही नाही"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) भविष्यकाळ उत्तर कसं आलं 1. येत असेल — अपूर्ण भविष्यकाळ 2. ⚡ काळ सहायक क्रियापद सांगते: आहे / आहेत → वर्तमान, होता / होती / होते → ",
+     "subject": "मराठी"
+    },
+    {
+     "q": "92, 233 यांना भागले असता अनुक्रमे 8, 2 बाकी उरते अशी सर्वांत मोठी संख्या कोणती?",
+     "options": [
+      "21",
+      "1",
+      "20",
+      "42"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 21 उत्तर कसं आलं 1. आधी बाकी वजा करा: 92 − 8 = 84 · 233 − 2 = 231 2. मसावि = 21 3. ⚡ भाजक प्रत्येक बाकीपेक्षा मोठा हवा (21 > 8) 👩",
+     "subject": "गणित"
+    },
+    {
+     "q": "सर्वांत लहान दोन अंकी संख्येची पूर्वगामी कोणती?",
+     "options": [
+      "9",
+      "1",
+      "10",
+      "899"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 9 उत्तर कसं आलं 1. पूर्ण संख्या: 0, 1, 2, 3 … · नैसर्गिक संख्या: 1, 2, 3 … 2. सर्वांत लहान दोन अंकी संख्येची पूर्वगामी = 9 3. ⚡ 0 ",
+     "subject": "गणित"
+    },
+    {
+     "q": "खालीलपैकी कोणत्या संख्येला 3 ने निःशेष भाग जातो?",
+     "options": [
+      "5,16,287",
+      "7,06,199",
+      "9,07,160",
+      "5172"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) 5172 उत्तर कसं आलं 1. कसोटी: अंकांची बेरीज 3 ने विभाज्य 2. 5172: अंकांची बेरीज = 15 3. युक्ती: 3 व 9 → अंकांची बेरीज; 4 → शेवटचे द",
+     "subject": "गणित"
+    },
+    {
+     "q": "367★ या संख्येला 3 व 8 दोन्हींनी पूर्ण भाग जावा म्हणून ★ च्या जागी कोणता अंक ठेवता येईल?",
+     "options": [
+      "4",
+      "7",
+      "1",
+      "2"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) 2 उत्तर कसं आलं 1. 3: अंकांच्या बेरजेला 3 ने भाग जातो 2. 8: शेवटच्या तीन अंकांच्या संख्येला 8 ने भाग जातो 3. ★ = 2 → 3672 ÷ 24 = 1",
+     "subject": "गणित"
+    },
+    {
+     "q": "खालील संख्यामालिकेतील चुकीचे पद ओळखा. 5, 9, 16, 28, 39, 55, 74",
+     "options": [
+      "28",
+      "16",
+      "55",
+      "5"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) 28 उत्तर कसं आलं 1. फरक दर वेळी 3 ने वाढतो (+4, +7, …) 2. 28 च्या जागी 26 हवे 3. युक्ती: फरकांची रांग लिहा — एक फरक नियम मोडतो, ति",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "एका सांकेतिक भाषेत GLASS हा शब्द HNDWX असा लिहितात. तर DTDRJ हा कोणत्या शब्दाचा सांकेतिक शब्द आहे?",
+     "options": [
+      "CRANE",
+      "DSBOF",
+      "ENARC",
+      "DTDRJ"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) CRANE उत्तर कसं आलं 1. GLASS → HNDWX: +1, +2, +3 … 2. DTDRJ → उलटे → CRANE 3. ⚡ अक्षरे एकाखाली एक लिहा आणि प्रत्येक अक्षराचा बदल व",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "खालीलपैकी गटात न बसणारा शब्द कोणता? (गरम हवेचा फुगा, हेलिकॉप्टर, गुरू, विमान)",
+     "options": [
+      "विमान",
+      "गरम हवेचा फुगा",
+      "हेलिकॉप्टर",
+      "गुरू"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) गुरू उत्तर कसं आलं 1. गरम हवेचा फुगा, हेलिकॉप्टर, विमान: हवेतील वाहन 2. गुरू: ग्रह 3. ⚡ तीन शब्दांना एकच नाव देता येते का ते पाहा;",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "11 : 43 :: 8 : ?",
+     "options": [
+      "64",
+      "512",
+      "24",
+      "31"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) 31 उत्तर कसं आलं 1. 11 → 43: 411 − 1 2. 8 → 48 − 1 = 31 3. ⚡ आधी वर्ग / घन जवळ आहे का ते पाहा (25 → 26, 64 → 63) 👩‍🏫 शिक्षक समजा",
+     "subject": "बुद्धिमत्ता"
+    },
+    {
+     "q": "⭐ AISSEE 2023 · संच J · प्र. 88 लोक ज्यामध्ये लहान चाकांच्या बरोबरीने बोर्ड वापरतात तो खेळ आहे :",
+     "options": [
+      "पॅरा मोटरींग",
+      "स्काय डाइव्हिंग",
+      "स्केटिंग",
+      "स्केट बोर्डिंग"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) स्केट बोर्डिंग उत्तर कसं आलं 1. AISSEE 2023 · संच J · प्र. 88 — अधिकृत उत्तर (NTA अंतिम उत्तरसूची): (4) स्केट बोर्डिंग 2. लहान चाक",
+     "subject": "सामान्य ज्ञान"
+    },
+    {
+     "q": "भूदलातील \"ब्रिगेडियर\" च्या बरोबरीचा नौदलातील हुद्दा कोणता?",
+     "options": [
+      "कमोडोर (नौदल)",
+      "व्हाइस ॲडमिरल (नौदल)",
+      "लेफ्टनंट (नौदल)",
+      "सब-लेफ्टनंट (नौदल)"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) कमोडोर (नौदल) उत्तर कसं आलं 1. ब्रिगेडियर — कमोडोर (नौदल) 👩‍🏫 शिक्षक समजावतात",
+     "subject": "सामान्य ज्ञान"
+    },
+    {
+     "q": "खालीलपैकी कोणते उदाहरण प्रामुख्याने \"पूर्वेकडे वाहून बंगालच्या उपसागराला मिळणारी नदी\" या गटात मोडते?",
+     "options": [
+      "कावेरी",
+      "पेरियार",
+      "नर्मदा",
+      "मही"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) कावेरी उत्तर कसं आलं 1. कावेरी — पूर्वेकडे वाहून बंगालच्या उपसागराला मिळणारी नदी 👩‍🏫 शिक्षक समजावतात",
+     "subject": "सामान्य ज्ञान"
+    },
+    {
+     "q": "खालीलपैकी कोणता शब्द बुद्धिबळ या खेळाशी संबंधित आहे?",
+     "options": [
+      "फॉलो-ऑन",
+      "हेडर",
+      "स्टेलमेट",
+      "पेनल्टी किक"
+     ],
+     "answer": 2,
+     "why": "उत्तर: C) स्टेलमेट उत्तर कसं आलं 1. बुद्धिबळ — स्टेलमेट 👩‍🏫 शिक्षक समजावतात",
+     "subject": "सामान्य ज्ञान"
+    }
+   ],
+   "exam": "aissee6",
+   "lang": "mr",
+   "group": "school"
+  },
+  {
+   "key": "aissee6-en",
+   "subjects": [
+    {
+     "name": "English",
+     "aliases": [
+      "english",
+      "इंग्रजी",
+      "eng"
+     ],
+     "chapters": [
+      "Reading comprehension",
+      "Synonyms, antonyms and vocabulary",
+      "Verbs, tenses and agreement",
+      "Nouns, pronouns, number and gender",
+      "Adjectives, adverbs and interjections",
+      "Articles, prepositions and conjunctions",
+      "Sentence types, question tags and word order",
+      "Spelling, confusing words and rhyming words",
+      "Idioms, phrases and figures of speech"
+     ]
+    },
+    {
+     "name": "Maths",
+     "aliases": [
+      "गणित",
+      "maths",
+      "math",
+      "mathematics"
+     ],
+     "chapters": [
+      "Numbers and place value",
+      "Operations on numbers and simplification",
+      "Divisibility, prime and composite numbers",
+      "LCM and HCF",
+      "Fractions",
+      "Arranging fractions",
+      "Decimal fractions",
+      "Ratio and proportion",
+      "Unitary method",
+      "Percentage",
+      "Profit and loss",
+      "Simple interest",
+      "Average",
+      "Speed, time and distance",
+      "Units, conversion and temperature",
+      "Roman numerals",
+      "Lines, angles and types of angles",
+      "Plane figures and circle",
+      "Area and perimeter",
+      "Volume of cube and cuboid",
+      "Data reading and patterns"
+     ]
+    },
+    {
+     "name": "Intelligence",
+     "aliases": [
+      "बुद्धिमत्ता",
+      "intelligence",
+      "mat"
+     ],
+     "chapters": [
+      "Verbal analogy",
+      "Number and letter analogy",
+      "Classification (odd one out)",
+      "Series (numbers and letters)",
+      "Coding-decoding",
+      "Mathematical reasoning: symbols and number puzzles",
+      "Logical and dictionary order",
+      "Relations, directions and rank",
+      "Critical thinking and problem solving",
+      "Figure analogy, series and completion",
+      "Mirror, embedded and odd figure",
+      "Counting figures, dice, folding and Venn"
+     ]
+    },
+    {
+     "name": "General Knowledge",
+     "aliases": [
+      "सामान्य ज्ञान",
+      "general knowledge",
+      "gk",
+      "सा. ज्ञान"
+     ],
+     "chapters": [
+      "National symbols and India at a glance",
+      "Art and culture: dance, music, festivals, food and dress",
+      "Monuments, religions and epics",
+      "Personalities, books and awards",
+      "Sports",
+      "Defence, organisations and the world",
+      "Solar system, earth, mountains and calamities",
+      "Water, water cycle and conservation",
+      "Body, food, digestion, food preservation and diseases",
+      "Plants, farming, seeds and germination",
+      "Animals: senses, young ones, humans and animals",
+      "Energy, devices, tribes and forest",
+      "Current affairs"
+     ]
+    }
+   ],
+   "kinds": 709,
+   "samples": [
+    {
+     "q": "Which one word can be used for: “a person who stitches clothes”?",
+     "options": [
+      "tailor",
+      "librarian",
+      "chemist",
+      "potter"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. a person who stitches clothes = tailor 2. ⚡ break the word: -ist / -er / -or = a person; -ary / -ery / -ium = a place; -ibl",
+     "subject": "English"
+    },
+    {
+     "q": "Choose the word that is nearest in meaning to ‘over’.",
+     "options": [
+      "disperse",
+      "above",
+      "link",
+      "yell"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. over = above (same meaning) 2. above, over have one meaning 3. ⚡ put each option in a short sentence in place of the word; ",
+     "subject": "English"
+    },
+    {
+     "q": "Fill in the blank with the correct relative pronoun: The student ____ answer was correct got a prize.",
+     "options": [
+      "who",
+      "whom",
+      "whose",
+      "which"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. The student whose answer was correct got a prize. 2. belonging to (his / her / its) → whose 3. ⚡ person + does → who; perso",
+     "subject": "English"
+    },
+    {
+     "q": "Which pair of words are synonyms? (Hint: one pair has ‘support’.)",
+     "options": [
+      "support – aid",
+      "ancient – modern",
+      "true – false",
+      "inside – outside"
+     ],
+     "answer": 0,
+     "why": "– aid How we get it 1. support – aid: same meaning 2. The other pairs are opposites 3. ⚡ test each pair: opposite or same? 👩‍🏫 The teacher",
+     "subject": "English"
+    },
+    {
+     "q": "If 7/11, 7/8, 7/9, 7/13 are arranged in descending order, which fraction is third from the end?",
+     "options": [
+      "7/9",
+      "7/8",
+      "7/11",
+      "7/13"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. order: 7/8 > 7/9 > 7/11 > 7/13 2. answer 7/9 3. ⚡ write the full order first, then count 👩‍🏫 The teacher explains",
+     "subject": "Maths"
+    },
+    {
+     "q": "Three boxes have 216, 120, 168 notebooks. What is the largest equal bundle that can be made?",
+     "options": [
+      "8",
+      "3",
+      "6",
+      "24"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. \"largest equal\" → HCF; \"smallest common\" → LCM 2. HCF = 24 👩‍🏫 The teacher explains",
+     "subject": "Maths"
+    },
+    {
+     "q": "What is the LCM of 20, 30, 45?",
+     "options": [
+      "5",
+      "60",
+      "200",
+      "180"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. Method 1: prime factors, the highest power of each → 180 2. Method 2 (mental): test multiples of the biggest, 45: 45, 90, …",
+     "subject": "Maths"
+    },
+    {
+     "q": "What is the sum of the successor of the greatest 3-digit number and the predecessor of the smallest 4-digit number?",
+     "options": [
+      "1,999",
+      "2,009",
+      "2,001",
+      "1,997"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. greatest 3-digit = 999 → successor 1,000 2. smallest 4-digit = 1,000 → predecessor 999 3. 1,000 + 999 = 1,999 👩‍🏫 The tea",
+     "subject": "Maths"
+    },
+    {
+     "q": "Which two signs must be interchanged to make the equation right? 5 + 10 ÷ 10 − 11 × 7 = 1",
+     "options": [
+      "− and ×",
+      "+ and ÷",
+      "+ and ×",
+      "÷ and ×"
+     ],
+     "answer": 2,
+     "why": "and × How we get it 1. + and ×: 5 × 10 ÷ 10 − 11 + 7 = 1 ✓ 2. ⚡ try each option and work out the left side only (BODMAS) 👩‍🏫 The teacher e",
+     "subject": "Intelligence"
+    },
+    {
+     "q": "In a code language PIN = OJQ. In the same code, NET = ?",
+     "options": [
+      "TEN",
+      "PGV",
+      "OFU",
+      "UFO"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. PIN → backwards NIP → +1 → OJQ 2. NET → TEN → UFO 3. ⚡ read the code backwards — can you see the word in it? 👩‍🏫 The teac",
+     "subject": "Intelligence"
+    },
+    {
+     "q": "In a code language, STAR is written as RSZQ. How will TREE be written?",
+     "options": [
+      "DDQS",
+      "TREE",
+      "SQDD",
+      "RPCC"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. Each letter -1 2. TREE → SQDD 3. Trick: see how the first letter changes (+1, −2) — the same rule for all letters 👩‍🏫 The",
+     "subject": "Intelligence"
+    },
+    {
+     "q": "KWQI : MYSK :: AQJB : ?",
+     "options": [
+      "CSLD",
+      "BSLD",
+      "DLSC",
+      "AQJB"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. KWQI → MYSK: +2, +2, +2, +2 2. AQJB → CSLD 3. ⚡ write under each letter how far it moved 👩‍🏫 The teacher explains",
+     "subject": "Intelligence"
+    },
+    {
+     "q": "Which of the following mainly belongs to \"an individual sport\"?",
+     "options": [
+      "football",
+      "hockey",
+      "javelin throw",
+      "polo"
+     ],
+     "answer": 2,
+     "why": "throw How we get it 1. javelin throw — an individual sport 👩‍🏫 The teacher explains",
+     "subject": "General Knowledge"
+    },
+    {
+     "q": "\"the Guru Granth Sahib\" is a holy book of which religion?",
+     "options": [
+      "Buddhism",
+      "Sikhism",
+      "Christianity",
+      "Hinduism"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. the Guru Granth Sahib — Sikhism 👩‍🏫 The teacher explains",
+     "subject": "General Knowledge"
+    },
+    {
+     "q": "⭐ AISSEE 2021 · Set A · Q. 56 Which of the following cups/trophies is associated with football ?",
+     "options": [
+      "Davis Cup",
+      "Champions Trophy",
+      "Santosh Trophy",
+      "Deodhar Trophy"
+     ],
+     "answer": 2,
+     "why": "Trophy How we get it 1. AISSEE 2021 · Set A · Q. 56 — official answer (NTA final key): (3) Santosh Trophy 2. Santosh Trophy – football; Davi",
+     "subject": "General Knowledge"
+    },
+    {
+     "q": "Jantar Mantar (observatory) is NOT found at which of these places?",
+     "options": [
+      "Amritsar",
+      "Ujjain",
+      "Varanasi",
+      "Delhi"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. \"Amritsar\" belongs to the Golden Temple (Harmandir Sahib), not to Jantar Mantar (observatory). 👩‍🏫 The teacher explains",
+     "subject": "General Knowledge"
+    }
+   ],
+   "exam": "aissee6",
+   "lang": "en",
+   "group": "school"
+  }
+ ]
+}
