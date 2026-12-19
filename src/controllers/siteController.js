@@ -115,6 +115,7 @@ exports.adminList = asyncHandler(async (_req, res) => {
     site: process.env.PUBLIC_SITE_URL || 'https://nkseduorbit.in',
     stale_days: STALE_DAYS,
     seed_count: SEED.length,
+    seed_missing: SEED.filter(s => !exams.some(e => e.slug === s.slug)).length,   // by slug — the Admin's "➕ सुरुवातीची माहिती भरा" button
     last_publish: exams.reduce((t, e) => (e.published_at && (!t || e.published_at > t) ? e.published_at : t), null),
     batches: batches.map(b => b.name),
     exams: exams.map(e => ({ ...e, live: undefined, is_live: !!e.live, changed: _changed(e), stale: _stale(e) })),
