@@ -52,7 +52,8 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+  // the hiring page records a 30-second voice (job.html) — the microphone only there
+  res.setHeader('Permissions-Policy', `geolocation=(), microphone=${req.path === '/job.html' || req.path === '/job' ? '(self)' : '()'}, camera=()`);
   next();
 });
 
@@ -94,6 +95,8 @@ app.use(cors({
 app.use('/api/guest/admin/meta/upload', require('./middleware/auth').requireAdmin, express.raw({ type: () => true, limit: '40mb' }));   // admin first, then the bytes — only the studio's own ≈20 s videos now (a ready-made MP4 goes straight into Meta: 100 MB here ran the server out of memory, 2026-11-26)
 // Higher limit for PDF note uploads only (base64 of 10MB PDF ≈ 13.5MB JSON)
 app.use('/api/admin/notes/upload', express.json({ limit: '15mb' }));
+// 👔 nkseduorbit.in/job: a 30-second voice + an optional resume (≤ 4 MB) as base64
+app.use('/api/jobs/apply', express.json({ limit: '9mb' }));
 // Capture the raw body so the Razorpay webhook can verify its signature.
 app.use(express.json({
   limit: "2mb",
@@ -205,6 +208,7 @@ app.use("/api/sch-stock",       require("./routes/schStockRoutes"));   // 📚 a
 app.use("/api/engine-config",   require("./routes/engineConfigRoutes"));   // 🧑‍🏫 question engine switches (teachers see Test 1–4)
 app.use("/api/notify-schedule", require("./routes/notifyScheduleRoutes"));   // 🔔 Admin › Notifications
 app.use("/api/teacher-orders",  require("./routes/teacherOrderRoutes"));     // ➕ a teacher makes + pays for student accounts
+app.use("/api/jobs",            require("./routes/jobRoutes"));            // 👔 hiring: nkseduorbit.in/job → Admin › भरती
 app.use("/api/teacher-demo",    require("./routes/teacherDemoRoutes"));      // 🎯 teacher demo booked from an ad   // 🎬 a school teacher's videos for their own students
 app.use("/api/admin",           youtubeTeacherAdminRouter);
 app.use("/api/admin/banners",   bannerAdminRouter);
