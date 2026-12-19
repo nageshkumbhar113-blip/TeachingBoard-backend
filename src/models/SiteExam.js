@@ -18,7 +18,7 @@ const siteExamSchema = new mongoose.Schema(
   {
     slug:        { type: String, required: true, unique: true, trim: true, lowercase: true, maxlength: 40 },
     order:       { type: Number, default: 100 },
-    group:       { type: String, enum: ['school', 'senior'], default: 'school' },   // landing-page tab
+    group:       { type: String, enum: ['school', 'senior', 'exam'], default: 'school' },   // landing-page tab
     name:        { type: String, required: true, trim: true, maxlength: 80 },        // "NMMS (8वी)"
     name_en:     { type: String, trim: true, maxlength: 80, default: '' },
     full_name:   { type: String, trim: true, maxlength: 200, default: '' },        // the long official name (shown under the heading)

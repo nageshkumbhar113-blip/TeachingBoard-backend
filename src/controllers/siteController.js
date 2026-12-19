@@ -74,7 +74,7 @@ function _clean(body) {
     const v = body[k];
     if (k === 'order') o.order = Math.max(0, Math.min(9999, parseInt(v, 10) || 0));
     else if (k === 'enabled') o.enabled = !!v;
-    else if (k === 'group') o.group = v === 'senior' ? 'senior' : 'school';
+    else if (k === 'group') o.group = ['senior', 'exam'].includes(v) ? v : 'school';
     else if (k === 'animation') o.animation = ['auto', 'days', 'question', 'none'].includes(v) ? v : 'auto';
     else if (k === 'official_url') {
       const u = _txt(v, 300);
@@ -126,7 +126,7 @@ exports.adminSeed = asyncHandler(async (_req, res) => {
   const have = new Set((await SiteExam.find({}, 'slug').lean()).map(e => e.slug));
   const batches = (await Batch.find({}, 'name').lean()).map(b => b.name);
   const guess = slug => {
-    const re = { nmms: /nmms/i, 'navodaya-6': /navodaya|नवोदय/i, 'jee-main': /\bjee\b/i, 'neet-ug': /neet/i, 'mht-cet': /cet/i, nda: /\bnda\b/i }[slug];
+    const re = { nmms: /nmms/i, 'mh-scholarship-4': /^4थी शिष्यवृत्ती.*मराठी/, 'mh-scholarship-7': /^7वी शिष्यवृत्ती.*मराठी/, 'aissee-6': /^AISSEE.*मराठी/, 'mahatet-1': /^MAHATET पेपर 1/, 'mahatet-2-ms': /^MAHATET पेपर 2 गणित/, 'mahatet-2-ss': /^MAHATET पेपर 2 सामाजिक/, 'navodaya-6': /navodaya|नवोदय/i, 'jee-main': /\bjee\b/i, 'neet-ug': /neet/i, 'mht-cet': /cet/i, nda: /\bnda\b/i }[slug];
     return re ? batches.find(n => re.test(n)) || '' : '';
   };
   const add = SEED.filter(s => !have.has(s.slug)).map(s => ({ ...s, batch: guess(s.slug), verified_on: null }));
