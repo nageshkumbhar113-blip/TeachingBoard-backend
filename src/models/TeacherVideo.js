@@ -25,6 +25,9 @@ const teacherVideoSchema = new mongoose.Schema(
     concept_title:{ type: String, default: '', trim: true },
     quiz_id:      { type: String, default: '', trim: true },
     quiz_title:   { type: String, default: '', trim: true },
+    // 🎬 a lesson's engine Test 1–4 (owner 2026-12-21): with the class subject + chapter, the test number '1'–'4'.
+    // The student then sees this video instead of NKs's default video of that test.
+    engine_no:    { type: String, default: '', trim: true },
     hidden:       { type: Boolean, default: false, index: true },   // the teacher can hide it without deleting
     removed_by_admin: { type: Boolean, default: false, index: true },
     open_count:   { type: Number, default: 0 },

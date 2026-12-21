@@ -22,7 +22,7 @@ function view(v, { teacher = false } = {}) {
     batch: v.batch || '',
     subject: v.subject || '', chapter: v.chapter || '',
     exercise_no: v.exercise_no || '', concept_id: v.concept_id || '', concept_title: v.concept_title || '',
-    quiz_id: v.quiz_id || '', quiz_title: v.quiz_title || '',
+    quiz_id: v.quiz_id || '', quiz_title: v.quiz_title || '', engine_no: v.engine_no || '',
     teacher_name: v.teacher_name || '',
     created_at: v.created_at,
     ...(teacher ? { hidden: !!v.hidden, removed_by_admin: !!v.removed_by_admin, open_count: v.open_count || 0, viewers: (v.viewers || []).length } : {}),
@@ -43,10 +43,11 @@ function _fields(body, teacher) {
     subject: str(body.subject, 120), chapter: str(body.chapter, 200),
     exercise_no: str(body.exercise_no, 40), concept_id: str(body.concept_id, 40), concept_title: str(body.concept_title, 200),
     quiz_id: str(body.quiz_id, 80), quiz_title: str(body.quiz_title, 200),
+    engine_no: /^[1-4]$/.test(str(body.engine_no, 2)) ? str(body.engine_no, 2) : '',
   };
   // one place only: an Exercise, a Notes concept or a Test (they need a chapter, a Test needs only its id)
-  if ([f.exercise_no, f.concept_id, f.quiz_id].filter(Boolean).length > 1) throw new AppError('Exercise, Notes किंवा Test — यापैकी एकच निवडा', 400);
-  if ((f.exercise_no || f.concept_id) && !(batch && f.subject && f.chapter)) throw new AppError('Exercise / Notes साठी batch, विषय आणि धडा निवडा', 400);
+  if ([f.exercise_no, f.concept_id, f.quiz_id, f.engine_no].filter(Boolean).length > 1) throw new AppError('Exercise, Notes किंवा Test — यापैकी एकच निवडा', 400);
+  if ((f.exercise_no || f.concept_id || f.engine_no) && !(batch && f.subject && f.chapter)) throw new AppError('Exercise / Notes / धड्याच्या Test साठी batch, विषय आणि धडा निवडा', 400);
   if (!f.chapter) f.subject = f.subject && batch ? f.subject : '';
   return f;
 }

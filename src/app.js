@@ -201,6 +201,7 @@ app.use("/api/sls",             slsRouter);
 // video CRUD) shouldn't share that tight 30-req/15min budget.
 app.use("/api/youtube-teacher", youtubeTeacherRouter);
 app.use("/api/teacher-videos",  require("./routes/teacherVideoRoutes"));
+app.use("/api/engine-videos",   require("./routes/engineVideoRoutes"));   // 🎬 NKs default video of each lesson Test 1–4
 app.use("/api/sch-stock",       require("./routes/schStockRoutes"));   // 📚 admin: scholarship generator stock
 app.use("/api/engine-config",   require("./routes/engineConfigRoutes"));   // 🧑‍🏫 question engine switches (teachers see Test 1–4)
 app.use("/api/notify-schedule", require("./routes/notifyScheduleRoutes"));   // 🔔 Admin › Notifications
