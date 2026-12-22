@@ -1,5 +1,5 @@
 {
- "made": "2026-12-16T21:17:08.417Z",
+ "made": "2026-12-22T16:25:41.063Z",
  "courses": [
   {
    "key": "sch4-mr",
@@ -1650,7 +1650,8 @@
       "शब्दसंपत्ती",
       "वाक्प्रचार व म्हणी",
       "साहित्य, संत व पत्रलेखन",
-      "आकलन: कविता व उतारा"
+      "आकलन: कविता व उतारा",
+      "मराठी भाषेचे अध्यापनशास्त्र"
      ]
     },
     {
@@ -1667,7 +1668,8 @@
       "Tenses",
       "Voice and narration",
       "Transformation and clauses",
-      "Sentence order, errors and reading"
+      "Sentence order, errors and reading",
+      "Teaching English"
      ]
     },
     {
@@ -1746,7 +1748,7 @@
      ]
     }
    ],
-   "kinds": 808,
+   "kinds": 829,
    "samples": [
     {
      "q": "\"तुमचे घर\" — यातील विशेषणाचा प्रकार कोणता?",
@@ -2012,7 +2014,8 @@
       "Vocabulary",
       "Idioms and proverbs",
       "Literature, saints and letters",
-      "Comprehension: poem and passage"
+      "Comprehension: poem and passage",
+      "Teaching Marathi"
      ]
     },
     {
@@ -2029,7 +2032,8 @@
       "Tenses",
       "Voice and narration",
       "Transformation and clauses",
-      "Sentence order, errors and reading"
+      "Sentence order, errors and reading",
+      "Teaching English"
      ]
     },
     {
@@ -2108,7 +2112,7 @@
      ]
     }
    ],
-   "kinds": 808,
+   "kinds": 829,
    "samples": [
     {
      "q": "खालीलपैकी कोणते उदाहरण \"गुणविशेषण\" या प्रकारचे आहे?",
@@ -2374,7 +2378,8 @@
       "शब्दसंपत्ती",
       "वाक्प्रचार व म्हणी",
       "साहित्य, संत व पत्रलेखन",
-      "आकलन: कविता व उतारा"
+      "आकलन: कविता व उतारा",
+      "मराठी भाषेचे अध्यापनशास्त्र"
      ]
     },
     {
@@ -2391,7 +2396,8 @@
       "Tenses",
       "Voice and narration",
       "Transformation and clauses",
-      "Sentence order, errors and reading"
+      "Sentence order, errors and reading",
+      "Teaching English"
      ]
     },
     {
@@ -2461,7 +2467,7 @@
      ]
     }
    ],
-   "kinds": 755,
+   "kinds": 776,
    "samples": [
     {
      "q": "⭐ TET 2013 · प्र. 40 'म - स - ज - स - त - त - ग' हे कोणत्या वृत्ताचे गण आहेत ?",
@@ -2727,7 +2733,8 @@
       "Vocabulary",
       "Idioms and proverbs",
       "Literature, saints and letters",
-      "Comprehension: poem and passage"
+      "Comprehension: poem and passage",
+      "Teaching Marathi"
      ]
     },
     {
@@ -2744,7 +2751,8 @@
       "Tenses",
       "Voice and narration",
       "Transformation and clauses",
-      "Sentence order, errors and reading"
+      "Sentence order, errors and reading",
+      "Teaching English"
      ]
     },
     {
@@ -2814,7 +2822,7 @@
      ]
     }
    ],
-   "kinds": 755,
+   "kinds": 776,
    "samples": [
     {
      "q": "खालीलपैकी कोणते उदाहरण \"संख्याविशेषण\" या प्रकारचे आहे?",
@@ -3080,7 +3088,8 @@
       "शब्दसंपत्ती",
       "वाक्प्रचार व म्हणी",
       "साहित्य, संत व पत्रलेखन",
-      "आकलन: कविता व उतारा"
+      "आकलन: कविता व उतारा",
+      "मराठी भाषेचे अध्यापनशास्त्र"
      ]
     },
     {
@@ -3097,7 +3106,8 @@
       "Tenses",
       "Voice and narration",
       "Transformation and clauses",
-      "Sentence order, errors and reading"
+      "Sentence order, errors and reading",
+      "Teaching English"
      ]
     },
     {
@@ -3154,7 +3164,8 @@
       "जगाचा भूगोल: खंड, वाळवंटे व वने",
       "भारत व महाराष्ट्राचा भूगोल",
       "लोकसंख्या, शेती, उद्योग व वाहतूक",
-      "नकाशाशास्त्र व प्रात्यक्षिक भूगोल"
+      "नकाशाशास्त्र व प्रात्यक्षिक भूगोल",
+      "भूगोलाचे अध्यापनशास्त्र"
      ]
     },
     {
@@ -3170,11 +3181,12 @@
       "केंद्र व राज्य शासन, न्यायव्यवस्था",
       "स्थानिक स्वराज्य संस्था",
       "अर्थशास्त्र व विकास",
-      "भारत व जग: सीमा, संघटना, परराष्ट्र धोरण"
+      "भारत व जग: सीमा, संघटना, परराष्ट्र धोरण",
+      "नागरिकशास्त्राचे अध्यापनशास्त्र"
      ]
     }
    ],
-   "kinds": 635,
+   "kinds": 676,
    "samples": [
     {
      "q": "⭐ TET 2016 · प्र. 37 (उत्तर नियमानुसार) 'रोपटे' या शब्दाचे अनेकवचन कोणते ?",
@@ -3417,51 +3429,51 @@
      "subject": "भूगोल"
     },
     {
-     "q": "\"कनिष्ठ न्यायालयाकडून खटल्याची कागदपत्रे मागवणे\" — हा कोणता न्यायालयीन आदेश (रिट)?",
+     "q": "\"30 वर्षे\" — हे किमान वय कोणासाठी?",
      "options": [
-      "प्राकर्षण",
-      "परमादेश",
-      "देहोपस्थिती",
-      "अधिकारपृच्छा"
+      "मतदार",
+      "राज्यसभेचा उमेदवार",
+      "राष्ट्रपती पदाचा उमेदवार",
+      "विधानसभेचा उमेदवार"
      ],
-     "answer": 0,
-     "why": "उत्तर: A) प्राकर्षण उत्तर कसं आलं 1. कनिष्ठ न्यायालयाकडून खटल्याची कागदपत्रे मागवणे — प्राकर्षण 👩‍🏫 शिक्षक समजावतात",
+     "answer": 1,
+     "why": "उत्तर: B) राज्यसभेचा उमेदवार उत्तर कसं आलं 1. 30 वर्षे — राज्यसभेचा उमेदवार 👩‍🏫 शिक्षक समजावतात",
      "subject": "नागरिकशास्त्र व अर्थशास्त्र"
     },
     {
-     "q": "खालीलपैकी कोणते उदाहरण प्रामुख्याने \"राष्ट्रपती नेमणूक करतात\" या गटात मोडते?",
+     "q": "\"वृत्तपत्रातील घटनेवरून हक्क-कर्तव्यांची चर्चा\" — नागरिकशास्त्र अध्यापनाची ही कोणती पद्धत?",
      "options": [
-      "लोकसभा अध्यक्ष",
-      "ग्रामपंचायत सदस्य",
+      "प्रसंग अभ्यास",
+      "क्षेत्रभेट",
+      "चर्चा पद्धत",
+      "प्रकल्प पद्धत"
+     ],
+     "answer": 0,
+     "why": "उत्तर: A) प्रसंग अभ्यास उत्तर कसं आलं 1. वृत्तपत्रातील घटनेवरून हक्क-कर्तव्यांची चर्चा — प्रसंग अभ्यास 👩‍🏫 शिक्षक समजावतात",
+     "subject": "नागरिकशास्त्र व अर्थशास्त्र"
+    },
+    {
+     "q": "\"संसद व विधानसभांचे निर्वाचित सदस्य निवडतात\" — हे कोणत्या पदाबद्दल?",
+     "options": [
       "उपराष्ट्रपती",
-      "महालेखापाल (CAG)"
-     ],
-     "answer": 3,
-     "why": "उत्तर: D) महालेखापाल (CAG) उत्तर कसं आलं 1. महालेखापाल (CAG) — राष्ट्रपती नेमणूक करतात 👩‍🏫 शिक्षक समजावतात",
-     "subject": "नागरिकशास्त्र व अर्थशास्त्र"
-    },
-    {
-     "q": "⭐ TET 2013 P2 · प्र. 149 (उत्तर तपासून) सार्क संघटनेतील संस्थापक सदस्यांपैकी ……… हा एक देश आहे.",
-     "options": [
-      "चीन",
-      "म्यानमार",
-      "इंडोनेशिया",
-      "नेपाळ"
-     ],
-     "answer": 3,
-     "why": "उत्तर: D) नेपाळ उत्तर कसं आलं 1. TET 2013 P2 · प्र. 149 (उत्तर तपासून) — उत्तर: नेपाळ 👩‍🏫 शिक्षक समजावतात",
-     "subject": "नागरिकशास्त्र व अर्थशास्त्र"
-    },
-    {
-     "q": "\"राज्यपाल व पंतप्रधानांची नेमणूक करतात\" — हे कोणत्या पदाबद्दल?",
-     "options": [
+      "पंतप्रधान",
       "राष्ट्रपती",
-      "सरपंच",
-      "लोकसभा अध्यक्ष",
-      "पंतप्रधान"
+      "सरपंच"
      ],
-     "answer": 0,
-     "why": "उत्तर: A) राष्ट्रपती उत्तर कसं आलं 1. राज्यपाल व पंतप्रधानांची नेमणूक करतात — राष्ट्रपती 👩‍🏫 शिक्षक समजावतात",
+     "answer": 2,
+     "why": "उत्तर: C) राष्ट्रपती उत्तर कसं आलं 1. संसद व विधानसभांचे निर्वाचित सदस्य निवडतात — राष्ट्रपती 👩‍🏫 शिक्षक समजावतात",
+     "subject": "नागरिकशास्त्र व अर्थशास्त्र"
+    },
+    {
+     "q": "खालीलपैकी कोणते उदाहरण प्रामुख्याने \"ज्ञानाचे मूल्यमापन\" या गटात मोडते?",
+     "options": [
+      "उपक्रमातील सहभागाची नोंद",
+      "किस्सा नोंद",
+      "वर्तनाचे निरीक्षण",
+      "वस्तुनिष्ठ चाचणी"
+     ],
+     "answer": 3,
+     "why": "उत्तर: D) वस्तुनिष्ठ चाचणी उत्तर कसं आलं 1. वस्तुनिष्ठ चाचणी — ज्ञानाचे मूल्यमापन 👩‍🏫 शिक्षक समजावतात",
      "subject": "नागरिकशास्त्र व अर्थशास्त्र"
     }
    ],
@@ -3488,7 +3500,8 @@
       "Vocabulary",
       "Idioms and proverbs",
       "Literature, saints and letters",
-      "Comprehension: poem and passage"
+      "Comprehension: poem and passage",
+      "Teaching Marathi"
      ]
     },
     {
@@ -3505,7 +3518,8 @@
       "Tenses",
       "Voice and narration",
       "Transformation and clauses",
-      "Sentence order, errors and reading"
+      "Sentence order, errors and reading",
+      "Teaching English"
      ]
     },
     {
@@ -3562,7 +3576,8 @@
       "World geography: continents, deserts and forests",
       "Geography of India and Maharashtra",
       "Population, agriculture, industry and transport",
-      "Cartography and practical geography"
+      "Cartography and practical geography",
+      "Teaching geography"
      ]
     },
     {
@@ -3578,11 +3593,12 @@
       "Union and State government, judiciary",
       "Local self-government",
       "Economics and development",
-      "India and the world: borders, organisations, foreign policy"
+      "India and the world: borders, organisations, foreign policy",
+      "Teaching civics"
      ]
     }
    ],
-   "kinds": 635,
+   "kinds": 676,
    "samples": [
     {
      "q": "खालीलपैकी कोणता वर्ण दंत्य नाही?",
@@ -3825,51 +3841,51 @@
      "subject": "Geography"
     },
     {
-     "q": "\"President; officer: Chief Officer\" — head of which body?",
+     "q": "\"a visit to the gram panchayat, a court or a police station\" — which method of teaching civics?",
      "options": [
-      "Panchayat Samiti",
-      "Gram Panchayat",
-      "Zilla Parishad",
-      "Municipal Council"
-     ],
-     "answer": 3,
-     "why": "Council How we get it 1. President; officer: Chief Officer — Municipal Council 👩‍🏫 The teacher explains",
-     "subject": "Civics and Economics"
-    },
-    {
-     "q": "How many members does a Panchayat Samiti have?",
-     "options": [
-      "15 to 45",
-      "7 to 17",
-      "17 to 38",
-      "50 to 75"
-     ],
-     "answer": 0,
-     "why": "to 45 How we get it 1. Panchayat Samiti — 15 to 45 👩‍🏫 The teacher explains",
-     "subject": "Civics and Economics"
-    },
-    {
-     "q": "⭐ TET 2025 P2 · Q. 118 The ……… of Indian Constitution begins with words, 'we the people of India'.",
-     "options": [
-      "Articles",
-      "Lists",
-      "Preamble",
-      "Appendix"
+      "Case study",
+      "Role play",
+      "Field trip",
+      "Project method"
      ],
      "answer": 2,
-     "why": "How we get it 1. TET 2025 P2 · Q. 118 — official answer: Preamble 👩‍🏫 The teacher explains",
+     "why": "trip How we get it 1. a visit to the gram panchayat, a court or a police station — Field trip 👩‍🏫 The teacher explains",
      "subject": "Civics and Economics"
     },
     {
-     "q": "\"the Concurrent List\" — borrowed from which country's constitution?",
+     "q": "Which of the following mainly belongs to \"appointed by the President\"?",
      "options": [
-      "Britain",
-      "Australia",
-      "Ireland",
-      "USA"
+      "MLA",
+      "Vice-President",
+      "Lok Sabha MP",
+      "Chief Justice of India"
      ],
-     "answer": 1,
-     "why": "How we get it 1. the Concurrent List — Australia 👩‍🏫 The teacher explains",
+     "answer": 3,
+     "why": "Justice of India How we get it 1. Chief Justice of India — appointed by the President 👩‍🏫 The teacher explains",
+     "subject": "Civics and Economics"
+    },
+    {
+     "q": "\"the constitutional head of India\" — this is true about what?",
+     "options": [
+      "President",
+      "Bombay High Court",
+      "Governor",
+      "Rajya Sabha"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. the constitutional head of India — President 👩‍🏫 The teacher explains",
+     "subject": "Civics and Economics"
+    },
+    {
+     "q": "\"stops a lower court from hearing a case outside its jurisdiction\" — which writ is this?",
+     "options": [
+      "Prohibition",
+      "Habeas Corpus",
+      "Certiorari",
+      "Quo Warranto"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. stops a lower court from hearing a case outside its jurisdiction — Prohibition 👩‍🏫 The teacher explains",
      "subject": "Civics and Economics"
     }
    ],
