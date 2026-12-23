@@ -25,6 +25,7 @@ const COURSES = [
   // 🎓 MHT-CET PCM (owner 2026-12-23): English only (the CET paper is in English), an exam course — 2 free days,
   // only 6 months ₹699 and a year ₹999 (0 = plan not offered)
   { key: 'mhtpcm-en', exam: 'mhtpcm', lang: 'en', name: 'MHT-CET PCM (Physics, Chemistry, Maths — English Medium)', standard: '12th', medium: 'English', group: 'exam', free_days: 2, prices: { monthly_price: 0, quarterly_price: 0, halfyearly_price: 699, yearly_price: 999 } },
+  { key: 'mhtpcb-en', exam: 'mhtpcb', lang: 'en', name: 'MHT-CET PCB (Physics, Chemistry, Biology — English Medium)', standard: '12th', medium: 'English', group: 'exam', free_days: 2, prices: { monthly_price: 0, quarterly_price: 0, halfyearly_price: 699, yearly_price: 999 } },
 ];
 const KEYS = COURSES.map(c => c.key);
 // 🎒 / 🎯 the app's two sections (owner 2026-12-09): every course line above carries its group — 'school' (4थी, 7वी, …:

@@ -1,5 +1,5 @@
 {
- "made": "2026-12-23T06:59:26.307Z",
+ "made": "2026-12-23T09:28:49.047Z",
  "courses": [
   {
    "key": "sch4-mr",
@@ -4739,6 +4739,250 @@
     }
    ],
    "exam": "mhtpcm",
+   "lang": "en",
+   "group": "exam"
+  },
+  {
+   "key": "mhtpcb-en",
+   "subjects": [
+    {
+     "name": "Physics",
+     "aliases": [],
+     "chapters": [
+      "Rotational Dynamics",
+      "Mechanical Properties of Fluids",
+      "Kinetic Theory of Gases and Radiation",
+      "Thermodynamics",
+      "Oscillations",
+      "Superposition of Waves",
+      "Wave Optics",
+      "Electrostatics",
+      "Current Electricity",
+      "Magnetic Fields due to Electric Current",
+      "Magnetic Materials",
+      "Electromagnetic Induction",
+      "AC Circuits",
+      "Dual Nature of Radiation and Matter",
+      "Structure of Atoms and Nuclei",
+      "Semiconductor Devices",
+      "Vectors (Std XI)",
+      "Error Analysis (Std XI)",
+      "Motion in a Plane (Std XI)",
+      "Laws of Motion (Std XI)",
+      "Gravitation (Std XI)",
+      "Thermal Properties of Matter (Std XI)",
+      "Sound (Std XI)",
+      "Optics (Std XI)",
+      "Electrostatics (Std XI)",
+      "Semiconductors (Std XI)"
+     ]
+    },
+    {
+     "name": "Chemistry",
+     "aliases": [],
+     "chapters": [
+      "Solid State",
+      "Solutions",
+      "Ionic Equilibria",
+      "Chemical Thermodynamics",
+      "Electrochemistry",
+      "Chemical Kinetics",
+      "Elements of Groups 16, 17 and 18",
+      "Transition and Inner Transition Elements",
+      "Coordination Compounds",
+      "Halogen Derivatives",
+      "Alcohols, Phenols and Ethers",
+      "Aldehydes, Ketones and Carboxylic Acids",
+      "Amines",
+      "Biomolecules",
+      "Introduction to Polymer Chemistry",
+      "Green Chemistry and Nanochemistry",
+      "Some Basic Concepts of Chemistry (Std XI)",
+      "Structure of Atom (Std XI)",
+      "Chemical Bonding (Std XI)",
+      "Redox Reactions (Std XI)",
+      "Elements of Group 1 and 2 (Std XI)",
+      "States of Matter: Gases and Liquids (Std XI)",
+      "Adsorption and Colloids (Std XI)",
+      "Hydrocarbons (Std XI)",
+      "Basic Principles of Organic Chemistry (Std XI)",
+      "Chemistry in Everyday Life (Std XI)"
+     ]
+    },
+    {
+     "name": "Biology",
+     "aliases": [],
+     "chapters": [
+      "Reproduction in Lower and Higher Plants",
+      "Reproduction in Lower and Higher Animals",
+      "Inheritance and Variation",
+      "Molecular Basis of Inheritance",
+      "Origin and Evolution of Life",
+      "Plant Water Relation",
+      "Plant Growth and Mineral Nutrition",
+      "Respiration and Circulation",
+      "Control and Co-ordination",
+      "Human Health and Diseases",
+      "Enhancement of Food Production",
+      "Biotechnology",
+      "Organisms and Populations",
+      "Ecosystems and Energy Flow",
+      "Biodiversity, Conservation and Environmental Issues",
+      "Biomolecules (Std XI)",
+      "Respiration and Energy Transfer (Std XI)",
+      "Human Nutrition (Std XI)",
+      "Excretion and Osmoregulation (Std XI)"
+     ]
+    }
+   ],
+   "kinds": 102,
+   "samples": [
+    {
+     "q": "The excess pressure inside a soap bubble of radius 5 mm (surface tension 0.03 N/m) is",
+     "options": [
+      "24 N/m²",
+      "12 N/m²",
+      "6 N/m²",
+      "48 N/m²"
+     ],
+     "answer": 0,
+     "why": "N/m² How we get it 1. A soap bubble has two surfaces (inside and outside): P = 4T/r. 2. P = 4 × 0.03 / 5 × 10⁻³ = 24 N/m². 👩‍🏫 The teacher",
+     "subject": "Physics"
+    },
+    {
+     "q": "The speed of sound is 320 m/s. The fundamental frequency of a pipe of length 25 cm open at both ends is",
+     "options": [
+      "640 Hz",
+      "320 Hz",
+      "1280 Hz",
+      "6400 Hz"
+     ],
+     "answer": 0,
+     "why": "Hz How we get it 1. Open pipe: f = n v / (2L) (all harmonics). 2. f = 1 × 320 / (2 × 0.25) = 640 Hz. 👩‍🏫 The teacher explains Understand: ",
+     "subject": "Physics"
+    },
+    {
+     "q": "A ring rolls without slipping. The fraction of its total kinetic energy that is rotational is",
+     "options": [
+      "2/7",
+      "1/2",
+      "2/5",
+      "1/3"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. Rolling KE = ½mv²(1 + K²/R²); rotational part = ½mv²(K²/R²). 2. For a ring, K²/R² = 1 ⇒ fraction = 1/(1 + 1) = 1/2. 👩‍🏫 T",
+     "subject": "Physics"
+    },
+    {
+     "q": "A gas does 100 J of work while its internal energy rises by 900 J. The heat supplied is",
+     "options": [
+      "100 J",
+      "800 J",
+      "900 J",
+      "1000 J"
+     ],
+     "answer": 3,
+     "why": "J How we get it 1. Q = ΔU + W. 2. Q = 900 + 100 = 1000 J. 👩‍🏫 The teacher explains Understand: Heat given to a gas does two things: raises",
+     "subject": "Physics"
+    },
+    {
+     "q": "When the concentration of a reactant is made 2 times, the rate becomes 4 times as fast. The order with respect to it is",
+     "options": [
+      "1",
+      "2",
+      "0",
+      "3"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. Rate ∝ [A]ⁿ ⇒ 4 = 2ⁿ. 2. n = 2. 👩‍🏫 The teacher explains Understand: The order tells how strongly the rate follows the co",
+     "subject": "Chemistry"
+    },
+    {
+     "q": "The number of atoms in one face-centred cubic (fcc) unit cell is",
+     "options": [
+      "6",
+      "4",
+      "1",
+      "2"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. Corner atoms count 1/8, face atoms 1/2, a body-centre atom 1. 2. fcc: 8 × 1/8 + 6 × 1/2 = 4. 👩‍🏫 The teacher explains Und",
+     "subject": "Chemistry"
+    },
+    {
+     "q": "For a reaction ΔH = +120 kJ mol⁻¹ and ΔS = +100 J K⁻¹ mol⁻¹. It becomes spontaneous above",
+     "options": [
+      "1.2 K",
+      "1200 K",
+      "833 K",
+      "927 K"
+     ],
+     "answer": 1,
+     "why": "K How we get it 1. Spontaneous when ΔG = ΔH − TΔS ΔH / ΔS. 2. T = 120 × 1000 / 100 = 1200 K (kJ changed to J). 👩‍🏫 The teacher explains Un",
+     "subject": "Chemistry"
+    },
+    {
+     "q": "For a cell reaction with n = 3, E°cell = 0.46 V. ΔG° is (F = 96500 C mol⁻¹)",
+     "options": [
+      "−133 kJ",
+      "-1.33 × 10⁵ kJ",
+      "133 kJ",
+      "−44.4 kJ"
+     ],
+     "answer": 0,
+     "why": "kJ How we get it 1. ΔG° = −nFE°cell. 2. = −3 × 96500 × 0.46 J = −133 kJ. 👩‍🏫 The teacher explains Understand: A cell turns a redox reactio",
+     "subject": "Chemistry"
+    },
+    {
+     "q": "Cell A: ψs = −0.4 MPa, ψp = 0.3 MPa. Cell B: ψs = −1.6 MPa, ψp = 0.2 MPa. Water moves",
+     "options": [
+      "both ways equally",
+      "from cell B to cell A",
+      "in neither direction",
+      "from cell A to cell B"
+     ],
+     "answer": 3,
+     "why": "cell A to cell B How we get it 1. ψw(A) = −0.1 MPa, ψw(B) = −1.4 MPa. 2. Water moves from higher (less negative) to lower water potential. \ud83d",
+     "subject": "Biology"
+    },
+    {
+     "q": "In a population, the frequency of homozygous recessive individuals is 0.16. The frequency of the dominant allele p is",
+     "options": [
+      "0.36",
+      "0.4",
+      "0.6",
+      "0.84"
+     ],
+     "answer": 2,
+     "why": "How we get it 1. q = √0.16 = 0.4. 2. p = 1 − q = 0.6. 👩‍🏫 The teacher explains Understand: In a large random-mating population with no evo",
+     "subject": "Biology"
+    },
+    {
+     "q": "A plant cell has osmotic (solute) potential −1.5 MPa and pressure potential 0.4 MPa. Its water potential is",
+     "options": [
+      "−1.1 MPa",
+      "1.9 MPa",
+      "3.4 MPa",
+      "−1.9 MPa"
+     ],
+     "answer": 0,
+     "why": "MPa How we get it 1. ψw = ψs + ψp. 2. −1.5 MPa + 0.4 MPa = −1.1 MPa. 👩‍🏫 The teacher explains Understand: Water moves from a place of high",
+     "subject": "Biology"
+    },
+    {
+     "q": "Coconut water is an example of",
+     "options": [
+      "free-nuclear endosperm",
+      "helobial endosperm",
+      "cellular endosperm",
+      "perisperm"
+     ],
+     "answer": 0,
+     "why": "endosperm How we get it 1. The water is endosperm with free nuclei; the white kernel is cellular endosperm. 👩‍🏫 The teacher explains Under",
+     "subject": "Biology"
+    }
+   ],
+   "exam": "mhtpcb",
    "lang": "en",
    "group": "exam"
   }
