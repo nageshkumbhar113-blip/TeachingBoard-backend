@@ -1,5 +1,5 @@
 {
- "made": "2026-12-22T16:25:41.063Z",
+ "made": "2026-12-23T06:59:26.307Z",
  "courses": [
   {
    "key": "sch4-mr",
@@ -4491,6 +4491,256 @@
    "exam": "aissee6",
    "lang": "en",
    "group": "school"
+  },
+  {
+   "key": "mhtpcm-en",
+   "subjects": [
+    {
+     "name": "Physics",
+     "aliases": [],
+     "chapters": [
+      "Rotational Dynamics",
+      "Mechanical Properties of Fluids",
+      "Kinetic Theory of Gases and Radiation",
+      "Thermodynamics",
+      "Oscillations",
+      "Superposition of Waves",
+      "Wave Optics",
+      "Electrostatics",
+      "Current Electricity",
+      "Magnetic Fields due to Electric Current",
+      "Magnetic Materials",
+      "Electromagnetic Induction",
+      "AC Circuits",
+      "Dual Nature of Radiation and Matter",
+      "Structure of Atoms and Nuclei",
+      "Semiconductor Devices",
+      "Vectors (Std XI)",
+      "Error Analysis (Std XI)",
+      "Motion in a Plane (Std XI)",
+      "Laws of Motion (Std XI)",
+      "Gravitation (Std XI)",
+      "Thermal Properties of Matter (Std XI)",
+      "Sound (Std XI)",
+      "Optics (Std XI)",
+      "Electrostatics (Std XI)",
+      "Semiconductors (Std XI)"
+     ]
+    },
+    {
+     "name": "Chemistry",
+     "aliases": [],
+     "chapters": [
+      "Solid State",
+      "Solutions",
+      "Ionic Equilibria",
+      "Chemical Thermodynamics",
+      "Electrochemistry",
+      "Chemical Kinetics",
+      "Elements of Groups 16, 17 and 18",
+      "Transition and Inner Transition Elements",
+      "Coordination Compounds",
+      "Halogen Derivatives",
+      "Alcohols, Phenols and Ethers",
+      "Aldehydes, Ketones and Carboxylic Acids",
+      "Amines",
+      "Biomolecules",
+      "Introduction to Polymer Chemistry",
+      "Green Chemistry and Nanochemistry",
+      "Some Basic Concepts of Chemistry (Std XI)",
+      "Structure of Atom (Std XI)",
+      "Chemical Bonding (Std XI)",
+      "Redox Reactions (Std XI)",
+      "Elements of Group 1 and 2 (Std XI)",
+      "States of Matter: Gases and Liquids (Std XI)",
+      "Adsorption and Colloids (Std XI)",
+      "Hydrocarbons (Std XI)",
+      "Basic Principles of Organic Chemistry (Std XI)",
+      "Chemistry in Everyday Life (Std XI)"
+     ]
+    },
+    {
+     "name": "Mathematics",
+     "aliases": [],
+     "chapters": [
+      "Mathematical Logic",
+      "Matrices",
+      "Trigonometric Functions",
+      "Pair of Straight Lines",
+      "Vectors",
+      "Line and Plane",
+      "Linear Programming",
+      "Differentiation",
+      "Applications of Derivatives",
+      "Indefinite Integration",
+      "Definite Integration",
+      "Application of Definite Integration",
+      "Differential Equations",
+      "Probability Distributions",
+      "Binomial Distribution",
+      "Trigonometry II (Std XI)",
+      "Straight Line (Std XI)",
+      "Circle (Std XI)",
+      "Probability (Std XI)",
+      "Complex Numbers (Std XI)",
+      "Permutations and Combinations (Std XI)",
+      "Functions (Std XI)",
+      "Limits (Std XI)",
+      "Continuity (Std XI)",
+      "Conic Sections (Std XI)"
+     ]
+    }
+   ],
+   "kinds": 109,
+   "samples": [
+    {
+     "q": "The absolute temperature of a black body is made 2 times. The energy it radiates per second becomes",
+     "options": [
+      "16 times",
+      "8 times",
+      "4 times",
+      "2 times"
+     ],
+     "answer": 0,
+     "why": "times How we get it 1. Stefan–Boltzmann law: E = σT⁴. 2. 2⁴ = 16 times. 👩‍🏫 The teacher explains Understand: A hotter body radiates much m",
+     "subject": "Physics"
+    },
+    {
+     "q": "The radius of gyration of a disc of radius R, about its own axis (through the centre, perpendicular to its plane), is",
+     "options": [
+      "√(2/5) R",
+      "√(2/3) R",
+      "R",
+      "R/√2"
+     ],
+     "answer": 3,
+     "why": "How we get it 1. I = M K², so K = √(I/M). 2. For a disc about its own axis, I = MR²/2 ⇒ K² = 0.5 R² ⇒ K = R/√2. 👩‍🏫 The teacher explains U",
+     "subject": "Physics"
+    },
+    {
+     "q": "The excess pressure inside a soap bubble of radius 2 mm (surface tension 0.03 N/m) is",
+     "options": [
+      "30 N/m²",
+      "60 N/m²",
+      "15 N/m²",
+      "120 N/m²"
+     ],
+     "answer": 1,
+     "why": "N/m² How we get it 1. A soap bubble has two surfaces (inside and outside): P = 4T/r. 2. P = 4 × 0.03 / 2 × 10⁻³ = 60 N/m². 👩‍🏫 The teacher",
+     "subject": "Physics"
+    },
+    {
+     "q": "Water flows through a pipe at 3 m/s where its diameter is 4 cm. Where the diameter is 1.33 cm, the speed is",
+     "options": [
+      "0.333 m/s",
+      "9 m/s",
+      "27 m/s",
+      "81 m/s"
+     ],
+     "answer": 2,
+     "why": "m/s How we get it 1. Continuity: A₁v₁ = A₂v₂, and A ∝ d². 2. v₂ = v₁ (d₁/d₂)² = 3 × 3² = 27 m/s. 👩‍🏫 The teacher explains Understand: Liqu",
+     "subject": "Physics"
+    },
+    {
+     "q": "Which is an amorphous solid?",
+     "options": [
+      "Glass",
+      "Diamond",
+      "Quartz",
+      "Sodium chloride"
+     ],
+     "answer": 0,
+     "why": "How we get it 1. Glass has no long-range order (a supercooled liquid). 👩‍🏫 The teacher explains Understand: A defect is a fault in the reg",
+     "subject": "Chemistry"
+    },
+    {
+     "q": "A first-order reaction has t½ = 15 min. The percentage of the reactant left after 60 min is",
+     "options": [
+      "12.5 %",
+      "3.13 %",
+      "93.8 %",
+      "6.25 %"
+     ],
+     "answer": 3,
+     "why": "% How we get it 1. 60 min = 4 half-lives. 2. Left = 100 × (1/2)^4 = 6.25%. 👩‍🏫 The teacher explains Understand: The order tells how strong",
+     "subject": "Chemistry"
+    },
+    {
+     "q": "The half-life of a first-order reaction is 30 min. Its rate constant is",
+     "options": [
+      "43.3 min⁻¹",
+      "20.8 min⁻¹",
+      "0.0231 min⁻¹",
+      "0.0333 min⁻¹"
+     ],
+     "answer": 2,
+     "why": "min⁻¹ How we get it 1. First order: t½ = 0.693 / k. 2. k = 0.693 / 30 = 0.0231 min⁻¹. 👩‍🏫 The teacher explains Understand: The order tells",
+     "subject": "Chemistry"
+    },
+    {
+     "q": "For Zn(s) | Zn²⁺(0.01 M) || Cu²⁺(1 M) | Cu(s), E°cell = 0.78 V. The emf at 25 °C is",
+     "options": [
+      "0.8984 V",
+      "0.78 V",
+      "0.7208 V",
+      "0.8392 V"
+     ],
+     "answer": 3,
+     "why": "V How we get it 1. Ecell = E°cell − (0.0592/n) log₁₀([Zn²⁺]/[Cu²⁺]), n = 2. 2. = 0.78 − 0.0296 × log₁₀(0.01/1) = 0.8392 V. 👩‍🏫 The teacher",
+     "subject": "Chemistry"
+    },
+    {
+     "q": "If p is true and q is true, which of the following statements is FALSE?",
+     "options": [
+      "q → p",
+      "~(p ∨ q)",
+      "p ∨ q",
+      "~p ∨ q"
+     ],
+     "answer": 1,
+     "why": "∨ q) How we get it 1. Put p = T, q = T in each: ~(p ∨ q) = F; ~p ∨ q = T; q → p = T; p ∨ q = T. 2. Only ~(p ∨ q) is F. 👩‍🏫 The teacher exp",
+     "subject": "Mathematics"
+    },
+    {
+     "q": "If p is false and q is true, which of the following statements is FALSE?",
+     "options": [
+      "~p ∨ q",
+      "~(p ∧ q)",
+      "~p ∧ q",
+      "~q ∧ ~p"
+     ],
+     "answer": 3,
+     "why": "∧ ~p How we get it 1. Put p = F, q = T in each: ~q ∧ ~p = F; ~(p ∧ q) = T; ~p ∨ q = T; ~p ∧ q = T. 2. Only ~q ∧ ~p is F. 👩‍🏫 The teacher e",
+     "subject": "Mathematics"
+    },
+    {
+     "q": "The principal value of tan⁻¹(√3) is",
+     "options": [
+      "5π/6",
+      "π/3",
+      "3π/4",
+      "π"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. Principal ranges: sin⁻¹ [−π/2, π/2]; cos⁻¹ [0, π]; tan⁻¹ (−π/2, π/2). 2. Also: cot⁻¹ (0, π); sec⁻¹ [0, π] without π/2; cose",
+     "subject": "Mathematics"
+    },
+    {
+     "q": "The principal value of cot⁻¹(√3) is",
+     "options": [
+      "4π/3",
+      "π/6",
+      "7π/6",
+      "−π/3"
+     ],
+     "answer": 1,
+     "why": "How we get it 1. Principal ranges: sin⁻¹ [−π/2, π/2]; cos⁻¹ [0, π]; tan⁻¹ (−π/2, π/2). 2. Also: cot⁻¹ (0, π); sec⁻¹ [0, π] without π/2; cose",
+     "subject": "Mathematics"
+    }
+   ],
+   "exam": "mhtpcm",
+   "lang": "en",
+   "group": "exam"
   }
  ]
 }

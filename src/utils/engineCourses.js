@@ -22,6 +22,9 @@ const COURSES = [
   // Own start prices (owner 2026-12-10): 250 / 500 / 849 / 1250.
   { key: 'aissee6-mr', exam: 'aissee6', lang: 'mr', name: 'AISSEE सैनिक स्कूल प्रवेश परीक्षा (6वी प्रवेश, मराठी माध्यम)', standard: '5th', medium: 'Marathi', group: 'school', free_days: 3, prices: { monthly_price: 250, quarterly_price: 500, halfyearly_price: 849, yearly_price: 1250 } },
   { key: 'aissee6-en', exam: 'aissee6', lang: 'en', name: 'AISSEE Sainik School Entrance Exam (Class 6 entry, English Medium)', standard: '5th', medium: 'English', group: 'school', free_days: 3, prices: { monthly_price: 250, quarterly_price: 500, halfyearly_price: 849, yearly_price: 1250 } },
+  // 🎓 MHT-CET PCM (owner 2026-12-23): English only (the CET paper is in English), an exam course — 2 free days,
+  // only 6 months ₹699 and a year ₹999 (0 = plan not offered)
+  { key: 'mhtpcm-en', exam: 'mhtpcm', lang: 'en', name: 'MHT-CET PCM (Physics, Chemistry, Maths — English Medium)', standard: '12th', medium: 'English', group: 'exam', free_days: 2, prices: { monthly_price: 0, quarterly_price: 0, halfyearly_price: 699, yearly_price: 999 } },
 ];
 const KEYS = COURSES.map(c => c.key);
 // 🎒 / 🎯 the app's two sections (owner 2026-12-09): every course line above carries its group — 'school' (4थी, 7वी, …:
