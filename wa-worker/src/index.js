@@ -622,6 +622,17 @@ async function crm(env, req, url, who) {
   const wl = (gid, fn) => withLead(env, gid, null, fn, { sync: false });   // a team action: no Render round trip
   const adminOnly = () => json({ success: false, message: 'हे फक्त Admin करू शकतो' }, 403);
   const parts = url.pathname.split('/').filter(Boolean);   // crm, …
+  // 📊 where the leads came from (owner 2026-12-24): YouTube / Instagram / Facebook / WhatsApp Channel / Short "TEST" / ad /
+  // other — how many came, gave a test, paid — the last 7 and 30 days
+  if (parts[1] === 'sources' && req.method === 'GET') {
+    if (who.role !== 'admin') return adminOnly();
+    const q = since => env.DB.prepare(`SELECT COALESCE(json_extract(data, '$.src'), 'OLD') AS src, COUNT(*) AS n,
+        SUM(CASE WHEN COALESCE(json_extract(data, '$.testsDone'), 0) > 0 THEN 1 ELSE 0 END) AS tested,
+        SUM(CASE WHEN json_extract(data, '$.paid') THEN 1 ELSE 0 END) AS paid
+      FROM leads WHERE created_at >= ? GROUP BY src ORDER BY n DESC`).bind(since).all();
+    const [w, m] = await Promise.all([q(Date.now() - 7 * 864e5), q(Date.now() - 30 * 864e5)]);
+    return json({ success: true, data: { week: w.results || [], month: m.results || [] } });
+  }
   if (parts[1] === 'summary' && req.method === 'GET') {
     const month = S.istDay().slice(0, 7);
     const [today, fresh, grp, first, noapp, q, appfree, teamToday, nextyear, mc, jobsRow, costToday, lastTick, lastHook, teachers] = await Promise.all([

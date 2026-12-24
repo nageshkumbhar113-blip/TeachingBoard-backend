@@ -605,6 +605,8 @@ ${pg}`));
     out.push(log('CRM', lead.ctwaUntil ? `💬 WhatsApp ad मधून पहिला message → नंबर आपोआप, lead. ${CONFIG.ctwaHours} तास bot मोफत लिहू शकतो.` : 'नवीन नंबरवरून पहिला message → lead. 24 तास bot मोफत लिहू शकतो.'));
     // 📺 from a YouTube video / Instagram Reel (owner 2026-12-24): "Free test - … (YT tet1-mr-03-1)" → that course at once,
     // its info page and test; nothing asked
+    // 📊 where this lead came from (owner 2026-12-24: which of YouTube / Instagram / Facebook / Channel brings people)
+    if (!lead.src) { const sm = String(raw || '').match(/\((YT|IG|FB|WA)\b/i); lead.src = sm ? sm[1].toUpperCase() : /^\s*test\s*$/i.test(String(raw || '')) ? 'SHORT' : lead.ctwaUntil ? 'AD' : 'OTHER'; }
     const vc = !lead.cls && fromVideo(lead, raw);
     if (vc) {
       lead.cls = vc.c; lead.med = medOf(vc.c); out.push({ to: 'do', action: 'batch', data: { batch: vc.c } });
