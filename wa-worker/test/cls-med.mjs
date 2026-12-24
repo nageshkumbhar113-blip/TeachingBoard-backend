@@ -14,7 +14,7 @@ const fresh = g => { const l = W.createLead({ gid: g, name: '', cls: '', courses
 const tap = (l, id) => wa(W.inbound(l, id, now)).pop();
 
 let [lead, m] = fresh('DDDD111111');
-ok(ids(m) === 'nav:school,nav:gov,nav:ent,teacher', 'first: 4 parts (शालेय | सरकारी | प्रवेश | शिक्षक)', JSON.stringify(m.buttons));
+ok(ids(m) === 'nav:school,nav:gov,nav:ent,teacher,nav:job', 'first: 4 parts (शालेय | सरकारी | प्रवेश | शिक्षक)', JSON.stringify(m.buttons));
 m = tap(lead, 'nav:school');
 ok(ids(m) === 'nav:reg,nav:scomp,up:', 'शालेय: नियमित | शालेय स्पर्धा | मागे', JSON.stringify(m.buttons));
 m = tap(lead, 'nav:reg');
@@ -33,7 +33,7 @@ const menu = wa(out).pop();
 ok(ids(menu) === 'info,m:tests,m:notes,m:videos,m:demo,fee,call_me,app,m:other', 'then the course menu (9 items)', ids(menu));
 ok(/अमर्याद/.test(texts(W.inbound(lead, 'm:tests', now))) && /youtube\.com/.test(texts(W.inbound(lead, 'm:videos', now))) && /Digital Teacher/.test(texts(W.inbound(lead, 'm:notes', now))) && /mh-scholarship-4/.test(texts(W.inbound(lead, 'm:demo', now))), 'menu: tests / videos / notes / demo answer', '');
 m = tap(lead, 'm:other');
-ok(ids(m) === 'nav:school,nav:gov,nav:ent,teacher' && lead.cls === '', 'menu ⬅ दुसरा course → the 4 parts again', ids(m));
+ok(ids(m) === 'nav:school,nav:gov,nav:ent,teacher,nav:job' && lead.cls === '', 'menu ⬅ दुसरा course → the 4 parts again', ids(m));
 
 [lead] = fresh('DDDD222222'); tap(lead, 'nav:gov');
 m = tap(lead, 'nav:teach');
@@ -64,6 +64,14 @@ ok(ids(m) === 'part:p1,part:ms,part:ss,up:', 'typed "TET" → the papers', ids(m
 ok(lead.cls === courses[8], 'typed "nmms" → NMMS at once', lead.cls);
 [lead] = fresh('DDDD888888'); m = tap(lead, '4थी');
 ok(/माध्यम/.test(m.text) && m.buttons.some(b => /सेमी/.test(b.label)), 'typed "4थी" → 4थी शिष्यवृत्ती mediums (no regular 4थी yet)', JSON.stringify(m.buttons));
+
+// 💼 नोकरी (5th part): Calling → the job page; Marketing Executive → #marketing
+[lead] = fresh('JOBB111111'); m = tap(lead, 'nav:job');
+ok(ids(m) === 'nav:jcall,nav:jmkt,up:', 'नोकरी: Calling | Marketing Executive | मागे', JSON.stringify(m.buttons));
+out = W.inbound(lead, 'nav:jcall', now);
+ok(texts(out).includes('nkseduorbit.in/job') && !texts(out).includes('#marketing') && /₹5,000/.test(texts(out)) && !lead.cls && !JSON.stringify(out).includes('मागणी'), 'Calling → job page link, no course, no demand', texts(out));
+out = W.inbound(lead, 'nav:jmkt', now);
+ok(/job#marketing/.test(texts(out)) && /नाव नोंदवा/.test(texts(out)), 'Marketing Executive → job#marketing', texts(out));
 
 // every course reachable by buttons, never more than 10 buttons
 const reached = new Set(); let maxB = 0;

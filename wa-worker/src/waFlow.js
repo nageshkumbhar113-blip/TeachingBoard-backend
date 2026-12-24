@@ -443,10 +443,14 @@ ${pg}`));
       { id: 'eng', mr: '⚙️ इंजिनिअरिंग', en: '⚙️ Engineering', adult: true, kids: [ex('jee', '⚙️ JEE Main', '⚙️ JEE Main', /\bJEE\b/i), ex('cetpcm', '🔬 MHT-CET PCM', '🔬 MHT-CET PCM', /MHT.*PCM/i)] },
       { id: 'med', mr: '🩺 मेडिकल', en: '🩺 Medical', adult: true, kids: [ex('neet', '🩺 NEET UG', '🩺 NEET UG', /NEET/i), ex('cetpcb', '🧬 MHT-CET PCB', '🧬 MHT-CET PCB', /MHT.*PCB/i)] },
       { id: 'oth', mr: '📌 इतर प्रवेश परीक्षा', en: '📌 Other entrance exams', adult: true, kids: [ex('cuet', '📌 CUET', '📌 CUET', /CUET/i)] }] },
+    // 5. 💼 नोकरी (owner 2026-12-24): our own jobs — the page nkseduorbit.in/job (#marketing opens the Marketing Executive part)
+    { id: 'job', mr: '💼 नोकरी (Job)', en: '💼 Jobs', kids: [
+      { id: 'jcall', mr: '📞 Calling (घरून काम)', en: '📞 Calling (from home)', job: 'calling' },
+      { id: 'jmkt', mr: '🏫 Marketing Executive', en: '🏫 Marketing Executive', job: 'marketing' }] },
   ];
   // every node by id, with its parent path; the leaf of a course; leftover courses (matched by no leaf) go to "📌 इतर courses"
   const NODES = {}; (function walk(list, path, adult) { for (const x of list) { NODES[x.id] = { ...x, path: [...path, x.id], adult: !!(x.adult || adult) }; if (x.kids) walk(x.kids, [...path, x.id], x.adult || adult); } })(TREE, [], false);
-  const LEAVES = Object.values(NODES).filter(x => !x.kids);
+  const LEAVES = Object.values(NODES).filter(x => !x.kids && x.m);   // (the job leaves are not courses)
   const leafOf = c => LEAVES.find(l => l.m(c)) || null;
   const groupOf = c => leafOf(c) || { id: 'other' };
   const famOf = groupOf;
@@ -473,7 +477,7 @@ ${pg}`));
     if (!here || here.kids) {
       const kids = here ? here.kids : TREE;
       const has = n => (n.kids ? n.kids.some(has) : A.some(x => x.leaf && x.leaf.id === n.id));
-      const btns = kids.map(k => ({ id: 'nav:' + k.id, label: k.kids || has(k) ? L(k) : soonLabel(lead, k) }));
+      const btns = kids.map(k => ({ id: 'nav:' + k.id, label: k.kids || k.job || has(k) ? L(k) : soonLabel(lead, k) }));
       // the courses no leaf knows (a new Admin course with an odd name) → under 🏫 › नियमित, as themselves
       if (here && here.id === 'reg') A.filter(x => !x.leaf).forEach(x => btns.push({ id: 'cls:' + x.i, label: '📌 ' + cleanName(x.c) }));
       return here ? [...btns.slice(0, 9), BACK(lead)] : btns;
@@ -493,7 +497,8 @@ ${pg}`));
     if (here.kids) return '\n' + (here.ask ? here.ask[en ? 1 : 0] : here.kids[0].kids ? (en ? `${here.en} — which section?` : `${here.mr} — कोणता विभाग?`) : (en ? 'Which exam?' : 'कोणती परीक्षा?')) + ' 👇';
     const b = clsButtons(lead); return b.some(x => /^part:/.test(x.id)) ? (en ? '\nWhich paper? 👇' : '\nकोणता पेपर? 👇') : (en ? '\nWhich medium? 👇' : '\nकोणतं माध्यम? 👇'); };
   // the 4 parts of the first message (owner 2026-12-24): the 3 kinds of courses + 👩‍🏫 शिक्षक / Tutor
-  const firstButtons = lead => [...clsButtons(lead), { id: 'teacher', label: '👩‍🏫 शिक्षक / Tutor' }];
+  // the first message (owner 2026-12-24): शालेय | सरकारी | प्रवेश | 👩‍🏫 शिक्षक / Tutor | 💼 नोकरी
+  const firstButtons = lead => { const b = clsButtons(lead), j = b.findIndex(x => x.id === 'nav:job'), t = { id: 'teacher', label: '👩‍🏫 शिक्षक / Tutor' }; return j < 0 ? [...b, t] : [...b.slice(0, j), t, ...b.slice(j)]; };
   const TEACHER_BTN = { id: 'teacher', label: '👩‍🏫 मी शिक्षक / Tuition' };
   // "मी शिक्षक आहे", "sir mi teacher ahe", "tuition ghetat" — a teacher, not a parent
   const TEACHER_RX = /(मी|mi|me|i\s*am|i'm)\s*(एक\s*)?(शिक्षक|शिक्षिका|teacher|tuition|ट्युशन|क्लास\s*चालक)|^(शिक्षक|teacher|tuition)(\s*(आहे|ahe|aahe))?$|tuition\s*(ghet|chalav|घेतो|घेते|चालवतो)|(माझा|माझे|maza|maze|majha)\s*(tuition|ट्युशन|classes|क्लासेस)/i;
@@ -684,6 +689,21 @@ ${pg}`));
         else if (k === 'nav' && NODES[v]) { lead.path = NODES[v].path; lead.part = null; }
         else if (k === 'part') lead.part = v;
         const here = lead.path.length ? NODES[lead.path[lead.path.length - 1]] : null;
+        // 💼 नोकरी (owner 2026-12-24, 5th part): the job page (Calling / Marketing Executive), the person goes on in the tree
+        if (k === 'nav' && here && here.job) {
+          out.push(log('CRM', `💼 नोकरी: ${here.mr} — job page पाठवलं (${CONFIG.site}/job${here.job === 'marketing' ? '#marketing' : ''}).`)); lead.jobAsk = here.job;
+          const link = `${CONFIG.site}/job${here.job === 'marketing' ? '#marketing' : ''}`; lead.path = lead.path.slice(0, -1);
+          out.push(wa(lead, now, here.job === 'marketing'
+            ? `🏫 *Marketing Executive* — शाळांना भेट देऊन आपल्या courses ची माहिती देणं.
+📌 ही जागा लवकरच सुरू होत आहे — आत्ताच नाव नोंदवा, सुरू झाली की call करू.
+👇 पूर्ण माहिती आणि नाव नोंदणी:
+${link}`
+            : `📞 *Calling — घरून काम*
+पालकांना call करून आपल्या courses ची माहिती देणं.
+💰 ₹5,000 + incentive (पूर्ण नियम पानावर)
+👇 पूर्ण माहिती वाचा आणि अर्ज करा:
+${link}`, clsButtons(lead))); return out;
+        }
         // a course that is not ready yet ("🔜"): the demand goes to the team, back one step
         if (k === 'nav' && here && !here.kids && !coursesOf(lead, here.id).length) {
           out.push(log('CRM', `🙋 मागणी: ${here.mr} (लवकरच).`)); lead.path = lead.path.slice(0, -1);
