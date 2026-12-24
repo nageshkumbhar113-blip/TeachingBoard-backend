@@ -62,6 +62,11 @@
       [/^(?=.*(scholar|शिष्य))(?=.*((^|\D)7\s*(th|वी)|सातवी))/i, 'mh-scholarship-7'], [/NMMS/i, 'nmms'],
       // owner 2026-12-24: MAHA TET (3 papers) and MHT-CET (PCM + PCB, one page) got their talking info pages too
       [/MAHA\s*TET.*(गणित|Math)/i, 'mahatet-2-ms'], [/MAHA\s*TET.*(सामाजिक|Social)/i, 'mahatet-2-ss'], [/MAHA\s*TET/i, 'mahatet-1'], [/MHT[\s-]*CET/i, 'mht-cet']],
+    // 🔔 the WhatsApp Channels (owner 2026-12-24): a question every morning, the answer every evening — by course
+    channels: [[/^(?=.*(scholar|शिष्य))(?=.*((^|\D)4\s*(th|थी)|चौथी))/i, 'https://whatsapp.com/channel/0029VbEFtV64Y9luWGmv8B3M'],
+      [/^(?=.*(scholar|शिष्य))(?=.*((^|\D)7\s*(th|वी)|सातवी))/i, 'https://whatsapp.com/channel/0029VbEmMXiGpLHOxhoa8n00'],
+      [/AISSEE|sainik|सैनिक/i, 'https://whatsapp.com/channel/0029VbEI0OJF1YlWzWNmlV1Q'], [/MAHA\s*TET/i, 'https://whatsapp.com/channel/0029VbEE98K9mrGj3rtDFG2S'],
+      [/MHT[\s-]*CET/i, 'https://whatsapp.com/channel/0029VbEB60LKgsNv0dMke533']],
     demo: false,                  // true only in the demo page: the महा-Test result comes from the timeline, not from the server
   };
 
@@ -292,6 +297,8 @@ ${pg}`));
       lead.paid ? [] : [payBtn(lead, now)], { template: 'utility' }));
     // the app: where the rest of the free tests, the daily test and the offer's reminders are (data: app → 3 of 8 paid, no app → 0 of 23)
     if (!lead.app && !lead.paid) appPitch(lead, now, out, false);
+    // 🔔 after the first result, once: the course's WhatsApp Channel (keeps them with us after the free days)
+    const ch = chOf(lead); if (ch && !lead.chSent) { lead.chSent = true; out.push(wa(lead, now, chText(lead, ch))); }
   }
   // 📲 the app, on its own (short): the rest of the free tests there, with the Code + PIN
   // "अजून 20 tests मोफत — फक्त app मध्ये" (owner 2026-11-14: the app's free tests pull parents to install it)
@@ -526,13 +533,22 @@ ${pg}`));
       (ruleText(lead) ? `\n🎁 *Demo test सोडवा आणि ${lead.offerCfg?.p1 || CONFIG.offerPercent}% सूट मिळवा* 👇` : '\n📝 *Demo test सोडवा* (10 मिनिटं, login नाही) 👇') + (hello ? teamLine() : '');
   }
   // 📋 the course menu (owner 2026-12-24): after the demo test link, everything about the chosen course in one list
+  const chOf = lead => { const c = (CONFIG.channels || []).find(([rx]) => rx.test(lead.cls || '')); return c ? c[1] : ''; };
+  const chText = (lead, link) => enOf(lead)
+    ? `🔔 *A question every day* — our WhatsApp Channel for ${SN(lead)}: a question every morning (poll), the answer and the easy way every evening.
+👉 Follow: ${link}
+(Tap the 🔔 bell in the channel so you don't miss it.)`
+    : `🔔 *रोज एक प्रश्न* — ${SN(lead)} चा आमचा WhatsApp Channel: सकाळी प्रश्न (poll), संध्याकाळी उत्तर आणि सोपी पद्धत.
+👉 Follow करा: ${link}
+(Channel मधली 🔔 घंटी दाबा, म्हणजे प्रश्न चुकणार नाही.)`;
   function courseMenu(lead, now) {
-    const en = enOf(lead);
+    const en = enOf(lead), ch = chOf(lead);
     return wa(lead, now, en ? `📋 *${SN(lead)}* — more about this course 👇` : `📋 *${SN(lead)}* — आणखी माहिती हवी? 👇`, [
       { id: 'info', label: en ? 'ℹ️ Course details' : 'ℹ️ Course माहिती' }, { id: 'm:tests', label: en ? '📝 Online Test Series' : '📝 Online Test Series' },
       { id: 'm:notes', label: en ? '📚 Notes' : '📚 Notes' }, { id: 'm:videos', label: en ? '🎥 Video lectures' : '🎥 Video Lectures' },
       { id: 'm:demo', label: en ? '🎁 Free demo test' : '🎁 Demo Test (मोफत)' }, { id: 'fee', label: en ? '💳 Admission & fee' : '💳 प्रवेश व फी' },
       { id: 'call_me', label: en ? '📞 Call me' : '📞 मदत / Call' }, { id: 'app', label: en ? '📲 App download' : '📲 App Download' },
+      ...(ch ? [{ id: 'm:ch', label: en ? '🔔 Daily question' : '🔔 रोज एक प्रश्न' }] : []),
       { id: 'm:other', label: en ? '⬅ Another course' : '⬅ दुसरा course' }]);
   }
   // the menu's own answers (info / fee / call_me / app have their old handlers)
@@ -547,8 +563,9 @@ ${pg}`));
       ? `📚 *Notes — ${SN(lead)}*\n✅ Full notes for every lesson (definitions, every topic, solved examples)\n👩‍🏫 The Digital Teacher reads and teaches them step by step\n🔁 Not clear? The same type again in an easier way, then practice\n📲 In the app: ${APPL}`
       : `📚 *Notes — ${SN(lead)}*\n✅ प्रत्येक धड्याच्या पूर्ण notes (व्याख्या, प्रत्येक मुद्दा, सोडवलेली उदाहरणं)\n👩‍🏫 Digital Teacher त्या वाचून पायरी-पायरीने शिकवतो\n🔁 समजलं नाही? तोच प्रकार सोप्या पद्धतीने पुन्हा, मग सराव\n📲 App मध्ये: ${APPL}`, more));
     else if (t === 'm:videos') out.push(wa(lead, now, en
-      ? `🎥 *Video lectures*\nEvery lesson's test solved on video — the answer, the easy way and the trick:\n${CONFIG.youtube}\n🔔 Subscribe for a new video every day.`
-      : `🎥 *Video Lectures*\nप्रत्येक धड्याची test video मध्ये सोडवलेली — उत्तर, सोपी पद्धत आणि युक्ती:\n${CONFIG.youtube}\n🔔 रोज नवीन video — Subscribe करा.`, more));
+      ? `🎥 *Video lectures*\nEvery lesson's test solved on video — the answer, the easy way and the trick:\n${CONFIG.youtube}\n🔔 Subscribe for a new video every day.${chOf(lead) ? `\n\n📣 A question every day — WhatsApp Channel: ${chOf(lead)}` : ''}`
+      : `🎥 *Video Lectures*\nप्रत्येक धड्याची test video मध्ये सोडवलेली — उत्तर, सोपी पद्धत आणि युक्ती:\n${CONFIG.youtube}\n🔔 रोज नवीन video — Subscribe करा.${chOf(lead) ? `\n\n📣 रोज एक प्रश्न — WhatsApp Channel: ${chOf(lead)}` : ''}`, more));
+    else if (t === 'm:ch') { const ch = chOf(lead); if (ch) { lead.chSent = true; out.push(wa(lead, now, chText(lead, ch), more)); } }
     else if (t === 'm:demo') out.push(wa(lead, now, en ? `🎁 Free demo test (10 minutes, no login) 👇\n${demoLink}` : `🎁 मोफत demo test (10 मिनिटं, login नाही) 👇\n${demoLink}`));
     else if (t === 'm:other') { lead.cls = ''; lead.path = []; lead.part = null; lead.awaiting = 'cls'; out.push(log('CRM', 'दुसरा course पाहतो (मेनूतून).'));
       out.push(wa(lead, now, en ? 'Which course? 👇' : 'कोणता अभ्यास? 👇', firstButtons(lead))); }
@@ -820,7 +837,7 @@ ${link}`, clsButtons(lead))); return out;
       return out;
     }
     if (t === 'info') { infoMsg(lead, now, out); return out; }
-    if (/^m:(tests|notes|videos|demo|other)$/.test(t)) { menuAnswer(lead, now, t, out); return out; }   // the course menu (2026-12-24)
+    if (/^m:(tests|notes|videos|demo|ch|other)$/.test(t)) { menuAnswer(lead, now, t, out); return out; }   // the course menu (2026-12-24)
     if (kw === 'HELP') { out.push(wa(lead, now, 'नमस्कार 🙏 काय मदत हवी?', [{ id: 'ask:pin', label: 'PIN विसरलो' }, { id: 'ask:open', label: 'Test उघडत नाही' }, { id: 'ask:fee', label: 'फी किती?' }])); return out; }
     if (kw === 'OFFER' || t === 'pay') { offerMsg(lead, now, out); return out; }
     if (kw === 'MAHATEST' || t === 'mt_reg') {
