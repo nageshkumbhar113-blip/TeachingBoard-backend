@@ -422,7 +422,10 @@
         ex('sch4', '🎓 4थी शिष्यवृत्ती', '🎓 4th Scholarship', /^(?=.*(scholar|शिष्य))(?=.*((^|\D)4\s*(th|थी)|चौथी))/i),
         ex('nav5', '🏫 5वी नवोदय (6वी प्रवेश)', '🏫 5th Navodaya (Class 6 entry)', /navodaya|नवोदय|JNV/i),
         ex('sch7', '🎓 7वी शिष्यवृत्ती', '🎓 7th Scholarship', /^(?=.*(scholar|शिष्य))(?=.*((^|\D)7\s*(th|वी)|सातवी))/i),
-        ex('nmms', '📘 8वी NMMS', '📘 8th NMMS', /NMMS/i)] }] },
+        ex('nmms', '📘 8वी NMMS', '📘 8th NMMS', /NMMS/i),
+        // 🎖️ सैनिक / निवासी शाळा — school competitive exams (owner 2026-12-24)
+        ex('ais6', '🎖️ सैनिक स्कूल (6वी प्रवेश)', '🎖️ Sainik School (Class 6)', /^(?=.*(AISSEE|sainik|सैनिक))(?!.*(9\s*(th|वी)|Class\s*9))/i),
+        ex('ais9', '🎖️ सैनिक स्कूल (9वी प्रवेश)', '🎖️ Sainik School (Class 9)', /^(?=.*(AISSEE|sainik|सैनिक))(?=.*(9\s*(th|वी)|Class\s*9))/i), ex('rimc', '🎖️ RIMC', '🎖️ RIMC', /RIMC/i)] }] },
     { id: 'gov', mr: '🏛️ सरकारी स्पर्धा परीक्षा', en: '🏛️ Government exams', adult: true, kids: [
       { id: 'teach', mr: '👩‍🏫 शिक्षक पात्रता / भरती', en: '👩‍🏫 Teaching exams', kids: [
         ex('tet', '👩‍🏫 MAHA TET', '👩‍🏫 MAHA TET', /MAHA\s*TET/i, { parts: TET_PARTS }), ex('ctet', '👩‍🏫 CTET', '👩‍🏫 CTET', /\bCTET\b/i), ex('tait', '👩‍🏫 TAIT', '👩‍🏫 TAIT', /\bTAIT\b/i)] },
@@ -434,9 +437,6 @@
     { id: 'ent', mr: '🎯 प्रवेश परीक्षा', en: '🎯 Entrance exams', kids: [
       { id: 'eng', mr: '⚙️ इंजिनिअरिंग', en: '⚙️ Engineering', adult: true, kids: [ex('jee', '⚙️ JEE Main', '⚙️ JEE Main', /\bJEE\b/i), ex('cetpcm', '🔬 MHT-CET PCM', '🔬 MHT-CET PCM', /MHT.*PCM/i)] },
       { id: 'med', mr: '🩺 मेडिकल', en: '🩺 Medical', adult: true, kids: [ex('neet', '🩺 NEET UG', '🩺 NEET UG', /NEET/i), ex('cetpcb', '🧬 MHT-CET PCB', '🧬 MHT-CET PCB', /MHT.*PCB/i)] },
-      { id: 'def', mr: '🎖️ सैनिक / निवासी शाळा', en: '🎖️ Defence & residential schools', kids: [
-        ex('ais6', '🎖️ सैनिक स्कूल (6वी प्रवेश)', '🎖️ Sainik School (Class 6)', /^(?=.*(AISSEE|sainik|सैनिक))(?!.*(9\s*(th|वी)|Class\s*9))/i),
-        ex('ais9', '🎖️ सैनिक स्कूल (9वी प्रवेश)', '🎖️ Sainik School (Class 9)', /^(?=.*(AISSEE|sainik|सैनिक))(?=.*(9\s*(th|वी)|Class\s*9))/i), ex('rimc', '🎖️ RIMC', '🎖️ RIMC', /RIMC/i)] },
       { id: 'oth', mr: '📌 इतर प्रवेश परीक्षा', en: '📌 Other entrance exams', adult: true, kids: [ex('cuet', '📌 CUET', '📌 CUET', /CUET/i)] }] },
   ];
   // every node by id, with its parent path; the leaf of a course; leftover courses (matched by no leaf) go to "📌 इतर courses"
