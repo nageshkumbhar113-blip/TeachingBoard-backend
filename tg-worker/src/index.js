@@ -688,6 +688,20 @@ export default {
         } catch (e) { console.log('update', e?.message); }
         return new Response('ok');   // always 200: Telegram would send the same update again and again
       }
+      // 🔴 a YouTube live just started (the PC's live tool, owner 2026-12-24): "Live now" + the link in that course's channel
+      if (path === '/live' && req.method === 'POST') {
+        if (!env.LIVE_KEY || req.headers.get('x-live-key') !== env.LIVE_KEY) return json(env, { error: 'no' }, 401);
+        const b = await req.json().catch(() => ({}));
+        const ch = channels(env).filter(([k]) => k === b.course).map(([, c]) => c);
+        const vid = String(b.vid || ''); if (!ch.length || !/^[\w-]{11}$/.test(vid)) return json(env, { ok: false, sent: 0 });
+        const en = /-en$/.test(String(b.course || ''));
+        const esc = s => String(s || '').replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])).slice(0, 200);
+        const text = en ? `🔴 <b>LIVE now</b> — ${esc(b.title)}\nSolve with us, write your answers in the comments!\n▶ https://youtu.be/${vid}\n\n📝 Free test: send TEST on WhatsApp — wa.me/919226719313`
+          : `🔴 <b>आत्ता LIVE</b> — ${esc(b.title)}\nआमच्यासोबत सोडवा, उत्तर comment मध्ये लिहा!\n▶ https://youtu.be/${vid}\n\n📝 मोफत टेस्ट: WhatsApp वर TEST पाठवा — wa.me/919226719313`;
+        let sent = 0; const err = [];
+        for (const c of [...new Set(ch)]) { try { const r = await tg(env, 'sendMessage', { chat_id: c, text, parse_mode: 'HTML' }); if (r.ok) sent++; else err.push(`${c}: ${r.description || r.status}`); } catch (e) { err.push(`${c}: ${e?.message}`); } }
+        return json(env, { ok: true, sent, err });
+      }
       if ((path === '/t' || path === '/tg-test') && req.method === 'GET') return new Response(PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
       if (path === '/t/courses' && req.method === 'GET') return json(env, await courses(env));
       if (path.startsWith('/card/') && req.method === 'GET') {   // a card picture for Telegram's photo_url (inline share)
