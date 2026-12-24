@@ -59,7 +59,9 @@
     // owner 2026-12-19: 4थी / 7वी शिष्यवृत्ती and AISSEE are the courses to sell (classes added in Admin after the app is published;
     // each page needs its exam in Admin › Site / Exams with that slug and the class linked). English / Semi medium parents get the same Marathi page (it says the course is in their medium too).
     tourPages: [[/AISSEE|sainik|सैनिक/i, 'aissee-6'], [/^(?=.*(scholar|शिष्य))(?=.*((^|\D)4\s*(th|थी)|चौथी))/i, 'mh-scholarship-4'],
-      [/^(?=.*(scholar|शिष्य))(?=.*((^|\D)7\s*(th|वी)|सातवी))/i, 'mh-scholarship-7'], [/NMMS/i, 'nmms']],
+      [/^(?=.*(scholar|शिष्य))(?=.*((^|\D)7\s*(th|वी)|सातवी))/i, 'mh-scholarship-7'], [/NMMS/i, 'nmms'],
+      // owner 2026-12-24: MAHA TET (3 papers) and MHT-CET (PCM + PCB, one page) got their talking info pages too
+      [/MAHA\s*TET.*(गणित|Math)/i, 'mahatet-2-ms'], [/MAHA\s*TET.*(सामाजिक|Social)/i, 'mahatet-2-ss'], [/MAHA\s*TET/i, 'mahatet-1'], [/MHT[\s-]*CET/i, 'mht-cet']],
     demo: false,                  // true only in the demo page: the महा-Test result comes from the timeline, not from the server
   };
 
