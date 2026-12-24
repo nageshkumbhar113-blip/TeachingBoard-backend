@@ -403,24 +403,30 @@
   // names, so a new course falls into its place by itself; no list ever has more than 10 buttons (WhatsApp's limit).
   const med3 = c => (/सेमी|semi/i.test(String(c || '')) ? 'semi' : medOf(c));
   const MED_LBL = { mr: ['मराठी माध्यम', 'Marathi medium'], semi: ['सेमी इंग्रजी', 'Semi English'], en: ['English Medium', 'English Medium'] };
-  const COMP = [   // the competitive / entrance exams, in this order
-    { id: 'sch4', rx: /(^|\D)4\s*(th|थी)|चौथी/i, need: /scholar|शिष्य/i, mr: '🎓 4थी शिष्यवृत्ती', en: '🎓 4th Scholarship' },
-    { id: 'sch7', rx: /(^|\D)7\s*(th|वी)|सातवी/i, need: /scholar|शिष्य/i, mr: '🎓 7वी शिष्यवृत्ती', en: '🎓 7th Scholarship' },
-    { id: 'nmms', rx: /NMMS/i, mr: '📘 8वी NMMS', en: '📘 8th NMMS' },
-    { id: 'sainik', rx: /AISSEE|sainik|सैनिक/i, mr: '🎖️ सैनिक स्कूल (6वी प्रवेश)', en: '🎖️ Sainik School (Class 6)' },
-    { id: 'cet', rx: /MHT[\s-]*CET/i, adult: true, mr: '🔬 MHT-CET (12वी विज्ञान)', en: '🔬 MHT-CET (12th Science)',
+  // the exams (owner 2026-12-24): school exams sit under 🏫 शाळा › 🎓 शालेय स्पर्धा परीक्षा; TET / MHT-CET under 🏆 स्पर्धा / प्रवेश परीक्षा
+  const COMP = [
+    { id: 'sch4', top: 'school', sec: 'scomp', rx: /(^|\D)4\s*(th|थी)|चौथी/i, need: /scholar|शिष्य/i, mr: '🎓 4थी शिष्यवृत्ती', en: '🎓 4th Scholarship' },
+    { id: 'sch7', top: 'school', sec: 'scomp', rx: /(^|\D)7\s*(th|वी)|सातवी/i, need: /scholar|शिष्य/i, mr: '🎓 7वी शिष्यवृत्ती', en: '🎓 7th Scholarship' },
+    { id: 'nmms', top: 'school', sec: 'scomp', rx: /NMMS/i, mr: '📘 8वी NMMS', en: '📘 8th NMMS' },
+    { id: 'sainik', top: 'school', sec: 'scomp', rx: /AISSEE|sainik|सैनिक/i, mr: '🎖️ सैनिक स्कूल (6वी प्रवेश)', en: '🎖️ Sainik School (Class 6)' },
+    { id: 'cet', top: 'comp', rx: /MHT[\s-]*CET/i, adult: true, mr: '🔬 MHT-CET (12वी विज्ञान)', en: '🔬 MHT-CET (12th Science)',
       parts: [{ id: 'pcm', rx: /PCM/i, mr: 'PCM (गणित)', en: 'PCM (Maths)' }, { id: 'pcb', rx: /PCB/i, mr: 'PCB (Biology)', en: 'PCB (Biology)' }] },
-    { id: 'tet', rx: /MAHA\s*TET|\bTET\b/i, adult: true, mr: '👩‍🏫 MAHATET (शिक्षक पात्रता)', en: '👩‍🏫 MAHATET (Teachers)',
+    { id: 'tet', top: 'comp', rx: /MAHA\s*TET|\bTET\b/i, adult: true, mr: '👩‍🏫 MAHATET (शिक्षक पात्रता)', en: '👩‍🏫 MAHATET (Teachers)',
       parts: [{ id: 'p1', rx: /(Paper|पेपर)\s*1/i, mr: 'पेपर 1 (1ली–5वी)', en: 'Paper 1 (Classes 1–5)' }, { id: 'ms', rx: /Maths|गणित/i, mr: 'पेपर 2 गणित-विज्ञान', en: 'Paper 2 Maths-Science' },
         { id: 'ss', rx: /Social|सामाजिक/i, mr: 'पेपर 2 सामाजिक शास्त्रे', en: 'Paper 2 Social Science' }] },
   ];
   const classNo = c => { const m = String(c || '').match(/(?:^|\D)(\d{1,2})\s*(st|nd|rd|th|ली|री|थी|वी)/i); return m ? +m[1] : 0; };
-  // the family of a course: a competitive exam, or a school class ("c9"), or "other"
-  const famOf = c => { const f = COMP.find(x => x.rx.test(String(c || '')) && (!x.need || x.need.test(String(c || '')))); if (f) return { top: 'comp', ...f };
-    const n = classNo(c); return n ? { top: 'school', id: 'c' + n, mr: `📗 ${n}${n === 1 ? 'ली' : n === 2 ? 'री' : n === 3 ? 'री' : n === 4 ? 'थी' : 'वी'}`, en: `📗 Class ${n}`, n } : { top: 'school', id: 'other', mr: '📗 इतर', en: '📗 Other' }; };
+  const ordMr = n => `${n}${n === 1 ? 'ली' : n === 2 || n === 3 ? 'री' : n === 4 ? 'थी' : 'वी'}`;
+  const regFam = n => ({ top: 'school', sec: 'reg', id: 'c' + n, mr: `📗 ${ordMr(n)}`, en: `📗 Class ${n}`, n });
+  // the family of a course: an exam, or a regular school class ("c9"), or "other"
+  const famOf = c => { const f = COMP.find(x => x.rx.test(String(c || '')) && (!x.need || x.need.test(String(c || '')))); if (f) return f;
+    const n = classNo(c); return n ? regFam(n) : { top: 'school', sec: 'reg', id: 'other', mr: '📗 इतर', en: '📗 Other', n: 99 }; };
   const groupOf = c => famOf(c);   // (older name)
   const TOP = [{ id: 'school', mr: '🏫 शाळा (1ली–12वी)', en: '🏫 School (1–12)' }, { id: 'comp', mr: '🏆 स्पर्धा / प्रवेश परीक्षा', en: '🏆 Competitive exams' }];
-  const SOON = { school: { mr: '🔜 इतर इयत्ता (लवकरच)', en: '🔜 Other classes (soon)' }, comp: { mr: '🔜 नवोदय, RMS, JEE, NEET…', en: '🔜 Navodaya, RMS, JEE, NEET…' } };
+  // 🏫 शाळा: two parts (owner 2026-12-24) — the regular classes 6वी–10वी (मराठी / सेमी / English) and the school exams
+  const SEC = [{ id: 'reg', mr: '📗 Regular batch (6वी–10वी)', en: '📗 Regular batch (6th–10th)' }, { id: 'scomp', mr: '🎓 शालेय स्पर्धा परीक्षा', en: '🎓 School competitive exams' }];
+  const REG_CLASSES = [6, 7, 8, 9, 10];   // always shown; a class with no course yet → "लवकरच" + the demand
+  const SOON = { reg: { mr: '🔜 इतर इयत्ता (लवकरच)', en: '🔜 Other classes (soon)' }, scomp: { mr: '🔜 नवोदय, RMS, RIMC…', en: '🔜 Navodaya, RMS, RIMC…' }, comp: { mr: '🔜 JEE, NEET, पोलीस भरती…', en: '🔜 JEE, NEET, Police…' } };
   // the course of a video's message "(YT|IG <key>-<lang>-<lesson>-<test>)" (tools/yt-live recJob code): one course only, else null
   const VIDEO_KEY = { sch4: /(^|\D)4(th|थी)/i, sch7: /(^|\D)7(th|वी)/i, nmms8: /NMMS/i, aissee6: /AISSEE/i, tet1: /MAHATET.*(Paper|पेपर)\s*1/i,
     tet2ms: /MAHATET.*(Maths|गणित)/i, tet2ss: /MAHATET.*(Social|सामाजिक)/i, mhtpcm: /MHT.*PCM/i, mhtpcb: /MHT.*PCB/i };
@@ -434,18 +440,26 @@
   const isAdult = lead => !!(lead.cls && famOf(lead.cls).adult);
   const all = lead => (lead.courses || []).map((c, i) => ({ c, i, f: famOf(c) }));
   const BACK = lead => ({ id: 'up:', label: lead.med === 'en' ? '⬅ Back' : '⬅ मागे' });
-  // the buttons of the step the family is on (lead.top → lead.fam → lead.part → the medium)
+  // the buttons of the step the family is on (top → sec (शाळा only) → fam → part → the medium)
   function clsButtons(lead) {
     const en = lead.med === 'en', L = x => (en ? x.en : x.mr), A = all(lead);
     const tops = TOP.filter(t => A.some(x => x.f.top === t.id));
     if (!lead.top && tops.length === 1) lead.top = tops[0].id;   // one kind of course only: straight to its list
     if (!lead.top) return tops.map(t => ({ id: 'top:' + t.id, label: L(t) }));
+    if (lead.top === 'school' && !lead.sec) {
+      const secs = SEC.filter(s => s.id === 'reg' || A.some(x => x.f.sec === s.id));
+      if (secs.length > 1) return [...secs.map(s => ({ id: 'sec:' + s.id, label: L(s) })), ...(tops.length > 1 ? [BACK(lead)] : [])];
+      lead.sec = secs[0].id;
+    }
     if (!lead.fam) {
-      const fams = []; for (const x of A) if (x.f.top === lead.top && !fams.some(f => f.id === x.f.id)) fams.push(x.f);
-      if (lead.top === 'school') fams.sort((a, b) => (a.n || 99) - (b.n || 99)); else fams.sort((a, b) => COMP.findIndex(c => c.id === a.id) - COMP.findIndex(c => c.id === b.id));
-      return [...fams.slice(0, 8).map(f => ({ id: 'fam:' + f.id, label: L(f) })), { id: 'soon:' + lead.top, label: L(SOON[lead.top]) }, BACK(lead)];
+      const where = lead.top === 'school' ? lead.sec : 'comp';
+      let fams = []; for (const x of A) if (x.f.top === lead.top && (lead.top !== 'school' || x.f.sec === lead.sec) && !fams.some(f => f.id === x.f.id)) fams.push(x.f);
+      if (where === 'reg') { for (const n of REG_CLASSES) if (!fams.some(f => f.n === n)) fams.push(regFam(n)); fams.sort((a, b) => a.n - b.n); }
+      else fams.sort((a, b) => COMP.findIndex(c => c.id === a.id) - COMP.findIndex(c => c.id === b.id));
+      return [...fams.slice(0, 8).map(f => ({ id: 'fam:' + f.id, label: L(f) })), { id: 'soon:' + where, label: L(SOON[where]) }, BACK(lead)];
     }
     let C = A.filter(x => x.f.id === lead.fam); const fam = C[0] && C[0].f;
+    if (!C.length) return [BACK(lead)];   // a class with no course yet (the handler says "लवकरच")
     if (fam && fam.parts && !lead.part) {
       const ps = fam.parts.filter(p => C.some(x => p.rx.test(x.c)));
       if (ps.length > 1) return [...ps.map(p => { const one = C.filter(x => p.rx.test(x.c)); return one.length === 1 ? { id: 'cls:' + one[0].i, label: L(p) } : { id: 'part:' + p.id, label: L(p) }; }), BACK(lead)];
@@ -456,7 +470,8 @@
   }
   const clsAsk = lead => { const en = lead.med === 'en';
     if (!lead.top) return '';
-    if (!lead.fam) return lead.top === 'school' ? (en ? '\nWhich class? 👇' : '\nकोणती इयत्ता? 👇') : (en ? '\nWhich exam? 👇' : '\nकोणती परीक्षा? 👇');
+    if (lead.top === 'school' && !lead.sec) return en ? '\nRegular school study or a school competitive exam? 👇' : '\nशाळेचा नियमित अभ्यास की शालेय स्पर्धा परीक्षा? 👇';
+    if (!lead.fam) return lead.sec === 'reg' ? (en ? '\nWhich class? 👇' : '\nकोणती इयत्ता? 👇') : (en ? '\nWhich exam? 👇' : '\nकोणती परीक्षा? 👇');
     const b = clsButtons(lead); return b.some(x => /^part:/.test(x.id)) || (b.length > 2 && b.every(x => !/माध्यम|Medium|सेमी|Semi/.test(x.label))) ? (en ? '\nWhich one? 👇' : '\nकोणता? 👇') : (en ? '\nWhich medium? 👇' : '\nकोणतं माध्यम? 👇'); };
   const TEACHER_BTN = { id: 'teacher', label: '👩‍🏫 मी शिक्षक / Tuition' };
   // "मी शिक्षक आहे", "sir mi teacher ahe", "tuition ghetat" — a teacher, not a parent
@@ -610,18 +625,25 @@
       const ask = () => wa(lead, now, clsAsk(lead).trim() || (lead.med === 'en' ? 'Which Test Series? 👇' : 'कोणती Test Series? 👇'), clsButtons(lead));
       const md = /^med:(mr|en)$/.test(t) ? t.slice(4) : '';   // an older message's medium button: remembered, then the tree
       if (md) { lead.med = md; out.push(log('CRM', `माध्यम निवडलं: ${md === 'en' ? 'English' : 'मराठी / सेमी'}.`)); out.push(ask()); return out; }
-      const st = t.match(/^(top|fam|part|up|soon):(\w*)$/);
+      const st = t.match(/^(top|sec|fam|part|up|soon):(\w*)$/);
       if (st) {
         const [, k, v] = st;
-        if (k === 'up') { if (lead.part) lead.part = null; else if (lead.fam) lead.fam = null; else lead.top = null; }
-        else if (k === 'top') { lead.top = v; lead.fam = null; lead.part = null; }
-        else if (k === 'fam') { lead.fam = v; lead.part = null; if (!lead.top) lead.top = (all(lead).find(x => x.f.id === v) || {}).f?.top || null; }
+        if (k === 'up') { if (lead.part) lead.part = null; else if (lead.fam) lead.fam = null; else if (lead.sec) lead.sec = null; else lead.top = null; }
+        else if (k === 'top') { lead.top = v; lead.sec = null; lead.fam = null; lead.part = null; }
+        else if (k === 'sec') { lead.sec = v; lead.fam = null; lead.part = null; }
+        else if (k === 'fam') { lead.fam = v; lead.part = null; const f = (all(lead).find(x => x.f.id === v) || {}).f; if (f) { lead.top = f.top; lead.sec = f.sec || null; } }
         else if (k === 'part') lead.part = v;
         else if (k === 'soon') {   // a course that is not ready yet: the demand goes to the team
-          out.push(log('CRM', `🙋 मागणी: ${v === 'school' ? 'इतर इयत्ता' : 'नवोदय / RMS / JEE / NEET…'} (लवकरच यादीतून).`));
+          out.push(log('CRM', `🙋 मागणी: ${{ reg: 'इतर इयत्ता', scomp: 'नवोदय / RMS / RIMC', comp: 'JEE / NEET / भरती' }[v] || v} (लवकरच यादीतून).`));
           out.push(wa(lead, now, lead.med === 'en' ? '🙏 Coming soon — we will tell you here the day it starts.\nWhich course do you want? Write its name (e.g. 8th Navodaya), or pick one below 👇' : '🙏 हा course लवकरच येत आहे — सुरू झाला की इथेच कळवू.\nकोणता course हवा ते लिहा (उदा. नवोदय 6वी), किंवा खालच्यापैकी निवडा 👇', clsButtons(lead))); return out;
         }
-        out.push(log('CRM', `Course tree: ${[lead.top, lead.fam, lead.part].filter(Boolean).join(' → ') || 'सुरुवात'}.`));
+        // a regular class with no course yet (6वी–8वी today): "लवकरच", the demand noted, back to the classes
+        if (k === 'fam' && !all(lead).some(x => x.f.id === v)) {
+          const n = +String(v).slice(1); lead.fam = null;
+          out.push(log('CRM', `🙋 मागणी: ${ordMr(n)} Regular batch (अजून नाही).`));
+          out.push(wa(lead, now, lead.med === 'en' ? `🙏 Class ${n} regular batch is coming soon — we will tell you here.\nAnother class? 👇` : `🙏 ${ordMr(n)} चा Regular batch लवकरच सुरू होत आहे — सुरू झाला की इथेच कळवू.\nदुसरी इयत्ता? 👇`, clsButtons(lead))); return out;
+        }
+        out.push(log('CRM', `Course tree: ${[lead.top, lead.sec, lead.fam, lead.part].filter(Boolean).join(' → ') || 'सुरुवात'}.`));
         // one course only left → it is the choice (no button needed)
         const b = clsButtons(lead).filter(x => x.id !== 'up:');
         if (lead.fam && b.length === 1 && /^cls:/.test(b[0].id)) t = b[0].id; else { out.push(ask()); return out; }
@@ -630,7 +652,7 @@
       if (!/^cls:/.test(t) && t.length < 25 && !(lead.courses || []).some(x => x.toLowerCase() === t.toLowerCase())) {
         const f = COMP.find(x => x.rx.test(t)) || (classNo(t + ' ') && all(lead).find(x => x.f.n === classNo(t + ' '))?.f) || null;
         const has = f && all(lead).find(x => x.f.id === f.id);
-        if (has) { lead.top = has.f.top; lead.fam = has.f.id; lead.part = null; out.push(log('CRM', `लिहिलं "${t}" → ${has.f.mr}.`)); const b = clsButtons(lead).filter(x => x.id !== 'up:');
+        if (has) { lead.top = has.f.top; lead.sec = has.f.sec || null; lead.fam = has.f.id; lead.part = null; out.push(log('CRM', `लिहिलं "${t}" → ${has.f.mr}.`)); const b = clsButtons(lead).filter(x => x.id !== 'up:');
           if (b.length === 1 && /^cls:/.test(b[0].id)) t = b[0].id; else { out.push(ask()); return out; } }
       }
       if (!/^cls:/.test(t) && SOON_RX.test(t) && !(lead.courses || []).some(x => x.toLowerCase() === t.toLowerCase())) {

@@ -14,13 +14,18 @@ const fresh = g => { const l = W.createLead({ gid: g, name: '', cls: '', courses
 let [lead, m] = fresh('DDDD111111');
 ok(m.buttons.map(b => b.id).join() === 'top:school,top:comp,teacher' && !/पाल्याची/.test(m.text), 'first: 🏫 शाळा | 🏆 स्पर्धा | 👩‍🏫 शिक्षक', JSON.stringify(m.buttons));
 m = wa(W.inbound(lead, 'top:comp', now)).pop();
-ok(m.buttons.map(b => b.id).join() === 'fam:sch4,fam:sch7,fam:nmms,fam:sainik,fam:cet,fam:tet,soon:comp,up:', 'स्पर्धा: 4थी, 7वी, NMMS, सैनिक, CET, TET, लवकरच, मागे', JSON.stringify(m.buttons.map(b => b.label)));
+ok(m.buttons.map(b => b.id).join() === 'fam:cet,fam:tet,soon:comp,up:', 'स्पर्धा / प्रवेश: CET, TET, लवकरच, मागे', JSON.stringify(m.buttons.map(b => b.label)));
+W.inbound(lead, 'up:', now);
+m = wa(W.inbound(lead, 'top:school', now)).pop();
+ok(m.buttons.map(b => b.id).join() === 'sec:reg,sec:scomp,up:' && /शालेय स्पर्धा/.test(m.text), 'शाळा: 📗 Regular batch | 🎓 शालेय स्पर्धा परीक्षा', JSON.stringify(m.buttons) + m.text);
+m = wa(W.inbound(lead, 'sec:scomp', now)).pop();
+ok(m.buttons.map(b => b.id).join() === 'fam:sch4,fam:sch7,fam:nmms,fam:sainik,soon:scomp,up:', 'शालेय स्पर्धा: 4थी, 7वी, NMMS, सैनिक, लवकरच, मागे', JSON.stringify(m.buttons.map(b => b.label)));
 m = wa(W.inbound(lead, 'fam:sch4', now)).pop();
 ok(m.buttons.length === 4 && /मराठी माध्यम/.test(m.buttons[0].label + m.buttons[1].label + m.buttons[2].label) && /माध्यम/.test(m.text), '4थी: the 3 mediums + मागे, "कोणतं माध्यम?"', JSON.stringify(m.buttons) + m.text);
 let out = W.inbound(lead, m.buttons.find(b => /^मराठी/.test(b.label)).id, now);
 ok(lead.cls === courses[3] && /mh-scholarship-4/.test(texts(out)), '4थी मराठी → set, info page', lead.cls);
 
-[lead] = fresh('DDDD222222'); W.inbound(lead, 'top:comp', now);
+[lead] = fresh('DDDD222222'); W.inbound(lead, 'top:school', now); W.inbound(lead, 'sec:scomp', now);
 out = W.inbound(lead, 'fam:nmms', now);
 ok(lead.cls === courses[8], 'NMMS (one course): set at once, no medium asked', lead.cls);
 
@@ -39,8 +44,14 @@ out = W.inbound(lead, m.buttons.find(b => /मराठी/.test(b.label)).id, n
 ok(lead.cls === courses[18] && /मित्रांना/.test(texts(out)) && !/पाल्याला/.test(texts(out)), 'TET सामाजिक मराठी → set, "तुम्ही" words', texts(out));
 
 [lead] = fresh('DDDD555555');
-m = wa(W.inbound(lead, 'top:school', now)).pop();
-ok(m.buttons.map(b => b.id).join() === 'fam:c9,fam:c10,soon:school,up:', 'शाळा: 9वी, 10वी, लवकरच, मागे', JSON.stringify(m.buttons.map(b => b.label)));
+W.inbound(lead, 'top:school', now);
+m = wa(W.inbound(lead, 'sec:reg', now)).pop();
+ok(m.buttons.map(b => b.id).join() === 'fam:c6,fam:c7,fam:c8,fam:c9,fam:c10,soon:reg,up:', 'Regular: 6वी–10वी, लवकरच, मागे', JSON.stringify(m.buttons.map(b => b.label)));
+let o7 = W.inbound(lead, 'fam:c7', now);
+ok(/7वी चा Regular batch लवकरच/.test(texts(o7)) && !lead.cls && JSON.stringify(o7).includes('मागणी'), '7वी Regular (no course yet) → लवकरच + demand, classes again', texts(o7));
+m = wa(W.inbound(lead, 'fam:c10', now)).pop();
+ok(m.buttons.length === 3 && /माध्यम/.test(m.text), '10वी: सेमी / English + मागे', JSON.stringify(m.buttons));
+W.inbound(lead, 'up:', now); W.inbound(lead, 'up:', now);
 m = wa(W.inbound(lead, 'up:', now)).pop();
 ok(m.buttons.map(b => b.id).join() === 'top:school,top:comp', '⬅ मागे → the first two again', JSON.stringify(m.buttons));
 out = W.inbound(lead, 'soon:comp', now);
@@ -58,7 +69,7 @@ function walk(l, id, depth) {
   const o = W.inbound(l, id, now), b = (wa(o).pop() || {}).buttons || []; maxB = Math.max(maxB, b.length);
   if (l.cls) { reached.add(l.cls); return; }
   if (depth > 5) return;
-  for (const x of b) if (/^(top|fam|part|cls):/.test(x.id)) walk(JSON.parse(JSON.stringify(l)), x.id, depth + 1);
+  for (const x of b) if (/^(top|sec|fam|part|cls):/.test(x.id)) walk(JSON.parse(JSON.stringify(l)), x.id, depth + 1);
 }
 [lead, m] = fresh('EEEE111111'); for (const b of m.buttons.filter(b => /^top:/.test(b.id))) walk(JSON.parse(JSON.stringify(lead)), b.id, 0);
 ok(courses.every(c => reached.has(c)), `all ${courses.length} courses reachable by buttons`, courses.filter(c => !reached.has(c)).join(', '));
