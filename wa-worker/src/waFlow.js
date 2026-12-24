@@ -480,6 +480,7 @@
       if (ps.length > 1) return [...ps.map(p => { const one = C.filter(x => p.rx.test(x.c)); return one.length === 1 ? { id: 'cls:' + one[0].i, label: L(p) } : { id: 'part:' + p.id, label: L(p) }; }), BACK(lead)];
     }
     if (here.parts && lead.part) { const p = here.parts.find(q => q.id === lead.part); if (p) C = C.filter(x => p.rx.test(x.c)); }
+    const MO = { mr: 0, semi: 1, en: 2 }; C = [...C].sort((a, b) => MO[med3(a.c)] - MO[med3(b.c)]);   // always मराठी → सेमी → English
     return [...C.slice(0, 9).map(x => ({ id: 'cls:' + x.i, label: C.length > 1 ? MED_LBL[med3(x.c)][en ? 1 : 0] : cleanName(x.c) })), BACK(lead)];
   }
   const clsAsk = lead => { const en = lead.med === 'en', path = lead.path || [], here = path.length ? NODES[path[path.length - 1]] : null;
