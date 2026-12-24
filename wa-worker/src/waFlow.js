@@ -394,43 +394,70 @@
   // both, then only that medium's courses; the school exams not ready yet are named as "लवकरच" (a parent who asks
   // for one hears it is coming and the team sees the demand)
   const medOf = c => (/english\s*medium|\(english/i.test(String(c || '')) ? 'en' : 'mr');
-  const needMed = lead => !lead.med && new Set((lead.courses || []).map(medOf)).size > 1;
+  const needMed = () => false;   // (2026-12-24) the medium is asked last, only where a course has more than one
   const MED_BTNS = [{ id: 'med:mr', label: 'मराठी / सेमी माध्यम' }, { id: 'med:en', label: 'English Medium' }];
-  // owner 2026-12-24: NMMS runs now — no more "लवकरच"
-  const SOON_LINE = '\n🔜 लवकरच: नवोदय (6वी व 9वी), सैनिक स्कूल AISSEE (9वी), RMS, RIMC';
-  const SOON_RX = /navodaya|नवोदय|jnv|\brms\b|rimc|मिलिटरी|military|9\s*(वी|th)|lateral/i;
-  // 🗂️ course groups (owner 2026-12-24): WhatsApp shows at most 10 buttons, the courses are more → first the group, then
-  // its courses (no course is ever cut off, new courses fall into their group by name). The first match wins; school = the rest.
-  const GROUPS = [
-    { id: 'tet', rx: /MAHA\s*TET|\bTET\b|शिक्षक पात्रता/i, mr: '👩‍🏫 MAHATET (शिक्षक पात्रता)', en: '👩‍🏫 MAHATET (Teacher Eligibility)', adult: true },
-    { id: 'cet', rx: /MHT[\s-]*CET|\bCET\b/i, mr: '🔬 MHT-CET (12वी विज्ञान)', en: '🔬 MHT-CET (12th Science)', adult: true },
-    { id: 'sainik', rx: /AISSEE|sainik|सैनिक/i, mr: '🎖️ सैनिक स्कूल (AISSEE)', en: '🎖️ Sainik School (AISSEE)' },
-    { id: 'school', rx: /./, mr: '🏫 शाळा / शिष्यवृत्ती / NMMS', en: '🏫 School / Scholarship / NMMS' },
+  const SOON_LINE = '';
+  const SOON_RX = /navodaya|नवोदय|jnv|\brms\b|rimc|मिलिटरी|military|lateral|jee|neet|cuet|\bnda\b|पोलीस|police|tait|ctet|mpsc|तलाठी/i;
+  // 🌳 the course tree (owner 2026-12-24): 🏫 शाळा (1ली–12वी) | 🏆 स्पर्धा व प्रवेश परीक्षा → the exam / the class →
+  // (part: TET paper, PCM / PCB) → the medium, only when there is more than one → the course. Built from the Admin's course
+  // names, so a new course falls into its place by itself; no list ever has more than 10 buttons (WhatsApp's limit).
+  const med3 = c => (/सेमी|semi/i.test(String(c || '')) ? 'semi' : medOf(c));
+  const MED_LBL = { mr: ['मराठी माध्यम', 'Marathi medium'], semi: ['सेमी इंग्रजी', 'Semi English'], en: ['English Medium', 'English Medium'] };
+  const COMP = [   // the competitive / entrance exams, in this order
+    { id: 'sch4', rx: /(^|\D)4\s*(th|थी)|चौथी/i, need: /scholar|शिष्य/i, mr: '🎓 4थी शिष्यवृत्ती', en: '🎓 4th Scholarship' },
+    { id: 'sch7', rx: /(^|\D)7\s*(th|वी)|सातवी/i, need: /scholar|शिष्य/i, mr: '🎓 7वी शिष्यवृत्ती', en: '🎓 7th Scholarship' },
+    { id: 'nmms', rx: /NMMS/i, mr: '📘 8वी NMMS', en: '📘 8th NMMS' },
+    { id: 'sainik', rx: /AISSEE|sainik|सैनिक/i, mr: '🎖️ सैनिक स्कूल (6वी प्रवेश)', en: '🎖️ Sainik School (Class 6)' },
+    { id: 'cet', rx: /MHT[\s-]*CET/i, adult: true, mr: '🔬 MHT-CET (12वी विज्ञान)', en: '🔬 MHT-CET (12th Science)',
+      parts: [{ id: 'pcm', rx: /PCM/i, mr: 'PCM (गणित)', en: 'PCM (Maths)' }, { id: 'pcb', rx: /PCB/i, mr: 'PCB (Biology)', en: 'PCB (Biology)' }] },
+    { id: 'tet', rx: /MAHA\s*TET|\bTET\b/i, adult: true, mr: '👩‍🏫 MAHATET (शिक्षक पात्रता)', en: '👩‍🏫 MAHATET (Teachers)',
+      parts: [{ id: 'p1', rx: /(Paper|पेपर)\s*1/i, mr: 'पेपर 1 (1ली–5वी)', en: 'Paper 1 (Classes 1–5)' }, { id: 'ms', rx: /Maths|गणित/i, mr: 'पेपर 2 गणित-विज्ञान', en: 'Paper 2 Maths-Science' },
+        { id: 'ss', rx: /Social|सामाजिक/i, mr: 'पेपर 2 सामाजिक शास्त्रे', en: 'Paper 2 Social Science' }] },
   ];
-  const groupOf = c => GROUPS.find(g => g.rx.test(String(c || ''))) || GROUPS[GROUPS.length - 1];
+  const classNo = c => { const m = String(c || '').match(/(?:^|\D)(\d{1,2})\s*(st|nd|rd|th|ली|री|थी|वी)/i); return m ? +m[1] : 0; };
+  // the family of a course: a competitive exam, or a school class ("c9"), or "other"
+  const famOf = c => { const f = COMP.find(x => x.rx.test(String(c || '')) && (!x.need || x.need.test(String(c || '')))); if (f) return { top: 'comp', ...f };
+    const n = classNo(c); return n ? { top: 'school', id: 'c' + n, mr: `📗 ${n}${n === 1 ? 'ली' : n === 2 ? 'री' : n === 3 ? 'री' : n === 4 ? 'थी' : 'वी'}`, en: `📗 Class ${n}`, n } : { top: 'school', id: 'other', mr: '📗 इतर', en: '📗 Other' }; };
+  const groupOf = c => famOf(c);   // (older name)
+  const TOP = [{ id: 'school', mr: '🏫 शाळा (1ली–12वी)', en: '🏫 School (1–12)' }, { id: 'comp', mr: '🏆 स्पर्धा / प्रवेश परीक्षा', en: '🏆 Competitive exams' }];
+  const SOON = { school: { mr: '🔜 इतर इयत्ता (लवकरच)', en: '🔜 Other classes (soon)' }, comp: { mr: '🔜 नवोदय, RMS, JEE, NEET…', en: '🔜 Navodaya, RMS, JEE, NEET…' } };
   // the course of a video's message "(YT|IG <key>-<lang>-<lesson>-<test>)" (tools/yt-live recJob code): one course only, else null
   const VIDEO_KEY = { sch4: /(^|\D)4(th|थी)/i, sch7: /(^|\D)7(th|वी)/i, nmms8: /NMMS/i, aissee6: /AISSEE/i, tet1: /MAHATET.*(Paper|पेपर)\s*1/i,
     tet2ms: /MAHATET.*(Maths|गणित)/i, tet2ss: /MAHATET.*(Social|सामाजिक)/i, mhtpcm: /MHT.*PCM/i, mhtpcb: /MHT.*PCB/i };
   function fromVideo(lead, raw) {
     const m = String(raw || '').match(/\((YT|IG)\s+([a-z0-9]+)-(mr|en|semi)-[\w-]*\)/i); if (!m) return null;
     const rx = VIDEO_KEY[m[2].toLowerCase()], lang = m[3].toLowerCase(); if (!rx) return null;
-    const hit = (lead.courses || []).filter(c => rx.test(c) && (lang === 'en' ? medOf(c) === 'en' : medOf(c) === 'mr' && (lang === 'semi') === /सेमी|semi/i.test(c)));
+    const hit = (lead.courses || []).filter(c => rx.test(c) && med3(c) === lang);
     return hit.length === 1 ? { c: hit[0], src: m[1].toUpperCase(), code: `${m[2]}-${m[3]}` } : null;
   }
   const enOf = lead => (lead.med ? lead.med === 'en' : !!lead.cls && medOf(lead.cls) === 'en');
-  const isAdult = lead => !!(lead.cls && groupOf(lead.cls).adult);
-  const inMed = lead => (lead.courses || []).map((c, i) => ({ c, i })).filter(x => !lead.med || medOf(x.c) === lead.med);
-  const groupsHere = lead => GROUPS.filter(g => inMed(lead).some(x => groupOf(x.c) === g));
-  const clsButtons = lead => {
-    if (needMed(lead)) return MED_BTNS;
-    const gs = groupsHere(lead), en = lead.med === 'en';
-    if (!lead.grp && gs.length > 1) return gs.map(g => ({ id: 'grp:' + g.id, label: en ? g.en : g.mr }));
-    const list = inMed(lead).filter(x => !lead.grp || groupOf(x.c).id === lead.grp).map(x => ({ id: 'cls:' + x.i, label: cleanName(x.c) }));
-    return gs.length > 1 ? [...list.slice(0, 9), { id: 'grp:', label: en ? '⬅ Other courses' : '⬅ इतर courses' }] : list.slice(0, 10);
-  };
-  const clsAsk = lead => (needMed(lead) ? '\nआधी माध्यम निवडा 👇' : !lead.grp && groupsHere(lead).length > 1 ? (lead.med === 'en' ? '\nFirst pick the type of course 👇' : '\nआधी course चा प्रकार निवडा 👇')
-    // the "लवकरच" school exams only beside the school courses (not for TET / MHT-CET grown-ups), in the family's language
-    : lead.grp && lead.grp !== 'school' ? '' : lead.med === 'en' ? '\n🔜 Coming soon: Navodaya (6th & 9th), Sainik School AISSEE (9th), RMS, RIMC' : SOON_LINE);
+  const isAdult = lead => !!(lead.cls && famOf(lead.cls).adult);
+  const all = lead => (lead.courses || []).map((c, i) => ({ c, i, f: famOf(c) }));
+  const BACK = lead => ({ id: 'up:', label: lead.med === 'en' ? '⬅ Back' : '⬅ मागे' });
+  // the buttons of the step the family is on (lead.top → lead.fam → lead.part → the medium)
+  function clsButtons(lead) {
+    const en = lead.med === 'en', L = x => (en ? x.en : x.mr), A = all(lead);
+    const tops = TOP.filter(t => A.some(x => x.f.top === t.id));
+    if (!lead.top && tops.length === 1) lead.top = tops[0].id;   // one kind of course only: straight to its list
+    if (!lead.top) return tops.map(t => ({ id: 'top:' + t.id, label: L(t) }));
+    if (!lead.fam) {
+      const fams = []; for (const x of A) if (x.f.top === lead.top && !fams.some(f => f.id === x.f.id)) fams.push(x.f);
+      if (lead.top === 'school') fams.sort((a, b) => (a.n || 99) - (b.n || 99)); else fams.sort((a, b) => COMP.findIndex(c => c.id === a.id) - COMP.findIndex(c => c.id === b.id));
+      return [...fams.slice(0, 8).map(f => ({ id: 'fam:' + f.id, label: L(f) })), { id: 'soon:' + lead.top, label: L(SOON[lead.top]) }, BACK(lead)];
+    }
+    let C = A.filter(x => x.f.id === lead.fam); const fam = C[0] && C[0].f;
+    if (fam && fam.parts && !lead.part) {
+      const ps = fam.parts.filter(p => C.some(x => p.rx.test(x.c)));
+      if (ps.length > 1) return [...ps.map(p => { const one = C.filter(x => p.rx.test(x.c)); return one.length === 1 ? { id: 'cls:' + one[0].i, label: L(p) } : { id: 'part:' + p.id, label: L(p) }; }), BACK(lead)];
+    }
+    if (fam && fam.parts && lead.part) { const p = fam.parts.find(q => q.id === lead.part); if (p) C = C.filter(x => p.rx.test(x.c)); }
+    // the medium: the family's own choice, only between this course's mediums
+    return [...C.slice(0, 9).map(x => ({ id: 'cls:' + x.i, label: C.length > 1 ? MED_LBL[med3(x.c)][en ? 1 : 0] : cleanName(x.c) })), BACK(lead)];
+  }
+  const clsAsk = lead => { const en = lead.med === 'en';
+    if (!lead.top) return '';
+    if (!lead.fam) return lead.top === 'school' ? (en ? '\nWhich class? 👇' : '\nकोणती इयत्ता? 👇') : (en ? '\nWhich exam? 👇' : '\nकोणती परीक्षा? 👇');
+    const b = clsButtons(lead); return b.some(x => /^part:/.test(x.id)) || (b.length > 2 && b.every(x => !/माध्यम|Medium|सेमी|Semi/.test(x.label))) ? (en ? '\nWhich one? 👇' : '\nकोणता? 👇') : (en ? '\nWhich medium? 👇' : '\nकोणतं माध्यम? 👇'); };
   const TEACHER_BTN = { id: 'teacher', label: '👩‍🏫 मी शिक्षक / Tuition' };
   // "मी शिक्षक आहे", "sir mi teacher ahe", "tuition ghetat" — a teacher, not a parent
   const TEACHER_RX = /(मी|mi|me|i\s*am|i'm)\s*(एक\s*)?(शिक्षक|शिक्षिका|teacher|tuition|ट्युशन|क्लास\s*चालक)|^(शिक्षक|teacher|tuition)(\s*(आहे|ahe|aahe))?$|tuition\s*(ghet|chalav|घेतो|घेते|चालवतो)|(माझा|माझे|maza|maze|majha)\s*(tuition|ट्युशन|classes|क्लासेस)/i;
@@ -494,7 +521,7 @@
     }
     if (!lead.cls && (lead.courses || []).length) {
       lead.awaiting = 'cls';
-      out.push(wa(lead, now, 'नमस्कार 🙏 NKs EduOrbit मध्ये स्वागत!\nfree test (10 मिनिटं, login नाही) 📝\nकोणती Test Series? 👇' + clsAsk(lead) + '\n(शिक्षक आहात? खालच्या यादीत "👩‍🏫 मी शिक्षक")', [...clsButtons(lead).slice(0, 9), TEACHER_BTN]));
+      out.push(wa(lead, now, 'नमस्कार 🙏 NKs EduOrbit मध्ये स्वागत!\nfree test (10 मिनिटं, login नाही) 📝\nशाळेचा अभ्यास की स्पर्धा / प्रवेश परीक्षा? 👇\n(School or competitive exam? English medium too.)\n(शिक्षक आहात? "👩‍🏫 मी शिक्षक")', [...clsButtons(lead).slice(0, 9), TEACHER_BTN]));
       return out;
     }
     if (lead.cls) linkFirst(lead, now, out, true);
@@ -563,7 +590,7 @@
   }
   function inbound0(lead, raw, now) {
     const out = [];
-    const t = alias(String(raw || '').trim());
+    let t = alias(String(raw || '').trim());
     const up = t.toUpperCase();
     lead.lastInboundAt = now.toISOString(); lead.unanswered = 0; lead.miss = 0;
     if (lead.closed && lead.closed !== 'STOP' && up !== 'STOP') { out.push(log('CRM', `Closed lead (${lead.closed}) ने स्वतः मेसेज केला → पुन्हा उघडला, प्रवास पुन्हा सुरू.`)); lead.closed = null; lead.stopped = false; lead.crm = null; lead.revisitAt = null; }
@@ -579,24 +606,40 @@
       lead.awaiting = null; askTeam(lead, now, out, t, true); return out;
     }
     if (lead.awaiting === 'cls') {
-      // the medium (button, or typed)
-      const md = /^med:(mr|en)$/.test(t) ? t.slice(4) : /^(english|इंग्रजी)(\s*medium|\s*माध्यम)?$/i.test(t.trim()) ? 'en' : /^(मराठी|marathi|सेमी|semi)(\s*medium|\s*माध्यम)?$/i.test(t.trim()) ? 'mr' : '';
-      if (md && needMed(lead)) { lead.med = md; out.push(log('CRM', `माध्यम निवडलं: ${md === 'en' ? 'English' : 'मराठी / सेमी'}.`)); out.push(wa(lead, now, (md === 'en' ? 'Which Test Series? 👇' : 'कोणती Test Series? 👇') + clsAsk(lead), clsButtons(lead))); return out; }
-      // the group of courses (button "grp:tet", "grp:" = back to the groups, or typed "TET" / "CET" / "सैनिक")
-      const gm = t.match(/^grp:(\w*)$/) || (!/^cls:/.test(t) && !(lead.courses || []).some(x => x.toLowerCase() === t.toLowerCase()) && t.length < 25 ? (() => { const g = GROUPS.slice(0, -1).find(g => g.rx.test(t)); return g ? [0, g.id] : null; })() : null);
-      if (gm && !needMed(lead)) {
-        lead.grp = gm[1] || null; const g = GROUPS.find(x => x.id === lead.grp);
-        out.push(log('CRM', g ? `Course प्रकार निवडला: ${g.mr}.` : 'Course प्रकार पुन्हा निवडतो.'));
-        out.push(wa(lead, now, (lead.med === 'en' ? 'Which Test Series? 👇' : 'कोणती Test Series? 👇') + clsAsk(lead), clsButtons(lead))); return out;
+      // 🌳 the tree steps (owner 2026-12-24): top: → fam: → part: → cls: (the medium); up: = one step back
+      const ask = () => wa(lead, now, clsAsk(lead).trim() || (lead.med === 'en' ? 'Which Test Series? 👇' : 'कोणती Test Series? 👇'), clsButtons(lead));
+      const md = /^med:(mr|en)$/.test(t) ? t.slice(4) : '';   // an older message's medium button: remembered, then the tree
+      if (md) { lead.med = md; out.push(log('CRM', `माध्यम निवडलं: ${md === 'en' ? 'English' : 'मराठी / सेमी'}.`)); out.push(ask()); return out; }
+      const st = t.match(/^(top|fam|part|up|soon):(\w*)$/);
+      if (st) {
+        const [, k, v] = st;
+        if (k === 'up') { if (lead.part) lead.part = null; else if (lead.fam) lead.fam = null; else lead.top = null; }
+        else if (k === 'top') { lead.top = v; lead.fam = null; lead.part = null; }
+        else if (k === 'fam') { lead.fam = v; lead.part = null; if (!lead.top) lead.top = (all(lead).find(x => x.f.id === v) || {}).f?.top || null; }
+        else if (k === 'part') lead.part = v;
+        else if (k === 'soon') {   // a course that is not ready yet: the demand goes to the team
+          out.push(log('CRM', `🙋 मागणी: ${v === 'school' ? 'इतर इयत्ता' : 'नवोदय / RMS / JEE / NEET…'} (लवकरच यादीतून).`));
+          out.push(wa(lead, now, lead.med === 'en' ? '🙏 Coming soon — we will tell you here the day it starts.\nWhich course do you want? Write its name (e.g. 8th Navodaya), or pick one below 👇' : '🙏 हा course लवकरच येत आहे — सुरू झाला की इथेच कळवू.\nकोणता course हवा ते लिहा (उदा. नवोदय 6वी), किंवा खालच्यापैकी निवडा 👇', clsButtons(lead))); return out;
+        }
+        out.push(log('CRM', `Course tree: ${[lead.top, lead.fam, lead.part].filter(Boolean).join(' → ') || 'सुरुवात'}.`));
+        // one course only left → it is the choice (no button needed)
+        const b = clsButtons(lead).filter(x => x.id !== 'up:');
+        if (lead.fam && b.length === 1 && /^cls:/.test(b[0].id)) t = b[0].id; else { out.push(ask()); return out; }
       }
-      // a school exam that is not ready yet: "लवकरच", the demand goes to the team; the ready list stays
+      // typed "TET", "4थी", "CET", "सैनिक", "9वी" → that branch at once
+      if (!/^cls:/.test(t) && t.length < 25 && !(lead.courses || []).some(x => x.toLowerCase() === t.toLowerCase())) {
+        const f = COMP.find(x => x.rx.test(t)) || (classNo(t + ' ') && all(lead).find(x => x.f.n === classNo(t + ' '))?.f) || null;
+        const has = f && all(lead).find(x => x.f.id === f.id);
+        if (has) { lead.top = has.f.top; lead.fam = has.f.id; lead.part = null; out.push(log('CRM', `लिहिलं "${t}" → ${has.f.mr}.`)); const b = clsButtons(lead).filter(x => x.id !== 'up:');
+          if (b.length === 1 && /^cls:/.test(b[0].id)) t = b[0].id; else { out.push(ask()); return out; } }
+      }
       if (!/^cls:/.test(t) && SOON_RX.test(t) && !(lead.courses || []).some(x => x.toLowerCase() === t.toLowerCase())) {
         out.push(log('CRM', `🙋 मागणी (लवकरच course): ${t.slice(0, 60)}`));
         out.push(wa(lead, now, '🙏 हा course लवकरच येत आहे — सुरू झाला की इथेच कळवू.\nतोपर्यंत यापैकी कोणती Test Series? 👇', clsButtons(lead))); return out;
       }
       const m = t.match(/^cls:(\d+)$/);
       const c = m ? (lead.courses || [])[Number(m[1])] : (lead.courses || []).find(x => x.toLowerCase() === t.toLowerCase());
-      if (c) { lead.cls = c; out.push({ to: 'do', action: 'batch', data: { batch: c } }); out.push(log('CRM', `Class WhatsApp वर निवडला: ${c}.`)); linkFirst(lead, now, out, false); return out; }
+      if (c) { lead.cls = c; lead.med = medOf(c); out.push({ to: 'do', action: 'batch', data: { batch: c } }); out.push(log('CRM', `Class WhatsApp वर निवडला: ${c}.`)); linkFirst(lead, now, out, false); return out; }
       // a sentence (not a class): the parent's own question → the team; the class list stays for later
       if (t.length >= 8 && /\s/.test(t) && !BUTTON_IDS.includes(t)) { askTeam(lead, now, out, t, false); return out; }
       if (!/^[a-z_]+:/i.test(t) && !['TEST', 'STOP'].includes(kw)) { out.push(wa(lead, now, 'खालच्या यादीतून Test Series निवडा 👇' + clsAsk(lead), clsButtons(lead))); return out; }

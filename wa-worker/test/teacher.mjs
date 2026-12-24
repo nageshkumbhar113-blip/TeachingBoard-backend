@@ -17,7 +17,7 @@ const FREE_WORD = /free|फ्री|मोफत|commission|कमाई/i;
 // 1) a parent's welcome offers "👩‍🏫 मी शिक्षक"; the button starts the teacher's flow
 let L = W.createLead({ gid: 'AAAA000001', courses: COURSES }, T0); L.mobile = '9822000001';
 let o = W.welcome(L, 'hi', T0);
-ok(btns(o).includes('teacher') && btns(o).includes('cls:0'), 'parent welcome: the classes + "👩‍🏫 मी शिक्षक"', JSON.stringify(btns(o)));
+ok(btns(o).includes('teacher') && btns(o).some(b => /^(cls|top|fam):/.test(b)), 'parent welcome: the classes + "👩‍🏫 मी शिक्षक"', JSON.stringify(btns(o)));
 o = W.inbound(L, 'teacher', at(0.01));
 ok(L.tdemo && L.tdemo.stage === 'cls' && btns(o).includes('tcls:0') && /शिक्षक account/.test(txt(o)) && /रविवारपर्यंत/.test(txt(o)), 'मी शिक्षक → teacher account + student account till Sunday offered, the class asked', txt(o));
 o = W.inbound(L, 'tcls:0', at(0.02));
