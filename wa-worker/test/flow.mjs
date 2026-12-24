@@ -248,7 +248,7 @@ for (const [course, slug, n] of [['4थी शिष्यवृत्ती म
   const gid = `TOUR00000${n}`, l2 = W.createLead({ gid }, thuAd); l2.mobile = `98222000${60 + n}`;
   W.event(l2, 'sync', { cls: '', courses: [course], freeTotal: 10 }, thuAd); W.welcome(l2, 'hi', thuAd);
   const tt = texts(W.inbound(l2, 'cls:0', new Date(thuAd.getTime() + 60e3)));
-  ok(slug ? tt.some(x => x.includes(`/exams/${slug}/?g=${gid}#tour`) && /माहिती ऐका/.test(x)) : tt.some(x => x.includes(`free=1&g=${gid}`)) && !tt.some(x => /#tour/.test(x)),
+  ok(slug ? tt.some(x => x.includes(`/exams/${slug}/?g=${gid}#tour`) && /माहिती ऐका|course details/.test(x)) : tt.some(x => x.includes(`free=1&g=${gid}`)) && !tt.some(x => /#tour/.test(x)),
     `${course} → ${slug ? 'info page ' + slug : 'the test link straight (no Marathi page)'}`, tt.join(' | '));
 }
 

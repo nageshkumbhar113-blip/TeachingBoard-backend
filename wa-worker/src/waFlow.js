@@ -79,7 +79,8 @@
   // the name from the server (lead.series.name, Admin's "parents' name"), else made from the batch name
   const ORD = { 1: '1ली', 2: '2री', 3: '3री', 4: '4थी' };
   function cleanName(name) {
-    let x = String(name || '').replace(/\b(batch|exam|class)\b/gi, ' ').replace(/\b\d{2,4}\s*[-–]\s*\d{2,4}\b/g, ' ');
+    // "Class 6 entry" keeps its "Class" (AISSEE)
+    let x = String(name || '').replace(/\b(batch|exam)\b|\bclass\b(?!\s*\d)/gi, ' ').replace(/\b\d{2,4}\s*[-–]\s*\d{2,4}\b/g, ' ');
     x = x.replace(/\b(\d{1,2})\s*(st|nd|rd|th)\b/gi, (_, n) => ORD[n] || n + 'वी');
     return x.replace(/\s*\(\s*\)\s*/g, ' ').replace(/\s{2,}/g, ' ').replace(/\s+([-–])\s*$/, '').trim() || String(name || '').trim();
   }
@@ -395,11 +396,41 @@
   const medOf = c => (/english\s*medium|\(english/i.test(String(c || '')) ? 'en' : 'mr');
   const needMed = lead => !lead.med && new Set((lead.courses || []).map(medOf)).size > 1;
   const MED_BTNS = [{ id: 'med:mr', label: 'मराठी / सेमी माध्यम' }, { id: 'med:en', label: 'English Medium' }];
-  const SOON_LINE = '\n🔜 लवकरच: NMMS (8वी), नवोदय (6वी व 9वी), सैनिक स्कूल AISSEE (9वी), RMS, RIMC';
-  const SOON_RX = /nmms|navodaya|नवोदय|jnv|\brms\b|rimc|मिलिटरी|military|9\s*(वी|th)|lateral/i;
-  const clsButtons = lead => (needMed(lead) ? MED_BTNS
-    : (lead.courses || []).map((c, i) => ({ c, i })).filter(x => !lead.med || medOf(x.c) === lead.med).slice(0, 10).map(x => ({ id: 'cls:' + x.i, label: cleanName(x.c) })));
-  const clsAsk = lead => (needMed(lead) ? '\nआधी पाल्याचं माध्यम निवडा 👇' : SOON_LINE);
+  // owner 2026-12-24: NMMS runs now — no more "लवकरच"
+  const SOON_LINE = '\n🔜 लवकरच: नवोदय (6वी व 9वी), सैनिक स्कूल AISSEE (9वी), RMS, RIMC';
+  const SOON_RX = /navodaya|नवोदय|jnv|\brms\b|rimc|मिलिटरी|military|9\s*(वी|th)|lateral/i;
+  // 🗂️ course groups (owner 2026-12-24): WhatsApp shows at most 10 buttons, the courses are more → first the group, then
+  // its courses (no course is ever cut off, new courses fall into their group by name). The first match wins; school = the rest.
+  const GROUPS = [
+    { id: 'tet', rx: /MAHA\s*TET|\bTET\b|शिक्षक पात्रता/i, mr: '👩‍🏫 MAHATET (शिक्षक पात्रता)', en: '👩‍🏫 MAHATET (Teacher Eligibility)', adult: true },
+    { id: 'cet', rx: /MHT[\s-]*CET|\bCET\b/i, mr: '🔬 MHT-CET (12वी विज्ञान)', en: '🔬 MHT-CET (12th Science)', adult: true },
+    { id: 'sainik', rx: /AISSEE|sainik|सैनिक/i, mr: '🎖️ सैनिक स्कूल (AISSEE)', en: '🎖️ Sainik School (AISSEE)' },
+    { id: 'school', rx: /./, mr: '🏫 शाळा / शिष्यवृत्ती / NMMS', en: '🏫 School / Scholarship / NMMS' },
+  ];
+  const groupOf = c => GROUPS.find(g => g.rx.test(String(c || ''))) || GROUPS[GROUPS.length - 1];
+  // the course of a video's message "(YT|IG <key>-<lang>-<lesson>-<test>)" (tools/yt-live recJob code): one course only, else null
+  const VIDEO_KEY = { sch4: /(^|\D)4(th|थी)/i, sch7: /(^|\D)7(th|वी)/i, nmms8: /NMMS/i, aissee6: /AISSEE/i, tet1: /MAHATET.*(Paper|पेपर)\s*1/i,
+    tet2ms: /MAHATET.*(Maths|गणित)/i, tet2ss: /MAHATET.*(Social|सामाजिक)/i, mhtpcm: /MHT.*PCM/i, mhtpcb: /MHT.*PCB/i };
+  function fromVideo(lead, raw) {
+    const m = String(raw || '').match(/\((YT|IG)\s+([a-z0-9]+)-(mr|en|semi)-[\w-]*\)/i); if (!m) return null;
+    const rx = VIDEO_KEY[m[2].toLowerCase()], lang = m[3].toLowerCase(); if (!rx) return null;
+    const hit = (lead.courses || []).filter(c => rx.test(c) && (lang === 'en' ? medOf(c) === 'en' : medOf(c) === 'mr' && (lang === 'semi') === /सेमी|semi/i.test(c)));
+    return hit.length === 1 ? { c: hit[0], src: m[1].toUpperCase(), code: `${m[2]}-${m[3]}` } : null;
+  }
+  const enOf = lead => (lead.med ? lead.med === 'en' : !!lead.cls && medOf(lead.cls) === 'en');
+  const isAdult = lead => !!(lead.cls && groupOf(lead.cls).adult);
+  const inMed = lead => (lead.courses || []).map((c, i) => ({ c, i })).filter(x => !lead.med || medOf(x.c) === lead.med);
+  const groupsHere = lead => GROUPS.filter(g => inMed(lead).some(x => groupOf(x.c) === g));
+  const clsButtons = lead => {
+    if (needMed(lead)) return MED_BTNS;
+    const gs = groupsHere(lead), en = lead.med === 'en';
+    if (!lead.grp && gs.length > 1) return gs.map(g => ({ id: 'grp:' + g.id, label: en ? g.en : g.mr }));
+    const list = inMed(lead).filter(x => !lead.grp || groupOf(x.c).id === lead.grp).map(x => ({ id: 'cls:' + x.i, label: cleanName(x.c) }));
+    return gs.length > 1 ? [...list.slice(0, 9), { id: 'grp:', label: en ? '⬅ Other courses' : '⬅ इतर courses' }] : list.slice(0, 10);
+  };
+  const clsAsk = lead => (needMed(lead) ? '\nआधी माध्यम निवडा 👇' : !lead.grp && groupsHere(lead).length > 1 ? (lead.med === 'en' ? '\nFirst pick the type of course 👇' : '\nआधी course चा प्रकार निवडा 👇')
+    // the "लवकरच" school exams only beside the school courses (not for TET / MHT-CET grown-ups), in the family's language
+    : lead.grp && lead.grp !== 'school' ? '' : lead.med === 'en' ? '\n🔜 Coming soon: Navodaya (6th & 9th), Sainik School AISSEE (9th), RMS, RIMC' : SOON_LINE);
   const TEACHER_BTN = { id: 'teacher', label: '👩‍🏫 मी शिक्षक / Tuition' };
   // "मी शिक्षक आहे", "sir mi teacher ahe", "tuition ghetat" — a teacher, not a parent
   const TEACHER_RX = /(मी|mi|me|i\s*am|i'm)\s*(एक\s*)?(शिक्षक|शिक्षिका|teacher|tuition|ट्युशन|क्लास\s*चालक)|^(शिक्षक|teacher|tuition)(\s*(आहे|ahe|aahe))?$|tuition\s*(ghet|chalav|घेतो|घेते|चालवतो)|(माझा|माझे|maza|maze|majha)\s*(tuition|ट्युशन|classes|क्लासेस)/i;
@@ -412,6 +443,12 @@
   // 🎯 the course in one message (owner's text 2026-11-14), then "solve the demo, get 50 %"
   function courseInfo(lead, now, hello) {
     const price = priceText(lead, false, now);
+    if (enOf(lead)) {   // English medium (owner 2026-12-24)
+      const shortEn = isExam(lead) ? 'Questions as per the exam pattern + explanations · Maha-Test' : 'Notes · textbook answers · practice · Maha-Test';
+      return `${hello ? 'Welcome to NKs EduOrbit 🙏\n\n' : ''}🎯 *${TS(lead)}*\n✅ ${shortEn}` +
+        (price ? `\n💳 ${price.replace(/Monthly /, '').replace(/ · Yearly /, '/month · ')} (till 30 April)` : '') +
+        (ruleText(lead) ? `\n🎁 *Solve the demo test and get ${lead.offerCfg?.p1 || CONFIG.offerPercent}% off* 👇` : '\n📝 *Solve the demo test* (10 minutes, no login) 👇') + (hello ? teamLine() : '');
+    }
     const short = (lead.series && lead.series.short) || (isExam(lead) ? 'परीक्षेच्या pattern नुसार प्रश्न + स्पष्टीकरण · महा-Test' : 'Notes · स्वाध्याय उत्तरं · सराव · महा-Test');
     return `${hello ? 'नमस्कार 🙏 NKs EduOrbit मध्ये स्वागत!\n\n' : ''}🎯 *${TS(lead)}*\n✅ ${short}` +
       (price ? `\n💳 ${price.replace(/Monthly /, '').replace(/ · Yearly /, '/महिना · ')} (30 एप्रिलपर्यंत)` : '') +
@@ -419,12 +456,18 @@
   }
   function linkFirst(lead, now, out, hello) {
     lead.awaiting = null;
-    out.push(wa(lead, now, courseInfo(lead, now, hello), [INFO, { id: 'fee', label: '💳 फी' }]));
+    // owner 2026-12-24: English medium gets English; TET / MHT-CET are for grown-ups ("तुम्ही", never "पाल्याला forward करा")
+    const en = enOf(lead), adult = isAdult(lead);
+    out.push(wa(lead, now, courseInfo(lead, now, hello), en ? [{ id: 'info', label: 'ℹ️ Full details' }, { id: 'fee', label: '💳 Fee' }] : [INFO, { id: 'fee', label: '💳 फी' }]));
     const tp = (CONFIG.tourPages || []).find(([rx]) => rx.test(lead.cls || ''));
+    const head = en ? `📝 ${TS(lead)} — demo test (10 minutes, no login)` : `📝 ${TS(lead)} — demo test (10 मिनिटं, login नाही)`;
+    const fwd = adult ? (en ? '👇 Open it on this phone (or forward it to a friend)' : '👇 याच phone वर उघडा (किंवा मित्रांना *forward* करा)')
+      : en ? '👇 *Forward* it to your child or open it on this phone' : '👇 पाल्याला *forward* करा किंवा याच phone वर उघडा';
+    const tail = adult ? (en ? 'Your marks and rank will come here.' : 'तुमचे गुण आणि क्रमांक इथेच येतील.') : en ? 'Marks and rank will come here.' : 'गुण आणि क्रमांक इथेच येतील.';
     if (tp) {
-      out.push(wa(lead, now, `📝 ${TS(lead)} — demo test (10 मिनिटं, login नाही)\n🔊 आधी 2 मिनिटं course ची माहिती ऐका (▶ दाबा), शेवटी *Test द्या* चं बटण.\n👇 पाल्याला *forward* करा किंवा याच phone वर उघडा\n${L.tour(lead.gid, tp[1])}\nगुण आणि क्रमांक इथेच येतील.`));
+      out.push(wa(lead, now, `${head}\n${en ? '🔊 First listen to the course details for 2 minutes (press ▶); the *Start test* button is at the end.' : '🔊 आधी 2 मिनिटं course ची माहिती ऐका (▶ दाबा), शेवटी *Test द्या* चं बटण.'}\n${fwd}\n${L.tour(lead.gid, tp[1])}\n${tail}`));
       out.push(log('CRM', `पहिल्या test आधी माहिती पान (${tp[1]}) — त्याचं Test बटण तीच child link उघडतं.`));
-    } else out.push(wa(lead, now, `📝 ${TS(lead)} — demo test (10 मिनिटं, login नाही)\n👇 पाल्याला *forward* करा किंवा याच phone वर उघडा\n${L.child(lead.gid)}\nगुण आणि क्रमांक इथेच येतील.`));
+    } else out.push(wa(lead, now, `${head}\n${fwd}\n${L.child(lead.gid)}\n${tail}`));
     if (lead.ctwaUntil && !lead.mtReg && lead.mtNext && new Date(lead.mtNext) > now)
       out.push(wa(lead, now, `🏆 ${whenText(new Date(lead.mtNext), now)} ला ${SN(lead)} चा महा-Test — सगळ्यांमध्ये क्रमांक कळेल. नोंदणी करू? (मोफत)`, [{ id: 'mt_reg', label: '🏆 हो, नोंदणी करा' }]));
     out.push(log('CRM', `Class माहीत (${lead.cls}) → test ची link लगेच, काही विचारलं नाही. नाव मूल website वर लिहील; मग app account (Code + PIN) इथे.`));
@@ -441,9 +484,17 @@
     const out = [];
     lead.lastInboundAt = now.toISOString(); lead.unanswered = 0; lead.via = 'wa'; lead.welcomed = true;
     out.push(log('CRM', lead.ctwaUntil ? `💬 WhatsApp ad मधून पहिला message → नंबर आपोआप, lead. ${CONFIG.ctwaHours} तास bot मोफत लिहू शकतो.` : 'नवीन नंबरवरून पहिला message → lead. 24 तास bot मोफत लिहू शकतो.'));
+    // 📺 from a YouTube video / Instagram Reel (owner 2026-12-24): "Free test - … (YT tet1-mr-03-1)" → that course at once,
+    // its info page and test; nothing asked
+    const vc = !lead.cls && fromVideo(lead, raw);
+    if (vc) {
+      lead.cls = vc.c; lead.med = medOf(vc.c); out.push({ to: 'do', action: 'batch', data: { batch: vc.c } });
+      out.push(log('CRM', `${vc.src === 'IG' ? '📸 Instagram' : '📺 YouTube'} video (${vc.code}) मधून → class आपोआप: ${vc.c}.`));
+      linkFirst(lead, now, out, true); return out;
+    }
     if (!lead.cls && (lead.courses || []).length) {
       lead.awaiting = 'cls';
-      out.push(wa(lead, now, 'नमस्कार 🙏 NKs EduOrbit मध्ये स्वागत!\nपाल्याची free test (10 मिनिटं, login नाही) 📝\nकोणती Test Series? 👇' + clsAsk(lead) + '\n(शिक्षक आहात? खालच्या यादीत "👩‍🏫 मी शिक्षक")', [...clsButtons(lead).slice(0, 9), TEACHER_BTN]));
+      out.push(wa(lead, now, 'नमस्कार 🙏 NKs EduOrbit मध्ये स्वागत!\nfree test (10 मिनिटं, login नाही) 📝\nकोणती Test Series? 👇' + clsAsk(lead) + '\n(शिक्षक आहात? खालच्या यादीत "👩‍🏫 मी शिक्षक")', [...clsButtons(lead).slice(0, 9), TEACHER_BTN]));
       return out;
     }
     if (lead.cls) linkFirst(lead, now, out, true);
@@ -530,7 +581,14 @@
     if (lead.awaiting === 'cls') {
       // the medium (button, or typed)
       const md = /^med:(mr|en)$/.test(t) ? t.slice(4) : /^(english|इंग्रजी)(\s*medium|\s*माध्यम)?$/i.test(t.trim()) ? 'en' : /^(मराठी|marathi|सेमी|semi)(\s*medium|\s*माध्यम)?$/i.test(t.trim()) ? 'mr' : '';
-      if (md && needMed(lead)) { lead.med = md; out.push(log('CRM', `माध्यम निवडलं: ${md === 'en' ? 'English' : 'मराठी / सेमी'}.`)); out.push(wa(lead, now, 'कोणती Test Series? 👇' + SOON_LINE, clsButtons(lead))); return out; }
+      if (md && needMed(lead)) { lead.med = md; out.push(log('CRM', `माध्यम निवडलं: ${md === 'en' ? 'English' : 'मराठी / सेमी'}.`)); out.push(wa(lead, now, (md === 'en' ? 'Which Test Series? 👇' : 'कोणती Test Series? 👇') + clsAsk(lead), clsButtons(lead))); return out; }
+      // the group of courses (button "grp:tet", "grp:" = back to the groups, or typed "TET" / "CET" / "सैनिक")
+      const gm = t.match(/^grp:(\w*)$/) || (!/^cls:/.test(t) && !(lead.courses || []).some(x => x.toLowerCase() === t.toLowerCase()) && t.length < 25 ? (() => { const g = GROUPS.slice(0, -1).find(g => g.rx.test(t)); return g ? [0, g.id] : null; })() : null);
+      if (gm && !needMed(lead)) {
+        lead.grp = gm[1] || null; const g = GROUPS.find(x => x.id === lead.grp);
+        out.push(log('CRM', g ? `Course प्रकार निवडला: ${g.mr}.` : 'Course प्रकार पुन्हा निवडतो.'));
+        out.push(wa(lead, now, (lead.med === 'en' ? 'Which Test Series? 👇' : 'कोणती Test Series? 👇') + clsAsk(lead), clsButtons(lead))); return out;
+      }
       // a school exam that is not ready yet: "लवकरच", the demand goes to the team; the ready list stays
       if (!/^cls:/.test(t) && SOON_RX.test(t) && !(lead.courses || []).some(x => x.toLowerCase() === t.toLowerCase())) {
         out.push(log('CRM', `🙋 मागणी (लवकरच course): ${t.slice(0, 60)}`));
