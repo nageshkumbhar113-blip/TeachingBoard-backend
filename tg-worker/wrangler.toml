@@ -32,7 +32,7 @@ TEST_CHANNEL = ""        # the private "NKs Test" channel id (-100…, read with
 REWARD_GRANT = "on"     # "off" = rewards counted in D1 only, never sent to Render
 # one channel per exam course: "@channel_username" or "-100…" id; "" = that channel is off.
 # The 3 Marathi channels (owner 2026-12-09, the bot is admin there); English channels are ready but off ("").
-CHANNELS = '{"tet1-mr":"@NksTETpaper1","tet2ms-mr":"@NKsMahaTET2MS","tet2ss-mr":"@NKsTET2SS","tet1-en":"","tet2ms-en":"","tet2ss-en":"","mhtpcm-en":"@NKsMHTCET","mhtpcb-en":"@NKsMHTCET"}'
+CHANNELS = '{"tet1-mr":"@NksTETpaper1","tet2ms-mr":"@NKsMahaTET2MS","tet2ss-mr":"@NKsTET2SS","tet1-en":"","tet2ms-en":"","tet2ss-en":"","mhtpcm-en":"@NKsMHTCET","mhtpcb-en":"@NKsMHTCET","sch4-mr":"@NKs4thScholarship","sch7-mr":"@NKs7thScholarship","aissee6-mr":"@NKsSainikSchool"}'
 
 [[d1_databases]]
 binding = "DB"
