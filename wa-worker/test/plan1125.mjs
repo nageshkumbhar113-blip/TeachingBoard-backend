@@ -64,7 +64,7 @@ L = fam('INFO000001');
 out = W.inbound(L, 'info', now);
 t = texts(out);
 ok(/8वी NMMS Test Series/.test(t[0]) && /2021 पासूनचे मागचे पेपर/.test(t[0]) && /90 गुण/.test(t[0]) && /pattern/.test(t[0]) && !/Notes/.test(t[0]) && urls(out)[0].includes('parent-pay'), 'ℹ️: the Test Series facts (papers since 2021, 90 marks daily, pattern), no Notes, 💳 Pay', t[0]);
-ok(urls(out).some(u => /play.google.com.*referrer=guest%3DINFO000001|play.google.com/.test(u)) && t.length === 2, 'ℹ️ without the app: then the 📲 App message', t.join(' | '));
+ok(urls(out).some(u => /play.google.com.*referrer=guest%3DINFO000001|play.google.com/.test(u)) && t.length === 3 && t.some(x => /पूर्ण माहिती/.test(x)), 'ℹ️ without the app: the info page link, then the 📲 App message', t.join(' | '));
 
 // ── no false promise; regular class to the app ──
 L = W.createLead({ gid: 'REG0000001' }, now);

@@ -256,9 +256,14 @@
     return (isExam(lead) ? '🧠 परीक्षेच्या pattern नुसार प्रश्न · प्रत्येक प्रश्नाचं स्पष्टीकरण' : '📒 Notes · स्वाध्याय उत्तरं · सराव tests') +
       '\n🏆 महा-Test — सगळ्यांमध्ये rank\n🧑‍🏫 Digital Teacher · 📊 Me → Analytics · 🔔 आठवण · 📥 Internet शिवाय अभ्यास' + (price ? '\n💳 ' + price : '');
   }
+  const infoPage = lead => { const tp = (CONFIG.tourPages || []).find(([rx]) => rx.test(lead.cls || '')); return tp ? L.tour(lead.gid, tp[1]) : ''; };
   function infoMsg(lead, now, out) {
     const o = lead.paid ? null : offerNow(lead, now);
     out.push(wa(lead, now, `🎯 *${TS(lead)}*\n${seriesLines(lead, now)}${o ? `\n🎁 पहिल्या payment वर *${o.pct}% सूट* — ${whenText(o.end, now)} पर्यंत` : ''}${lead.paid ? '\n✅ ' + lead.name + ' साठी ही Test Series चालू आहे.' : '\n' + PAY_LINE}`, lead.paid ? [appBtn(lead)] : [payBtn(lead, now)]));
+    const pg = infoPage(lead);
+    if (pg) out.push(wa(lead, now, enOf(lead) ? `📖 *Full course details* — listen for 2 minutes (press ▶); the *Start test* button is at the end 👇
+${pg}` : `📖 *Course ची पूर्ण माहिती* — 2 मिनिटं ऐका (▶ दाबा), शेवटी *Test द्या* बटण 👇
+${pg}`));
     if (!lead.paid && !lead.app) appPitch(lead, now, out, false, true);
   }
   // 📲 the app's own features — after the first result / the payment (owner: tell them what the app does)
@@ -552,7 +557,8 @@
       : en ? '👇 *Forward* it to your child or open it on this phone' : '👇 पाल्याला *forward* करा किंवा याच phone वर उघडा';
     const tail = adult ? (en ? 'Your marks and rank will come here.' : 'तुमचे गुण आणि क्रमांक इथेच येतील.') : en ? 'Marks and rank will come here.' : 'गुण आणि क्रमांक इथेच येतील.';
     if (tp) {
-      out.push(wa(lead, now, `${head}\n${en ? '🔊 First listen to the course details for 2 minutes (press ▶); the *Start test* button is at the end.' : '🔊 आधी 2 मिनिटं course ची माहिती ऐका (▶ दाबा), शेवटी *Test द्या* चं बटण.'}\n${fwd}\n${L.tour(lead.gid, tp[1])}\n${tail}`));
+      // owner 2026-12-24: the info page first (it tells everything; its end has the free test) — no separate test link
+      out.push(wa(lead, now, `${en ? `📖 *${TS(lead)} — full course details* (2 minutes, press ▶)\nAt the end: *Start test* — free demo test (10 minutes, no login).` : `📖 *${TS(lead)} — course ची पूर्ण माहिती* (2 मिनिटं, ▶ दाबा)\nशेवटी *Test द्या* बटण — मोफत demo test (10 मिनिटं, login नाही).`}\n${fwd}\n${L.tour(lead.gid, tp[1])}\n${tail}`));
       out.push(log('CRM', `पहिल्या test आधी माहिती पान (${tp[1]}) — त्याचं Test बटण तीच child link उघडतं.`));
     } else out.push(wa(lead, now, `${head}\n${fwd}\n${L.child(lead.gid)}\n${tail}`));
     out.push(courseMenu(lead, now));

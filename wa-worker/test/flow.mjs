@@ -162,7 +162,7 @@ let wm = out.find(x => x.to === 'wa');
 ok(wm && wm.buttons.map(b => b.id).join() === 'nav:school,nav:gov,nav:ent,teacher', 'ad, no class known: the 4 parts (शालेय | सरकारी | प्रवेश | शिक्षक), the tree 2026-12-24', wm && JSON.stringify(wm.buttons));
 out = W.inbound(lead, 'cls:0', new Date(thuAd.getTime() + 60e3));
 t = texts(out);
-ok(lead.cls === '8th NMMS EXAM 26-27 BATCH' && out.some(x => x.to === 'do' && x.action === 'batch' && x.data.batch === lead.cls) && t.some(x => /exams\/nmms\/\?g=CTWA111111#tour/.test(x) && /माहिती ऐका/.test(x)) && !t.some(x => /नाव लिहा/.test(x)) && !lead.awaiting, 'class chosen → Render told, the test link at once via the NMMS info page (no name asked)', t.join(' | '));
+ok(lead.cls === '8th NMMS EXAM 26-27 BATCH' && out.some(x => x.to === 'do' && x.action === 'batch' && x.data.batch === lead.cls) && t.some(x => /exams\/nmms\/\?g=CTWA111111#tour/.test(x) && /पूर्ण माहिती/.test(x)) && !t.some(x => /नाव लिहा/.test(x)) && !lead.awaiting, 'class chosen → Render told, the test link at once via the NMMS info page (no name asked)', t.join(' | '));
 ok(t.some(x => /forward/.test(x)) && t.some(x => /महा-Test/.test(x) && /नोंदणी करू/.test(x)), 'forward note + the महा-Test registration asked at once', t.join(' | '));
 // the child types the name on the website → Render: the name and the free account
 out = W.event(lead, 'sync', { name: 'Atharv', acct: { code: 'ATH201', pin: '4826' } }, new Date(thuAd.getTime() + 180e3));
@@ -195,7 +195,7 @@ ok(W.tick(lead, new Date(thuAd.getTime() + 31 * 3600e3)).length === 0, 'not from
 lead = W.createLead({ gid: 'ADAD111111' }, thuAd); lead.mobile = '9822200043'; lead.ctwaUntil = new Date(thuAd.getTime() + 72 * 3600e3).toISOString();
 W.event(lead, 'sync', { cls: '8th NMMS', courses: ['8th NMMS', '10th'] }, thuAd);
 t = texts(W.welcome(lead, 'Hello! Can I get more info on this?', thuAd));
-ok(/स्वागत/.test(t[0]) && t.some(x => /8वी NMMS Test Series — demo test/.test(x) && /g=ADAD111111/.test(x)) && !t.some(x => /class साठी\?|नाव लिहा/.test(x)), 'ad with its class: the Test Series test link straight away, no question', t.join(' | '));
+ok(/स्वागत/.test(t[0]) && t.some(x => /8वी NMMS Test Series/.test(x) && /पूर्ण माहिती|demo test/.test(x) && /g=ADAD111111/.test(x)) && !t.some(x => /class साठी\?|नाव लिहा/.test(x)), 'ad with its class: the Test Series test link straight away, no question', t.join(' | '));
 t = texts(W.tick(lead, new Date('2026-11-13T13:31:00Z')));
 ok(t.some(x => /पाल्याने demo test दिली का/.test(x)), 'no name yet: "पाल्याने free test दिली का?"', t.join(' | '));
 
@@ -248,7 +248,7 @@ for (const [course, slug, n] of [['4थी शिष्यवृत्ती म
   const gid = `TOUR00000${n}`, l2 = W.createLead({ gid }, thuAd); l2.mobile = `98222000${60 + n}`;
   W.event(l2, 'sync', { cls: '', courses: [course], freeTotal: 10 }, thuAd); W.welcome(l2, 'hi', thuAd);
   const tt = texts(W.inbound(l2, 'cls:0', new Date(thuAd.getTime() + 60e3)));
-  ok(slug ? tt.some(x => x.includes(`/exams/${slug}/?g=${gid}#tour`) && /माहिती ऐका|course details/.test(x)) : tt.some(x => x.includes(`free=1&g=${gid}`)) && !tt.some(x => /#tour/.test(x)),
+  ok(slug ? tt.some(x => x.includes(`/exams/${slug}/?g=${gid}#tour`) && /पूर्ण माहिती|full course details/.test(x)) : tt.some(x => x.includes(`free=1&g=${gid}`)) && !tt.some(x => /#tour/.test(x)),
     `${course} → ${slug ? 'info page ' + slug : 'the test link straight (no Marathi page)'}`, tt.join(' | '));
 }
 
