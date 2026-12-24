@@ -423,16 +423,16 @@ ${pg}`));
   const TREE = [
     { id: 'school', mr: '🏫 शालेय शिक्षण', en: '🏫 School', kids: [
       { id: 'reg', mr: '📗 नियमित अभ्यासक्रम', en: '📗 Regular courses', ask: ['कोणती इयत्ता?', 'Which class?'], kids: [4, 5, 6, 7, 8, 9, 10, 11, 12].map(reg) },
-      { id: 'scomp', mr: '🎓 शालेय स्पर्धा परीक्षा', en: '🎓 School competitive exams', kids: [
+      { id: 'scomp', mr: '🎓 शालेय स्पर्धा परीक्षा', en: '🎓 School exams', kids: [
         ex('sch4', '🎓 4थी शिष्यवृत्ती', '🎓 4th Scholarship', /^(?=.*(scholar|शिष्य))(?=.*((^|\D)4\s*(th|थी)|चौथी))/i),
-        ex('nav5', '🏫 5वी नवोदय (6वी प्रवेश)', '🏫 5th Navodaya (Class 6 entry)', /navodaya|नवोदय|JNV/i),
+        ex('nav5', '🏫 5वी नवोदय (6वी प्रवेश)', '🏫 Navodaya (Class 6)', /navodaya|नवोदय|JNV/i),
         ex('sch7', '🎓 7वी शिष्यवृत्ती', '🎓 7th Scholarship', /^(?=.*(scholar|शिष्य))(?=.*((^|\D)7\s*(th|वी)|सातवी))/i),
         ex('nmms', '📘 8वी NMMS', '📘 8th NMMS', /NMMS/i),
         // 🎖️ सैनिक / निवासी शाळा — school competitive exams (owner 2026-12-24)
-        ex('ais6', '🎖️ सैनिक स्कूल (6वी प्रवेश)', '🎖️ Sainik School (Class 6)', /^(?=.*(AISSEE|sainik|सैनिक))(?!.*(9\s*(th|वी)|Class\s*9))/i),
-        ex('ais9', '🎖️ सैनिक स्कूल (9वी प्रवेश)', '🎖️ Sainik School (Class 9)', /^(?=.*(AISSEE|sainik|सैनिक))(?=.*(9\s*(th|वी)|Class\s*9))/i), ex('rimc', '🎖️ RIMC', '🎖️ RIMC', /RIMC/i)] }] },
-    { id: 'gov', mr: '🏛️ सरकारी स्पर्धा परीक्षा', en: '🏛️ Government exams', adult: true, kids: [
-      { id: 'teach', mr: '👩‍🏫 शिक्षक पात्रता / भरती', en: '👩‍🏫 Teaching exams', kids: [
+        ex('ais6', '🎖 सैनिक स्कूल 6वी प्रवेश', '🎖 Sainik School Class 6', /^(?=.*(AISSEE|sainik|सैनिक))(?!.*(9\s*(th|वी)|Class\s*9))/i),
+        ex('ais9', '🎖 सैनिक स्कूल 9वी प्रवेश', '🎖 Sainik School Class 9', /^(?=.*(AISSEE|sainik|सैनिक))(?=.*(9\s*(th|वी)|Class\s*9))/i), ex('rimc', '🎖️ RIMC', '🎖️ RIMC', /RIMC/i)] }] },
+    { id: 'gov', mr: '🏛 सरकारी स्पर्धा परीक्षा', en: '🏛️ Government exams', adult: true, kids: [
+      { id: 'teach', mr: '📝 शिक्षक पात्रता / भरती', en: '👩‍🏫 Teaching exams', kids: [
         ex('tet', '👩‍🏫 MAHA TET', '👩‍🏫 MAHA TET', /MAHA\s*TET/i, { parts: TET_PARTS }), ex('ctet', '👩‍🏫 CTET', '👩‍🏫 CTET', /\bCTET\b/i), ex('tait', '👩‍🏫 TAIT', '👩‍🏫 TAIT', /\bTAIT\b/i)] },
       { id: 'mhgov', mr: '🏢 महाराष्ट्र शासन भरती', en: '🏢 Maharashtra Govt exams', kids: [
         ex('talathi', '📋 तलाठी भरती', '📋 Talathi', /talathi|तलाठी/i), ex('police', '👮 पोलीस भरती', '👮 Police Bharti', /police|पोलीस/i), ex('zp', '🏢 ZP भरती', '🏢 ZP Bharti', /\bZP\b|जिल्हा परिषद/i),
