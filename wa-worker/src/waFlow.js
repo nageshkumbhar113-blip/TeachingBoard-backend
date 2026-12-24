@@ -463,7 +463,8 @@ ${pg}`));
   // the course of a video's message "(YT|IG <key>-<lang>-<lesson>-<test>)" (tools/yt-live recJob code): one course only, else null
   const VIDEO_KEY = { sch4: 'sch4', sch7: 'sch7', nmms8: 'nmms', aissee6: 'ais6', tet1: ['tet', 'p1'], tet2ms: ['tet', 'ms'], tet2ss: ['tet', 'ss'], mhtpcm: 'cetpcm', mhtpcb: 'cetpcb' };
   function fromVideo(lead, raw) {
-    const m = String(raw || '').match(/\((YT|IG)\s+([a-z0-9]+)-(mr|en|semi)-[\w-]*\)/i); if (!m) return null;
+    // YT video · IG / FB Reel · WA channel post (2026-12-24: the Facebook Reels and the WhatsApp channels carry their own code)
+    const m = String(raw || '').match(/\((YT|IG|FB|WA)\s+([a-z0-9]+)-(mr|en|semi)-[\w-]*\)/i); if (!m) return null;
     const k = VIDEO_KEY[m[2].toLowerCase()], lang = m[3].toLowerCase(); if (!k) return null;
     const [leafId, part] = Array.isArray(k) ? k : [k];
     const p = part && TET_PARTS.find(x => x.id === part);
