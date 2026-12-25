@@ -87,7 +87,7 @@ async function seriesInfo(batchName) {
     const les = (b.subjects || []).reduce((n, s) => n + (s.chapters || []).length, 0);
     const py = lines.findIndex(l => /पासूनचे मागचे पेपर/.test(l)); if (py >= 0) lines.splice(py, 1);   // engine lessons named "(2026 पेपर)" are not old papers
     const at = lines.findIndex(l => l.startsWith('🧠')); lines.splice(at < 0 ? 0 : at, at < 0 ? 0 : 1, `🧠 ${les} धडे${b.engine_kinds ? ` · ${b.engine_kinds} प्रकारचे प्रश्न` : ''} · प्रत्येक धड्याच्या 4 tests (सोपी, मध्यम, कठीण, मिक्स) + हव्या तितक्या नव्या tests · प्रत्येक प्रश्नाचं स्पष्टीकरण व युक्ती`,
-      `📄 Unlimited सराव पेपर — रोज नवे, अगदी परीक्षेसारखे (${/^aissee/.test(EC.keyOf(b.name)) ? '62–63' : '75'} प्रश्न) · 🗓️ साप्ताहिक test`, '🎯 प्रत्येक प्रकाराचा वेगळा सराव — दरवेळी नवे प्रश्न');
+      `📄 Unlimited सराव पेपर — रोज नवे, अगदी परीक्षेसारखे (${/^aissee/.test(EC.keyOf(b.name)) ? '62–63' : /^nmms8/.test(EC.keyOf(b.name)) ? '90' : '75'} प्रश्न) · 🗓️ साप्ताहिक test`, '🎯 प्रत्येक प्रकाराचा वेगळा सराव — दरवेळी नवे प्रश्न');
   }
   if (eng) lines.push(`♾️ Unlimited tests — दरवेळी नवे प्रश्न${subjects.length ? ' · विषय: ' + subjects.join(', ') : ''}`);
   else if (tests || subjects.length) lines.push(`📚 ${tests ? tests + ' tests' : ''}${tests && subjects.length ? ' · ' : ''}${subjects.length ? 'विषय: ' + subjects.join(', ') : ''}`);

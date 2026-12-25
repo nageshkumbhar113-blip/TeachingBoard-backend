@@ -8,6 +8,12 @@ const COURSES = [
   { key: 'sch7-mr', exam: '7', lang: 'mr', name: '7वी शिष्यवृत्ती परीक्षा (मराठी माध्यम)', standard: '7th', medium: 'Marathi', group: 'school' },
   { key: 'sch7-semi', exam: '7', lang: 'semi', name: '7वी शिष्यवृत्ती परीक्षा (सेमी इंग्रजी माध्यम)', standard: '7th', medium: 'Semi-English', group: 'school' },
   { key: 'sch7-en', exam: '7', lang: 'en', name: '7th Scholarship Exam (English Medium)', standard: '7th', medium: 'English', group: 'school' },
+  // 🎓 8वी NMMS (owner 2026-12-25: the old server class out, the engine course in its place). link = the class that was
+  // already there: it gets the key, so its students, PINs, plan days, payments, links and ads stay as they are.
+  { key: 'nmms8-mr', exam: 'nmms8', lang: 'mr', name: '8वी NMMS परीक्षा (मराठी माध्यम)', link: '8th NMMS EXAM 26-27 BATCH', standard: '8th', medium: 'Marathi', group: 'school' },
+  { key: 'nmms8-semi', exam: 'nmms8', lang: 'semi', name: '8वी NMMS परीक्षा (सेमी इंग्रजी माध्यम)', standard: '8th', medium: 'Semi-English', group: 'school' },
+  // English medium: open this line only after the next Student AAB (11.2.x does not know the subject 'History and Civics')
+  // { key: 'nmms8-en', exam: 'nmms8', lang: 'en', name: '8th NMMS Exam (English Medium)', standard: '8th', medium: 'English', group: 'school' },
   { key: 'tet1-mr', exam: 'tet1', lang: 'mr', name: 'MAHATET पेपर 1 (1ली–5वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi', group: 'exam' },
   { key: 'tet1-en', exam: 'tet1', lang: 'en', name: 'MAHATET Paper 1 (Classes 1–5, English Medium)', standard: 'TET', medium: 'English', group: 'exam' },
   { key: 'tet2ms-mr', exam: 'tet2ms', lang: 'mr', name: 'MAHATET पेपर 2 गणित-विज्ञान (6वी–8वी, मराठी माध्यम)', standard: 'TET', medium: 'Marathi', group: 'exam' },
@@ -100,7 +106,7 @@ async function ensureCourses() {
     try {
       let batch = await Batch.findOne({ engine_key: c.key }), fresh = false;
       if (!batch) {
-        batch = await Batch.findOne({ name: c.name, $or: [{ engine_key: '' }, { engine_key: { $exists: false } }] });
+        batch = await Batch.findOne({ name: { $in: [c.name, c.link].filter(Boolean) }, $or: [{ engine_key: '' }, { engine_key: { $exists: false } }] });
         if (!batch) batch = new Batch({ name: c.name, icon: '🎓', kind: 'exam', standard: c.standard, medium: c.medium, board: 'Maharashtra', pricing_type: 'paid', ...startPrices(c.key) });
         batch.engine_key = c.key; fresh = true;
       }
