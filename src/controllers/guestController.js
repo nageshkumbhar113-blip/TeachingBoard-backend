@@ -1088,7 +1088,7 @@ exports.adminMetaAction = asyncHandler(async (req, res) => {
     else if (b.action === 'delete_ad') out = await META.deleteObject(String(b.ad_id || ''), 'ad');
     else if (b.action === 'teacher_targeting') out = await META.fixTeacherTargeting(String(b.adset_id || ''));   // 👩‍🏫 Admin › Ads › 🎯
     else if (b.action === 'delete_adset') out = await META.deleteObject(String(b.adset_id || ''), 'adset');
-    else if (b.action === 'replace_video') out = await META.replaceVideo({ ad_id: String(b.ad_id || ''), video_id: String(b.video_id || ''), image_hash: String(b.image_hash || ''), message: String(b.message || '').slice(0, 2000), headline: String(b.headline || '').slice(0, 120), cta: b.cta, link: String(b.link || '').slice(0, 500) });
+    else if (b.action === 'replace_video') out = await META.replaceVideo({ ad_id: String(b.ad_id || ''), video_id: String(b.video_id || ''), image_hash: String(b.image_hash || ''), message: String(b.message || '').slice(0, 2000), headline: String(b.headline || '').slice(0, 120), cta: b.cta, link: String(b.link || '').slice(0, 500), wa_name: _clean(b.wa_name, 60) });
     else throw new AppError('Unknown action', 400);
     res.json({ success: true, ...out });
   } catch (err) { const e = new AppError(err.message, err.status || 400); if (err.code === 'big') e.details = { big: true }; throw e; }
@@ -1205,8 +1205,7 @@ exports.adminMetaCreateAd = asyncHandler(async (req, res) => {
   // a click-to-WhatsApp ad has its own name (…-wa): the website ad of the same video can run beside it
   const name = (s => toWa && s && !s.endsWith('-wa') ? s + '-wa' : s)(_clean(b.name, 57).toLowerCase().replace(/[^a-z0-9-]/g, ''));
   const adset = _clean(b.adset, 80).toLowerCase().replace(/[^a-z0-9-]/g, '');
-  // parents' ads, and (owner 2026-11-26) the teachers' ads — a teacher's number straight into the bot's Teacher Guide
-  if (toWa && !(/^parent/.test(String(b.audience || '')) || String(b.audience || '') === 'school')) throw new AppError('WhatsApp ad फक्त पालक / शिक्षकांसाठी', 400);
+  // owner 2026-12-26: the WhatsApp button for every course and every audience (parents, students / candidates, teachers)
   const link = String(b.link || '');
   if (!name || !adset) throw new AppError('Ad name missing', 400);
   if (!/^https:\/\/(nkseduorbit\.in|www\.nkseduorbit\.in|teachingboard-frontend\.vercel\.app)\//.test(link)) throw new AppError('Link must be the app link', 400);   // new domain + the old address
@@ -1216,7 +1215,7 @@ exports.adminMetaCreateAd = asyncHandler(async (req, res) => {
       name, adset, audience: String(b.audience || ''), daily_budget: Number(b.daily_budget) || 0,
       video_id: String(b.video_id), image_hash: b.image_hash ? String(b.image_hash) : '',
       message: String(b.message || '').slice(0, 2000), headline: String(b.headline || '').slice(0, 120),
-      cta: b.cta === 'SIGN_UP' ? 'SIGN_UP' : 'LEARN_MORE', link, dest: toWa ? 'wa' : 'web',
+      cta: b.cta === 'SIGN_UP' ? 'SIGN_UP' : 'LEARN_MORE', link, dest: toWa ? 'wa' : 'web', wa_name: _clean(b.wa_name, 60),
       geo: ['gata', 'marathwada', 'nashik', 'kolhapur'].includes(b.geo) ? b.geo : 'all',
       ..._ages(b.age_min, b.age_max),
     });

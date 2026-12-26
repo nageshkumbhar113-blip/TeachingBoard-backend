@@ -136,13 +136,16 @@ async function _newLead(gid, b) {
   if (!mobile) throw new AppError('mobile?', 400);
   // this number already came from the website (or an earlier chat): the same family
   const known = await GuestLead.findOne({ $or: [{ gid }, { parent_mobile: mobile }] }).sort({ created_at: -1 });
-  let lead = known;
+  let lead = known, adGroup = '', ourAd = false;
   // 👩‍🏫 "TEACHER <student code>" — a student's Digital Teacher sent this teacher to the bot (owner 2026-12-03)
   const fromStudent = (String(b.text || '').toUpperCase().match(/^\s*TEACHER\s+([A-Z0-9]{3,12})\b/) || [])[1] || '';
   if (!lead) {
     const ad = String(b.ad_id || '');
     const adName = ad ? await _adName(ad) : '';
-    const batch = await _guessBatch(adName, [b.text, b.headline, b.ad_body].filter(Boolean).join(' '));
+    // an ad for several courses (MHT-CET / MAHATET / शालेय): the bot asks which one — never a class guessed from the ad's text
+    const ADG = require('../utils/adGroups'), grp = ADG.byAdName(adName) || ADG.byText(b.text);
+    adGroup = grp ? grp.key : ''; ourAd = !!adName;
+    const batch = grp ? '' : await _guessBatch(adName, [b.text, b.headline, b.ad_body].filter(Boolean).join(' '));
     lead = new GuestLead({
       gid, source: ad ? 'ad' : 'whatsapp',
       // a click-to-WhatsApp ad: our ad's name (+ "-wa"), else Meta's own ad id
@@ -159,7 +162,7 @@ async function _newLead(gid, b) {
   if (fromStudent && !/^t-/.test(String(lead.ref || ''))) { lead.ref = ('t-stu-' + fromStudent).slice(0, 40); await lead.save(); }
   // 👩‍🏫 our teacher ads are named "t-…": the bot starts the teacher's flow, not the parent's
   const teacherAd = /^t-/.test(String(lead.ref || ''));
-  return { gid: lead.gid, ...(await syncOf(lead.gid)), mobile, ...(teacherAd ? { teacher: true } : {}) };
+  return { gid: lead.gid, ...(await syncOf(lead.gid)), mobile, ...(teacherAd ? { teacher: true } : {}), ...(adGroup ? { adGroup } : {}), ...(ourAd ? { ourAd: true } : {}) };
 }
 
 // POST /api/guest/bot/usage { gids: [...] } — how much each family's child uses the app: the last day seen

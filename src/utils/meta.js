@@ -372,17 +372,26 @@ async function createAd(o) {
 
 // 💬 the parent's first message on WhatsApp, ready in the box (instead of Meta's "Hello! Can I get more info on
 // this?"): names the class, so the bot knows it at once. Meta's message template (customer_action_type autofill_message).
+const ADG = require('./adGroups');
 function prefillText(o) {
   if (o.audience === 'school') return 'नमस्कार 🙏 मी शिक्षक आहे — NKs EduOrbit ची माहिती हवी आहे.';   // 👩‍🏫 teacher ad → the bot's Teacher Guide
   let cls = '';
   try { cls = new URL(o.link).searchParams.get('batch') || ''; } catch {}
-  cls = String(cls || o.headline || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  // an ad for several courses has no class: the group's own name (never the headline "… 2 दिवस मोफत")
+  const g = cls ? null : ADG.byAdName(o.name);
+  cls = String(cls || o.wa_name || g?.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   return `नमस्कार 🙏 मला ${cls ? cls + ' ची ' : ''}free test आणि माहिती हवी आहे.`;
+}
+// the line above the ready message: by who reads the ad
+function _greeting(o) {
+  if (o.audience === 'school') return 'नमस्कार 🙏 NKs EduOrbit — शिक्षकांसाठी app 👇';
+  if (o.audience === 'parent') return 'नमस्कार 🙏 NKs EduOrbit — पाल्याची free test 👇';
+  return 'नमस्कार 🙏 NKs EduOrbit — तुमची free test 👇';
 }
 function _welcome(o) {
   return JSON.stringify({
     type: 'VISUAL_EDITOR', version: 2, landing_screen_type: 'welcome_message', media_type: 'text',
-    text_format: { customer_action_type: 'autofill_message', message: { autofill_message: { content: prefillText(o) }, text: o.audience === 'school' ? 'नमस्कार 🙏 NKs EduOrbit — शिक्षकांसाठी app 👇' : 'नमस्कार 🙏 NKs EduOrbit — पाल्याची free test 👇' } },
+    text_format: { customer_action_type: 'autofill_message', message: { autofill_message: { content: prefillText(o) }, text: _greeting(o) } },
     user_edit: false, surface: 'visual_editor_new',
   });
 }
@@ -420,7 +429,8 @@ async function replaceVideo(o) {
   const ad = await graph(String(o.ad_id), { fields: 'id,name,account_id' });
   if (`act_${ad.account_id}` !== env().account) throw Object.assign(new Error('Not this ad account'), { status: 400 });
   if (!(await _videoReady(o.video_id, 90000))) throw Object.assign(new Error('Meta अजून नवीन video तयार करत आहे — 2 मिनिटांनी पुन्हा "Video बदला" दाबा (video पुन्हा बनणार नाही)'), { status: 400, code: 'pending' });
-  const creative = await _creative(await _withThumb({ ...o, name: ad.name, dest: /-wa$/.test(ad.name) ? 'wa' : o.dest }));
+  const aud = o.audience || (/^t-/.test(ad.name) ? 'school' : ADG.byAdName(ad.name)?.adult ? 'student' : 'parent');
+  const creative = await _creative(await _withThumb({ ...o, audience: aud, name: ad.name, dest: /-wa$/.test(ad.name) ? 'wa' : o.dest }));
   await post(String(o.ad_id), { creative: { creative_id: creative.id } });
   _cache = null;
   return { name: ad.name, ad_id: ad.id, creative_id: creative.id };
@@ -564,4 +574,4 @@ async function retarget(adsetId, geo) {
   return { name: s.name, towns: place.geo.cities.length, missed: place.missed };
 }
 
-module.exports = { configured, account, insights, retarget, deleteObject, graph, uploadVideo, uploadImage, listVideos, adsetsTargeting, fixTeacherTargeting, createAd, adsState, setAdStatus, raiseBudget, setBudget, replaceVideo, sendEvent, fbcOf, isStudentAd, datasetReady, _resetCache: () => { _cache = null; _region = null; } };
+module.exports = { prefillText, _greeting, configured, account, insights, retarget, deleteObject, graph, uploadVideo, uploadImage, listVideos, adsetsTargeting, fixTeacherTargeting, createAd, adsState, setAdStatus, raiseBudget, setBudget, replaceVideo, sendEvent, fbcOf, isStudentAd, datasetReady, _resetCache: () => { _cache = null; _region = null; } };
