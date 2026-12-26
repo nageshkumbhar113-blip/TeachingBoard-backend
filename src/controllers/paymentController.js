@@ -619,6 +619,13 @@ async function applyRefund(sub) {
     if (ce) await reverseEntry(ce._id, 'Refund').catch(e => console.warn('refund: सूट entry', e.message));
   }
   await sub.save();
+  // the team member's sale of the month goes down by it (NKs Team app › 🎯 target)
+  const WABOT = require('../utils/waBot');
+  if (WABOT.on() && sub.student_code && sub.razorpay_payment_id) {
+    require('../models/GuestLead').findOne({ converted_code: sub.student_code }, 'gid').lean()
+      .then(l => { if (l) WABOT.notify(l.gid, 'refund', { pay_id: sub.razorpay_payment_id, amount: sub.refunded_amount }); })
+      .catch(e => console.warn('[wa bot] refund', e.message));
+  }
   return sub;
 }
 // the webhook (or our own call's answer): one refund recorded once, its status kept up to date
