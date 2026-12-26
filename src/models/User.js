@@ -63,6 +63,8 @@ const userSchema = new mongoose.Schema(
     free_stats:       { type: mongoose.Schema.Types.Mixed, default: undefined },
     // 🗓️ an engine course's Study Plan, made on the phone (day packet sp: [exam, date, made, done, total, perDay, todayDone, expected, actual, streak, bySub])
     dt_plan: { type: mongoose.Schema.Types.Mixed, default: undefined },
+    // 🌐 a सेमी course: each subject's language the family chose, by exam ({ '4': { 'गणित': 'en', … } }) — day packet sl
+    semi_lang: { type: mongoose.Schema.Types.Mixed, default: undefined },
 
     // Teacher-specific
     teacher_code:       { type: String, unique: true, sparse: true, trim: true, index: true },

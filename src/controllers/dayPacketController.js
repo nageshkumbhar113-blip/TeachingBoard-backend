@@ -34,11 +34,29 @@ function cleanFs(f) {
     ls: num(f.ls, 10000), d: num(f.d, 10000), avg: num(f.avg, 100), at: new Date() };
 }
 
+// 🌐 सेमी: { exam: { subject: 'mr' | 'en' } } — the family's choice of each subject's language
+function cleanSl(sl) {
+  if (!sl || typeof sl !== 'object' || Array.isArray(sl)) return null;
+  const out = {};
+  for (const [ex, m] of Object.entries(sl).slice(0, 6)) {
+    if (!/^[a-z0-9]{1,12}$/i.test(ex) || !m || typeof m !== 'object') continue;
+    const o = {}; for (const [s, l] of Object.entries(m).slice(0, 12)) if ((l === 'mr' || l === 'en') && s && !/[.$]/.test(s)) o[str(s, 40)] = l;
+    if (Object.keys(o).length) out[ex] = o;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 exports.dayPacket = asyncHandler(async (req, res) => {
   const code = String(req.user?.student_code || '').toUpperCase();
   if (!code) return res.status(401).json({ success: false, message: 'Student login required' });
   const b = req.body || {};
   const out = { now: Date.now() };
+  // the language choice alone (sent when it is made): nothing else of the packet runs
+  if (b.sl) {
+    const sl = cleanSl(b.sl);
+    if (sl) await User.updateOne({ role: 'student', student_code: code }, { $set: { semi_lang: sl } });
+    return res.json({ success: true, data: { ...out, sl: !!sl } });
+  }
   // the day: a real day, not in the future (IST), not older than 60 days
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(b.day || '')) ? String(b.day) : '';
   const today = new Date(Date.now() + IST).toISOString().slice(0, 10);

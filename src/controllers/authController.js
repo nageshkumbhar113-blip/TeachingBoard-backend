@@ -29,6 +29,7 @@ function serializeStudent(student) {
     access_level: hasFullAccess(student) ? 'full' : 'free',
     // free-tier only: when the free part closes (ISO). The app locks everything after it, offline too.
     free_until: freeUntil(student)?.toISOString() || '',
+    semi_lang: student.semi_lang || null,   // 🌐 सेमी: subject languages (a new phone does not ask again)
     maha_free_n: student.maha_free_n || 0,   // 📨 extra free महा-Tests earned on Telegram (every 5 friends)
     server_time: new Date().toISOString(),
     engine_courses: require('../utils/engineCourses').mapObject(),   // 🎓 course name → engine key (the app reads the key)
@@ -364,6 +365,7 @@ exports.me = asyncHandler(async (req, res) => {
         shared_device: !!userDoc.shared_device,
         access_level: hasFullAccess(userDoc) ? 'full' : 'free',
         free_until: freeUntil(userDoc)?.toISOString() || '',
+        semi_lang: userDoc.semi_lang || null,
         maha_free_n: userDoc.maha_free_n || 0,   // 📨 extra free महा-Tests earned on Telegram (every 5 friends)
         server_time: new Date().toISOString(),
         engine_courses: require('../utils/engineCourses').mapObject(),
